@@ -312,7 +312,10 @@
   }
 
   function buildToc() {
-    state.headings = Array.from(els.doc.querySelectorAll('h1, h2, h3, h4, h5, h6')).filter((h) => h.id);
+    // Headings inside content that a tag may hide (marked data-toc-skip, such as
+    // <reveal> and <choices>) are left out: the sidebar would point at hidden text.
+    state.headings = Array.from(els.doc.querySelectorAll('h1, h2, h3, h4, h5, h6'))
+      .filter((h) => h.id && !h.closest('[data-toc-skip]'));
     state.links.clear();
     state.active = null;
 

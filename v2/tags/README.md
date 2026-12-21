@@ -3,9 +3,39 @@
 Custom tags are extra syntax for the Markdown documents, rendered to richer HTML. Each
 tag is a script in this folder, usually with a stylesheet of the same name.
 
-| Tag | Files | Example |
-|-----|-------|---------|
-| `<pill>` | `pill.js`, `pill.css` | `<pill green>Done</pill>`: a coloured status label |
+| Tag | Files | What it makes |
+|-----|-------|---------------|
+| `<pill>` | `pill.js`, `pill.css` | a coloured status label, inline |
+| `<reveal>` | `reveal.js`, `reveal.css` | content hidden behind a button until clicked |
+| `<cards>`, `<card>` | `cards.js`, `cards.css` | boxes side by side, any number to a row |
+| `<steps>`, `<step>` | `steps.js`, `steps.css` | a numbered sequence with bold numbers |
+| `<choices>`, `<choice>` | `choices.js`, `choices.css` | versions of the same content behind tabs |
+
+## Writing block tags
+
+`<reveal>`, `<cards>`, `<steps>` and `<choices>` are block tags. The opening and closing
+tags go on their own lines, and everything between them is Markdown, other tags
+included, so they nest freely:
+
+```markdown
+<cards columns="2">
+  <card title="Install">
+    <choices>
+    <choice label="npm">`npm install notebook`</choice>
+    <choice label="yarn">`yarn add notebook`</choice>
+    </choices>
+  </card>
+  <card title="Then">See the steps below.</card>
+</cards>
+```
+
+- The contents can be indented for readability; the common indentation is removed.
+  (Four spaces before the *opening* tag still make an indented code block.)
+- A short tag fits on one line: `<card title="Coverage">92% of lines</card>`.
+- Attribute values go in quotes (`title="A title"`); an attribute without a value is
+  a switch (`highlight`, `open`). Titles and labels may use inline Markdown.
+- A tag that is never closed is not a tag: it shows as text.
+- In a code span or a code block a tag stays text, so it can be documented.
 
 ## pill
 
@@ -25,13 +55,116 @@ colour shows grey and logs a warning.
 
 Each colour has a light and a dark version, and its text is at least 6:1 contrast
 against its background in both. The text is plain (no Markdown inside) and on one
-line. A tag inside a code span stays literal, and `\<pill>` writes it as text. A
-pill in a heading is shown in the sidebar too, and is left out of the heading's link,
-so the link survives a status change.
+line. `\<pill>` writes the tag as text. A pill in a heading is shown in the sidebar
+too, and is left out of the heading's link, so the link survives a status change.
+
+## reveal
+
+Content hidden behind a button until the reader clicks it, like Confluence's expand
+macro: for answers, spoilers, long code or optional detail.
+
+```markdown
+<reveal label="Show the answer">
+Any Markdown, code blocks and other tags included.
+</reveal>
+```
+
+| Attribute | |
+|-----------|-|
+| `label` | the button text (default "Show more"; `title` works too) |
+| `open` | start revealed |
+
+It is a native `<details>` element, so the keyboard and screen readers work with it
+and it needs no script.
+
+## cards
+
+```markdown
+<cards columns="3">
+<card title="Assist" highlight>
+<pill green>Active</pill>
+
+Review and refine what already exists.
+
+- Analyse current documents
+- Suggest improvements
+
+[Explore Assist →](#assist)
+</card>
+<card title="Prevent">Catch problems before they happen.</card>
+</cards>
+```
+
+| Attribute | |
+|-----------|-|
+| `<cards columns="n">` | cards per row, any number (default: the number of cards, at most 3) |
+| `<card title="…">` | the card's title (`label` works too) |
+| `<card highlight>` | outlines the card in the accent colour |
+
+Rows hold fewer cards when the space is narrow: on a phone, one per row (two for
+`columns="4"` or more). Pills at the very start of a card sit above its title. Bullet
+lists in a card use arrows. A `<card>` outside `<cards>` fills the width.
+
+## steps
+
+```markdown
+<steps>
+<step title="Open the viewer">
+Serve the folder with any static web server.
+</step>
+<step title="Choose a document">Use **Open file**.</step>
+</steps>
+
+<steps start="3">
+<step title="Share">Send the link.</step>
+</steps>
+```
+
+| Attribute | |
+|-----------|-|
+| `<steps start="n">` | the first number, to continue a sequence after other content |
+| `<step title="…">` | the step's title (`label` works too) |
+
+Each number sits in a tinted circle, with a line down to the next step. It is an
+ordered list, so screen readers announce the numbers. Content inside `<steps>` that
+is not a `<step>` sits between the steps, unnumbered.
+
+## choices
+
+```markdown
+<choices sync="os">
+<choice label="Windows">`python -m http.server`</choice>
+<choice label="macOS" selected>`python3 -m http.server`</choice>
+</choices>
+```
+
+| Attribute | |
+|-----------|-|
+| `<choices sync="name">` | every set with the same name switches together, and the reader's pick is remembered on their device. Without it, each set switches on its own. |
+| `<choice label="…">` | the tab text (`title` works too; default "Option 1", …) |
+| `<choice selected>` | shown first (default: the first choice) |
+
+The tabs follow the standard accessible tabs pattern: arrow keys, Home and End move
+between them. When synced sets elsewhere change height, the tab you clicked stays
+where it was on screen.
+
+Headings inside `<reveal>` and `<choices>` are left out of the sidebar, since they
+are usually hidden.
 
 ## Adding a tag
 
-1. Write `tags/<name>.js`. It registers the syntax with the renderer:
+1. Write `tags/<name>.js`. A block tag is one call; its body arrives already parsed:
+
+   ```js
+   MDView.markdown.blockTag({
+     name: 'note',                        // <note kind="tip">...Markdown...</note>
+     render(token, helpers) {             // token: { type, attrs, children }
+       return `<aside class="note">${helpers.renderBlocks(token.children)}</aside>`;
+     }
+   });
+   ```
+
+   An inline tag (like `<pill>`) uses the lower-level API:
 
    ```js
    MDView.markdown.use({
@@ -41,23 +174,25 @@ so the link survives a status change.
        tokenize(src, pos, helpers) {     // return { html, end } or null
          /* read src from pos; escape any text with helpers.escapeHtml */
        }
-     }],
-     block: [{
-       name: 'note',
-       tokenize(lines, i, helpers) { /* return { token, end } or null */ },
-       render(token, helpers) { /* return an HTML string */ }
      }]
    });
    ```
 
    Tags are tried before the built-in syntax. The full contract is at the top of
-   `js/markdown.js`, and `pill.js` is a complete inline example.
-2. If it needs styles, put them in `tags/<name>.css` and load that from the script,
-   as `pill.js` does. Tag stylesheets go in before the theme's, so a theme can restyle
-   a tag with plain selectors. Follow `html[data-color-scheme="dark"]` for dark mode.
+   `js/markdown.js`. `pill.js` is an inline example, `reveal.js` the simplest block
+   one, and `choices.js` one with page behaviour.
+2. If it needs styles, put them in `tags/<name>.css` and load them from the script with
+   `MDView.addStylesheet('<name>.css', document.currentScript.src)`. Tag stylesheets go
+   in before the theme's, so a theme can restyle a tag's own classes with plain
+   selectors. To style ordinary elements inside a tag (paragraphs, lists), prefix the
+   rule with `.markdown-body` so it outranks the theme's general rules. Use the theme's
+   variables (`--accent`, `--border`, `--surface`, ...) so the tag follows the theme
+   and dark mode; `html[data-color-scheme="dark"]` is there for anything else.
 3. Add `<script src="tags/<name>.js" defer></script>` to `index.html`, after
    `js/markdown.js` and before `js/app.js`.
 
-Output is HTML, so escape every piece of document text that goes into it. Mark an
-element `data-toc-keep` to have it copied into the sidebar (and left out of the
-heading's link) when it appears in a heading.
+Output is HTML, so escape every piece of document text that goes into it
+(`helpers.renderInline` and `helpers.renderBlocks` already do). Two markers tie a tag
+to the sidebar: `data-toc-keep` on an element copies it into the sidebar (and keeps it
+out of the heading's link) when it is in a heading; `data-toc-skip` on a container
+leaves the headings inside it out of the sidebar.

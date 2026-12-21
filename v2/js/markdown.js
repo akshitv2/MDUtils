@@ -39,7 +39,16 @@
  *   });
  *
  *   helpers: { parseBlocks(lines), renderBlocks(tokens), renderInline(text),
- *              escapeHtml(text), slug(text) }
+ *              escapeHtml(text), slug(text), readBlockTag(lines, i, name),
+ *              parseAttrs(text) }
+ *
+ * Block tags (the shape most custom tags take) have a shortcut:
+ *   MDView.markdown.blockTag({
+ *     name: 'card',      // <card title="A">...Markdown, other tags too...</card>
+ *     render(token, helpers) { // token: { type, attrs, children }
+ *       return `<div class="card">${helpers.renderBlocks(token.children)}</div>`;
+ *     }
+ *   });
  */
 (function (global) {
   'use strict';
@@ -150,6 +159,97 @@
 
   // ------------------------------------------------------------------ renderer class
 
+  // ------------------------------------------------------------------ block tags
+
+  /**
+   * Attributes of a custom tag: `columns="3" title='A b' open k=v` ->
+   * { columns: '3', title: 'A b', open: true, k: 'v' }. Names are lower-cased.
+   */
+  function parseAttrs(str) {
+    const attrs = Object.create(null);
+    const re = /([^\s"'=<>`/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    let m;
+    while ((m = re.exec(String(str || '')))) {
+      const value = m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4];
+      attrs[m[1].toLowerCase()] = value === undefined ? true : value;
+    }
+    return attrs;
+  }
+
+  const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const FENCE_LINE = /^\s*(`{3,}|~{3,})/;
+
+  /**
+   * Read a block tag that starts at lines[i]:
+   *
+   *   <name attrs>          up to 3 spaces before it
+   *   ...Markdown...
+   *   </name>
+   *
+   * The body may also begin on the opening line and end on the closing one, so a short
+   * tag fits on one line (`<card title="A">Text</card>`). Tags of the same name nest;
+   * fenced code in the body is skipped, so a "</name>" shown in a code block does not
+   * close the tag. The body loses its common indentation, so contents can be indented
+   * for readability. An unclosed tag is not a tag (null): it then shows as text.
+   *
+   * Returns { attrs, body: [lines], end } (end: the line after the closing tag) or null.
+   */
+  function readBlockTag(lines, i, name) {
+    const n = escapeRe(name);
+    const open = new RegExp(`^ {0,3}<${n}(?=[\\s>/])((?:"[^"]*"|'[^']*'|[^'">])*)>(.*)$`, 'i');
+    const openAnywhere = new RegExp(`^\\s*<${n}(?=[\\s>/])(?:"[^"]*"|'[^']*'|[^'">])*>`, 'i');
+    const closeAtEnd = new RegExp(`^(.*?)</${n}\\s*>[ \\t]*$`, 'i');
+
+    const m = open.exec(lines[i]);
+    if (!m) return null;
+    let attrText = m[1];
+    const rest = m[2];
+
+    // <name ... />: no body
+    if (/\/\s*$/.test(attrText) && rest.trim() === '') {
+      return { attrs: parseAttrs(attrText.replace(/\/\s*$/, '')), body: [], end: i + 1 };
+    }
+    const attrs = parseAttrs(attrText);
+
+    // the whole tag on one line
+    const single = closeAtEnd.exec(rest);
+    if (single && !openAnywhere.test(rest)) return { attrs, body: [single[1]], end: i + 1 };
+
+    const body = rest.trim() ? [rest] : [];
+    let depth = 1;
+    let fence = null;
+    for (let j = i + 1; j < lines.length; j++) {
+      const line = lines[j];
+      const f = FENCE_LINE.exec(line);
+      if (fence) {
+        if (f && f[1][0] === fence[0] && f[1].length >= fence.length && line.trim() === f[1]) fence = null;
+        body.push(line);
+        continue;
+      }
+      if (f) { fence = f[1]; body.push(line); continue; }
+
+      const opens = openAnywhere.test(line);
+      const close = closeAtEnd.exec(line);
+      if (opens && !close) depth++;
+      else if (close && !opens) {
+        depth--;
+        if (depth === 0) {
+          if (close[1].trim()) body.push(close[1]);
+          return { attrs, body: dedent(body), end: j + 1 };
+        }
+      }
+      body.push(line);
+    }
+    return null;
+  }
+
+  // Remove the indentation all non-blank lines share.
+  function dedent(lines) {
+    const indents = lines.filter((l) => l.trim()).map(leadingSpaces);
+    const min = indents.length ? Math.min(...indents) : 0;
+    return min ? lines.map((l) => l.slice(Math.min(min, leadingSpaces(l)))) : lines;
+  }
+
   // ------------------------------------------------------------------ front matter
 
   const normalize = (src) =>
@@ -199,6 +299,31 @@
     }
 
     /**
+     * Register an HTML-style block tag, <name attrs>...Markdown...</name> (see
+     * readBlockTag for the exact syntax). Its body is parsed as Markdown, so it can hold
+     * any blocks, other tags included. spec.render(token, helpers) returns the HTML;
+     * the token is { type: name, attrs, children }, where children are block tokens:
+     * helpers.renderBlocks(token.children) renders them.
+     */
+    blockTag(spec) {
+      const name = spec.name;
+      const start = new RegExp(`^ {0,3}<${escapeRe(name)}(?=[\\s>/])`, 'i');
+      return this.use({
+        block: [{
+          name,
+          interrupts: (line) => start.test(line),
+          tokenize: (lines, i, helpers) => {
+            if (!start.test(lines[i])) return null;
+            const tag = readBlockTag(lines, i, name);
+            if (!tag) return null;
+            return { token: { type: name, attrs: tag.attrs, children: helpers.parseBlocks(tag.body) }, end: tag.end };
+          },
+          render: (token, helpers) => spec.render(token, helpers),
+        }],
+      });
+    }
+
+    /**
      * Render Markdown source to an HTML string.
      * options.resolveUrl(url, kind): optional, rewrites link ('link') / image ('image') URLs.
      * options.highlight(code, lang):  optional, returns the HTML for a fenced code block's
@@ -218,6 +343,8 @@
         renderInline: (text) => this._inline(text, ctx, false),
         escapeHtml,
         slug: (text) => ctx.slugger.slug(text),
+        readBlockTag,
+        parseAttrs,
       };
 
       const { body } = splitFrontMatter(src);
@@ -774,6 +901,9 @@
   api.markdown = new Markdown(); // shared instance: extensions (custom tags) register on this one
   api.escapeHtml = escapeHtml;
   api.splitFrontMatter = splitFrontMatter;
+  api.parseAttrs = parseAttrs;
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { Markdown, escapeHtml, splitFrontMatter };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { Markdown, escapeHtml, splitFrontMatter, parseAttrs, readBlockTag };
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

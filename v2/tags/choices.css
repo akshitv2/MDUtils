@@ -1,0 +1,45 @@
+/*
+ * tags/choices.css: styles for the <choices> and <choice> tags (tags/choices.js).
+ * Uses the theme's variables (--accent, --accent-text, --border, --muted, ...), with fallbacks.
+ */
+
+.choices { margin: 0 0 1.25rem; }
+.choices:last-child { margin-bottom: 0; }
+
+.choices-tabs {
+  display: flex;
+  gap: .25rem;
+  margin-bottom: .85rem;
+  overflow-x: auto;              /* many tabs on a narrow screen scroll sideways */
+  border-bottom: 1px solid var(--border, #e1e6ec);
+  scrollbar-width: none;
+}
+
+.choices-tab {
+  flex: none;
+  margin-bottom: -1px;           /* the selected tab's line sits on the row's line */
+  padding: .5rem .85rem .55rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted, #64748b);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--speed, .12s), border-color var(--speed, .12s);
+}
+.choices-tab:hover { color: var(--heading, #0f172a); border-bottom-color: var(--border, #e1e6ec); }
+.choices-tab[aria-selected="true"] {
+  border-bottom-color: var(--accent, #0ea5e9);
+  color: var(--accent-text, #0284c7);
+  font-weight: 600;
+}
+.choices-tab:focus-visible { outline-offset: -2px; border-radius: var(--radius, 6px) var(--radius, 6px) 0 0; }
+
+.choices-panel:focus-visible { outline-offset: 4px; border-radius: 2px; }
+.markdown-body .choices-panel > :first-child { margin-top: 0; }
+.markdown-body .choices-panel > :last-child { margin-bottom: 0; }
+.markdown-body .choice-alone > :last-child { margin-bottom: 0; }

@@ -243,6 +243,169 @@ heading shows in the sidebar as well.
 
 To show the tag itself as text, put it in a code span or escape it: \<pill>Done</pill>.
 
+### Reveal
+
+`<reveal>` hides its content behind a button until the reader clicks it, like
+Confluence's expand macro. It suits answers, spoilers and long listings. Set the
+button text with `label`, and add `open` to start revealed.
+
+<reveal label="What does 2 + 2 make?">
+**4**, as long as nobody is rounding.
+</reveal>
+
+<reveal label="Show the full configuration">
+
+```json
+{
+  "theme": "default",
+  "file": "samples/sample.md",
+  "tags": ["pill", "reveal", "cards", "steps", "choices"]
+}
+```
+
+</reveal>
+
+### Cards
+
+`<cards columns="3">` lays out `<card>` tags side by side, any number to a row; narrow
+screens get fewer. A card holds any Markdown, including other tags. Pills at the start
+of a card sit above its title, and `highlight` marks one out.
+
+<cards columns="3">
+  <card title="Assist" highlight>
+    <pill green>Active</pill>
+
+    Review and refine what already exists.
+
+    - Analyse current documents
+    - Suggest improvements
+    - Highlight risks
+
+    [Explore Assist →](#cards)
+  </card>
+  <card title="Prevent">
+    <pill orange>Coming soon</pill>
+
+    Catch problems before they happen.
+
+    - Validate new specifications
+    - Enforce standards early
+  </card>
+  <card title="Generate">
+    <pill purple>Future</pill>
+
+    Create documents from requirements.
+
+    - Draft from templates
+    - Fill in the details
+  </card>
+</cards>
+
+Two to a row:
+
+<cards columns="2">
+<card title="Readable output">Headings, tables and code are laid out for reading, in light and dark.</card>
+<card title="No build step">Plain HTML, CSS and JavaScript: serve the folder and open `index.html`.</card>
+</cards>
+
+Four to a row:
+
+<cards columns="4">
+<card title="Build"><pill green>Passing</pill></card>
+<card title="Coverage">92% of lines</card>
+<card title="Release">`v1.0.0`</card>
+<card title="Owner">[Docs team](#cards)</card>
+</cards>
+
+A `<card>` on its own fills the width, and can hold other block tags:
+
+<card title="Getting the code">
+  <choices>
+  <choice label="HTTPS">
+  ```bash
+  git clone https://example.com/team/notebook.git
+  ```
+  </choice>
+  <choice label="SSH">
+  ```bash
+  git clone git@example.com:team/notebook.git
+  ```
+  </choice>
+  </choices>
+</card>
+
+### Steps
+
+`<steps>` numbers a sequence of `<step>` tags, each with a `title` and a description.
+Plain Markdown lists are unchanged.
+
+<steps>
+<step title="Open the viewer">
+Serve the folder with any static web server, such as `python -m http.server`.
+</step>
+<step title="Choose a document">
+Use **Open file**, drop a file on the page, or add `?file=path/to/file.md` to the address.
+</step>
+<step title="Pick a theme">
+Switch between light and dark with the moon button. <pill blue>Saved</pill>
+</step>
+</steps>
+
+A sequence can continue after other content with `start`:
+
+<steps start="4">
+<step title="Share">
+Send the link; the reader returns to the same section.
+</step>
+</steps>
+
+### Choices
+
+`<choices>` shows one `<choice>` at a time, picked with tabs. Each set switches on its
+own:
+
+<choices>
+<choice label="HTTPS">
+```bash
+git clone https://example.com/team/notebook.git
+```
+</choice>
+<choice label="SSH">
+```bash
+git clone git@example.com:team/notebook.git
+```
+</choice>
+</choices>
+
+Sets with the same `sync` name switch together, and the pick is remembered for the next
+visit. Choose an operating system in either set below:
+
+<choices sync="os">
+<choice label="Windows">
+```powershell
+python -m http.server 8000
+```
+</choice>
+<choice label="macOS">
+```bash
+python3 -m http.server 8000
+```
+</choice>
+<choice label="Linux">
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+</choice>
+</choices>
+
+Then open the page:
+
+<choices sync="os">
+<choice label="Windows">Press **Win + R** and enter `http://localhost:8000`.</choice>
+<choice label="macOS">Run `open http://localhost:8000`.</choice>
+<choice label="Linux">Run `xdg-open http://localhost:8000`.</choice>
+</choices>
+
 ## Headings
 
 Setext heading level 2

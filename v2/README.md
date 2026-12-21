@@ -40,6 +40,13 @@ the list and for how to add one.
 | Tag | Example | Result |
 |-----|---------|--------|
 | `<pill>` | `<pill green>Done</pill>` | a coloured status label, like Confluence's status macro; 12 colours |
+| `<reveal>` | `<reveal label="Show answer">…</reveal>` | content hidden behind a button until clicked |
+| `<cards>` | `<cards columns="3"><card title="A">…</card></cards>` | boxes side by side, any number to a row |
+| `<steps>` | `<steps><step title="Install">…</step></steps>` | a numbered sequence with bold numbers |
+| `<choices>` | `<choices><choice label="HTTPS">…</choice></choices>` | versions of the same content behind tabs |
+
+Block tags hold any Markdown, other tags included, so they nest (a card can hold
+steps, choices or more cards).
 
 ## Front matter
 

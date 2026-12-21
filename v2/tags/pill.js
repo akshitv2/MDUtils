@@ -68,14 +68,10 @@
   const MDView = global.MDView;
   if (MDView && MDView.markdown) MDView.markdown.use(extension);
 
-  // The stylesheet sits next to this script. It goes in before the theme's stylesheet,
-  // so a theme's own .pill rules win without needing more specific selectors.
-  if (typeof document !== 'undefined' && document.currentScript) {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = new URL('pill.css', document.currentScript.src).href;
-    link.dataset.tag = 'pill';
-    document.head.insertBefore(link, document.querySelector('link[data-theme-link]'));
+  // The stylesheet sits next to this script; it loads before the theme's, so a theme's
+  // own .pill rules win without needing more specific selectors.
+  if (MDView && MDView.addStylesheet && typeof document !== 'undefined' && document.currentScript) {
+    MDView.addStylesheet('pill.css', document.currentScript.src);
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { extension, COLORS, ALIASES };

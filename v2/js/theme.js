@@ -127,6 +127,23 @@
 
   api.toggleColorScheme = () => api.setColorScheme(scheme === 'dark' ? 'light' : 'dark');
 
+  /**
+   * Load an extra stylesheet, such as a custom tag's (tags/<name>.css), once. It goes in
+   * before the theme's, so a theme's own rules for the same elements win.
+   * href may be relative to `base` (e.g. a tag script's document.currentScript.src).
+   */
+  api.addStylesheet = (href, base) => {
+    const url = new URL(href, base || location.href).href;
+    const existing = [...document.querySelectorAll('link[data-extra-stylesheet]')].find((l) => l.href === url);
+    if (existing) return existing;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = url;
+    link.dataset.extraStylesheet = '';
+    document.head.insertBefore(link, document.querySelector('link[data-theme-link]'));
+    return link;
+  };
+
   systemDark.addEventListener('change', (e) => {
     if (!storedScheme()) setScheme(e.matches ? 'dark' : 'light');
   });
