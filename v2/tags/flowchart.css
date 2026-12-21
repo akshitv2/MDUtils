@@ -1,0 +1,310 @@
+/*
+ * tags/flowchart.css: <flowchart> nodes and arrows (see flowchart.js).
+ *
+ * Each colour class sets four variables, used by the node and by the arrows that leave
+ * it (the arrow paths carry the same class):
+ *   --fc-solid     icon square, list bullets, arrows
+ *   --fc-tint      node background
+ *   --fc-badge-bg  badge background      --fc-badge-fg  badge and label text
+ * Checked contrast: white icon glyph on --fc-solid >= 3.3:1 and arrows on the page
+ * >= 3.1:1 (graphics); badge text >= 5.4:1. Dark mode: >= 6.2:1 and >= 5.2:1.
+ */
+
+.flowchart {
+  --fc-flow-gap: 3.25rem;     /* between steps of the flow: the arrows run here */
+  --fc-cross-gap: 1.75rem;    /* between nodes side by side */
+  --fc-node-min: 13rem;       /* three nodes side by side fit the page's text column */
+  --fc-node-max: 19rem;
+  --fc-dot: color-mix(in srgb, var(--muted) 30%, transparent);
+  margin: 1.5rem 0;
+}
+.flowchart,
+.fc-alone {
+  --fc-on-solid: #ffffff;
+  --fc-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 8.4l2.3 2.3 4.7-5'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------ colours */
+
+.fc-grey   { --fc-solid: #64748b; --fc-tint: #f1f5f9; --fc-badge-bg: #e2e8f0; --fc-badge-fg: #334155; }
+.fc-red    { --fc-solid: #dc2626; --fc-tint: #fee2e2; --fc-badge-bg: #fecaca; --fc-badge-fg: #991b1b; }
+.fc-orange { --fc-solid: #ea580c; --fc-tint: #ffedd5; --fc-badge-bg: #fed7aa; --fc-badge-fg: #9a3412; }
+.fc-yellow { --fc-solid: #b45309; --fc-tint: #fef3c7; --fc-badge-bg: #fde68a; --fc-badge-fg: #854d0e; }
+.fc-lime   { --fc-solid: #4d7c0f; --fc-tint: #ecfccb; --fc-badge-bg: #d9f99d; --fc-badge-fg: #3f6212; }
+.fc-green  { --fc-solid: #16a34a; --fc-tint: #dcfce7; --fc-badge-bg: #bbf7d0; --fc-badge-fg: #166534; }
+.fc-teal   { --fc-solid: #0d9488; --fc-tint: #ccfbf1; --fc-badge-bg: #99f6e4; --fc-badge-fg: #115e59; }
+.fc-blue   { --fc-solid: #3b82f6; --fc-tint: #dbeafe; --fc-badge-bg: #bfdbfe; --fc-badge-fg: #1e40af; }
+.fc-indigo { --fc-solid: #6366f1; --fc-tint: #e0e7ff; --fc-badge-bg: #c7d2fe; --fc-badge-fg: #3730a3; }
+.fc-purple { --fc-solid: #a855f7; --fc-tint: #f3e8ff; --fc-badge-bg: #e9d5ff; --fc-badge-fg: #6b21a8; }
+.fc-pink   { --fc-solid: #ec4899; --fc-tint: #fce7f3; --fc-badge-bg: #fbcfe8; --fc-badge-fg: #9d174d; }
+.fc-brown  { --fc-solid: #a0673d; --fc-tint: #f3e8dc; --fc-badge-bg: #e8d5c0; --fc-badge-fg: #6f4520; }
+
+html[data-color-scheme="dark"] .flowchart,
+html[data-color-scheme="dark"] .fc-alone {
+  --fc-on-solid: #0b1220;
+  --fc-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b1220' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 8.4l2.3 2.3 4.7-5'/%3E%3C/svg%3E");
+}
+html[data-color-scheme="dark"] .fc-grey   { --fc-solid: #94a3b8; --fc-badge-fg: #cbd5e1; }
+html[data-color-scheme="dark"] .fc-red    { --fc-solid: #f87171; --fc-badge-fg: #fca5a5; }
+html[data-color-scheme="dark"] .fc-orange { --fc-solid: #fb923c; --fc-badge-fg: #fdba74; }
+html[data-color-scheme="dark"] .fc-yellow { --fc-solid: #fbbf24; --fc-badge-fg: #fde047; }
+html[data-color-scheme="dark"] .fc-lime   { --fc-solid: #a3e635; --fc-badge-fg: #bef264; }
+html[data-color-scheme="dark"] .fc-green  { --fc-solid: #4ade80; --fc-badge-fg: #86efac; }
+html[data-color-scheme="dark"] .fc-teal   { --fc-solid: #2dd4bf; --fc-badge-fg: #5eead4; }
+html[data-color-scheme="dark"] .fc-blue   { --fc-solid: #60a5fa; --fc-badge-fg: #93c5fd; }
+html[data-color-scheme="dark"] .fc-indigo { --fc-solid: #818cf8; --fc-badge-fg: #a5b4fc; }
+html[data-color-scheme="dark"] .fc-purple { --fc-solid: #c084fc; --fc-badge-fg: #d8b4fe; }
+html[data-color-scheme="dark"] .fc-pink   { --fc-solid: #f472b6; --fc-badge-fg: #f9a8d4; }
+html[data-color-scheme="dark"] .fc-brown  { --fc-solid: #d4a373; --fc-badge-fg: #e2bf98; }
+html[data-color-scheme="dark"] .fc-node {
+  --fc-tint: color-mix(in srgb, var(--fc-solid) 12%, var(--surface));
+  --fc-badge-bg: color-mix(in srgb, var(--fc-solid) 20%, var(--fc-tint));
+  --fc-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 10px 24px -10px rgb(0 0 0 / .55);
+}
+
+/* ------------------------------------------------------------------ the canvas */
+
+.fc-intro > :first-child { margin-top: 0; }
+
+.fc-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 8px);
+  background-color: color-mix(in srgb, var(--surface) 50%, var(--bg));
+  background-image: radial-gradient(var(--fc-dot) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+  background-position: 9px 9px;
+}
+
+.fc-canvas {
+  position: relative;            /* the arrows and labels are placed against it */
+  box-sizing: border-box;
+  display: grid;
+  width: 100%;
+  min-width: min-content;        /* too narrow: the chart scrolls, it does not squash */
+  padding: 1.75rem;
+  justify-content: center;
+  align-items: start;
+}
+.fc-vertical .fc-canvas {
+  /* a node is two half-columns wide, so a node can sit centred between two others */
+  grid-template-columns: repeat(var(--fc-lanes),
+    minmax(calc((var(--fc-node-min) - var(--fc-cross-gap)) / 2), calc((var(--fc-node-max) - var(--fc-cross-gap)) / 2)));
+  column-gap: var(--fc-cross-gap);
+  row-gap: var(--fc-flow-gap);
+}
+.fc-horizontal .fc-canvas {
+  grid-template-columns: repeat(var(--fc-ranks), minmax(calc(var(--fc-node-min) - 1.5rem), calc(var(--fc-node-max) - 3rem)));
+  column-gap: calc(var(--fc-flow-gap) + .5rem);   /* room for an arrow label */
+  row-gap: calc(var(--fc-cross-gap) / 2);
+  align-items: center;
+}
+
+.fc-edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.fc-edge {
+  fill: none;
+  stroke: var(--fc-solid);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fc-edge.fc-dashed { stroke-dasharray: 7 6; stroke-linecap: butt; }
+.fc-arrowhead { fill: var(--fc-solid); stroke: var(--fc-solid); stroke-width: 1; stroke-linejoin: round; }
+
+.fc-label {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: .12rem .5rem;
+  border: 1px solid color-mix(in srgb, var(--fc-solid) 40%, transparent);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fc-badge-fg);
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------ nodes */
+
+.fc-node {
+  /* declared here, where the colour class has set --fc-solid */
+  --fc-shadow: 0 1px 2px rgb(15 23 42 / .06), 0 8px 20px -8px color-mix(in srgb, var(--fc-solid) 35%, transparent);
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 1.1rem 1.2rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--fc-solid) 16%, transparent);
+  border-radius: 14px;
+  background: linear-gradient(150deg, var(--fc-tint), color-mix(in srgb, var(--fc-tint) 45%, var(--surface)));
+  box-shadow: var(--fc-shadow);
+  color: var(--text);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+.fc-node.fc-outline {
+  border: 1.5px solid color-mix(in srgb, var(--fc-solid) 75%, var(--surface));
+  background: color-mix(in srgb, var(--fc-tint) 30%, var(--surface));
+  box-shadow: 0 1px 2px rgb(15 23 42 / .05);
+}
+
+.fc-alone { margin: 1rem 0; max-width: 24rem; }
+
+.fc-head {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin-bottom: .75rem;
+}
+.fc-head:last-child { margin-bottom: 0; }
+
+.fc-icon {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: .7rem;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--fc-solid) 88%, #ffffff), var(--fc-solid));
+  color: var(--fc-on-solid);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--fc-solid) 60%, transparent);
+}
+html[data-color-scheme="dark"] .fc-icon { background: var(--fc-solid); box-shadow: none; }
+.fc-icon.is-loaded { font-size: 0; }   /* the initial shows until the icon arrives */
+.fc-icon.is-loaded::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: var(--fc-icon) center / contain no-repeat;
+  mask: var(--fc-icon) center / contain no-repeat;
+}
+
+.fc-heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .3rem;
+}
+.fc-labels { display: flex; flex-wrap: wrap; gap: .3rem; }
+.fc-title {
+  color: var(--heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  overflow-wrap: break-word;
+  hyphens: auto;          /* a long word in a narrow node breaks with a hyphen */
+}
+.fc-head > .fc-badge { align-self: flex-start; }
+
+.fc-badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 .45rem;
+  border-radius: 999px;
+  background: var(--fc-badge-bg);
+  color: var(--fc-badge-fg);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* the node's content: ordinary Markdown, tightened to fit a node */
+.markdown-body .fc-body > :first-child { margin-top: 0; }
+.markdown-body .fc-body > :last-child { margin-bottom: 0; }
+.markdown-body .fc-body p { margin: .5rem 0; }
+.markdown-body .fc-body ul:not(.contains-task-list) {
+  list-style: none;
+  margin: .65rem 0;
+  padding-left: 0;
+}
+.markdown-body .fc-body ul:not(.contains-task-list) > li {
+  position: relative;
+  padding-left: 1.55rem;
+  font-size: .85rem;
+}
+.markdown-body .fc-body ul:not(.contains-task-list) > li + li { margin-top: .3rem; }
+.markdown-body .fc-body ul:not(.contains-task-list) > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .22em;
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 50%;
+  background: var(--fc-check) center / 78% no-repeat, var(--fc-solid);
+}
+/* outlined nodes and nested lists: plain dots */
+.markdown-body .fc-outline .fc-body ul:not(.contains-task-list) > li { padding-left: 1.1rem; }
+.markdown-body .fc-outline .fc-body ul:not(.contains-task-list) > li::before,
+.markdown-body .fc-body li ul:not(.contains-task-list) > li::before {
+  top: .62em;
+  left: .2em;
+  width: 6px;
+  height: 6px;
+  background: var(--fc-solid);
+}
+.markdown-body .fc-body li ul:not(.contains-task-list) > li { padding-left: 1rem; }
+.markdown-body .fc-body ol { margin: .65rem 0; padding-left: 1.3rem; }
+.markdown-body .fc-body .code-block { margin: .65rem 0; }
+
+.fc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-top: .9rem;
+  padding-top: .75rem;
+  border-top: 1px solid color-mix(in srgb, var(--fc-solid) 20%, transparent);
+  color: var(--lead);
+  font-size: .8rem;
+}
+.fc-foot-text { min-width: 0; }
+.markdown-body .fc-foot p { margin: 0; }
+.markdown-body .fc-foot p + p { margin-top: .25rem; }
+
+/* the arrows as text, for screen readers */
+.fc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .flowchart { --fc-node-min: 12.5rem; --fc-node-max: 17rem; --fc-flow-gap: 2.75rem; --fc-cross-gap: 1.25rem; }
+}
+
+@media print {
+  .fc-scroll { overflow: visible; background: none; }
+  .fc-node { break-inside: avoid; box-shadow: none; }
+}

@@ -44,6 +44,7 @@ the list and for how to add one.
 | `<cards>` | `<cards columns="3"><card title="A">…</card></cards>` | boxes side by side, any number to a row |
 | `<steps>` | `<steps><step title="Install">…</step></steps>` | a numbered sequence with bold numbers |
 | `<choices>` | `<choices><choice label="HTTPS">…</choice></choices>` | versions of the same content behind tabs |
+| `<flowchart>` | `<flowchart><node-1 title="A">…</node-1><arrows>1 -> 2</arrows></flowchart>` | card-like nodes, laid out automatically and joined by arrows |
 
 Block tags hold any Markdown, other tags included, so they nest (a card can hold
 steps, choices or more cards).
@@ -83,6 +84,7 @@ index.html        page structure only, no styles
 js/theme.js       loads the theme's light or dark file, before the page draws
 js/markdown.js    Markdown → HTML renderer and front-matter reader, with an extension API
 js/highlight.js   syntax highlighting for code blocks
+js/icons.js       loads Lucide icons, for the header and for flowchart nodes
 js/doc-icon.js    the front matter's `icon` key: the header icon
 js/app.js         loads the file, renders it, builds the heading sidebar
 themes/           <name>.css (light) + <name>-dark.css (dark); default is the default

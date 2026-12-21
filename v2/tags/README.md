@@ -10,6 +10,7 @@ tag is a script in this folder, usually with a stylesheet of the same name.
 | `<cards>`, `<card>` | `cards.js`, `cards.css` | boxes side by side, any number to a row |
 | `<steps>`, `<step>` | `steps.js`, `steps.css` | a numbered sequence with bold numbers |
 | `<choices>`, `<choice>` | `choices.js`, `choices.css` | versions of the same content behind tabs |
+| `<flowchart>`, `<node-n>`, `<arrows>` | `flowchart.js`, `flowchart.css` | card-like nodes joined by arrows, laid out automatically |
 
 ## Writing block tags
 
@@ -150,6 +151,77 @@ where it was on screen.
 
 Headings inside `<reveal>` and `<choices>` are left out of the sidebar, since they
 are usually hidden.
+
+## flowchart
+
+Nodes, each like a card, joined by arrows. You list the nodes and the arrows; the
+layout is worked out for you.
+
+```markdown
+<flowchart direction="vertical">
+<node-1 title="Scope Definition" icon="target" color="blue" badge="3">
+<pill blue>Phase 1</pill>
+
+Establish project boundaries.
+
+- Stakeholder interviews
+- Business requirements
+
+---
+
+Duration: 1–2 weeks
+</node-1>
+<node-2 title="User Research" icon="users" color="purple">...</node-2>
+<node-3 title="Documentation" icon="book-text" color="teal" outline>...</node-3>
+
+<arrows>
+1 -> 2
+2 ..> 1 : review
+</arrows>
+</flowchart>
+```
+
+| `<flowchart>` attribute | |
+|-----------|-|
+| `direction` | `vertical` (default: the flow runs down) or `horizontal` (left to right) |
+| `title` | a name for the chart, read out by screen readers |
+
+**Nodes** are `<node-1>` … `<node-n>`; the part after `node-` is the node's name, a
+number or a word (`<node-start>`). A node holds any Markdown and other tags.
+
+| Node attribute | |
+|-----------|-|
+| `title` | the node's title; inline Markdown allowed |
+| `icon` | a [Lucide](https://lucide.dev/icons) icon name, shown in a coloured square (optional) |
+| `color` | `grey` (default), `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `blue`, `indigo`, `purple`, `pink`, `brown`; also as a bare word: `<node-1 blue>` |
+| `outline` | a light node with a coloured border, for side activities |
+| `badge` | a small round badge (a count, a score), in the footer or else the header |
+| `footer` | footer text; or end the node with a `---` line and write the footer below it. Leave a blank line before `---`, or Markdown reads the line above it as a heading. |
+| `level`, `lane` | pin the node: `level` is its step along the flow, `lane` its place across it (both from 1) |
+
+Pills at the start of a node sit above its title. Bullet lists get ticks in the node's
+colour (dots in outlined nodes).
+
+**Arrows** go in an `<arrows>` block, one or more per line:
+
+| | |
+|-|-|
+| `1 -> 2` | a solid arrow (`-->` works too) |
+| `1 ..> 2` | a dashed arrow (`-.->` works too) |
+| `1 -> 2 -> 3` | a chain |
+| `1 -> 2, 3` | to several nodes; `2, 3 -> 4` from several |
+| `1 -> 2 : yes` | with a label (on the last arrow of a chain) |
+| `# note` | a comment |
+
+A node can have no arrows, only arrows in, or only arrows out. An arrow to a node that
+does not exist is skipped with a warning in the console.
+
+**Layout.** Each node's step along the flow follows its arrows, and nodes without arrows
+come last. Nodes in the same step sit side by side, centred under the nodes they come
+from. Loops are allowed: an arrow back up the flow leaves its node by the side and runs
+round the nodes in its way. Arrows take the colour of the node they leave and never
+cross a node; they redraw when the window or a node changes size. A chart wider than
+the page scrolls sideways inside its box.
 
 ## Adding a tag
 
