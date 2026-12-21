@@ -49,6 +49,8 @@
   --tok-deleted-bg: rgb(248 81 73 / .15);
   --error: #f87171;
   --shadow: 0 1px 2px rgb(0 0 0 / .4);
+  --drawer-shadow: 0 12px 32px rgb(0 0 0 / .5);
+  --backdrop: rgb(0 0 0 / .55);
 }
 
 /* dark theme: the button offers light mode */

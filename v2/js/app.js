@@ -29,6 +29,8 @@
     source: document.getElementById('doc-source'),
     version: document.getElementById('app-version'),
     schemeToggle: document.getElementById('scheme-toggle'),
+    tocToggle: document.getElementById('toc-toggle'),
+    backdrop: document.getElementById('sidebar-backdrop'),
     fileInput: document.getElementById('file-input'),
   };
 
@@ -397,6 +399,52 @@
   els.schemeToggle.addEventListener('click', () => MDView.toggleColorScheme());
   document.addEventListener('mdview:colorschemechange', syncSchemeToggle);
   syncSchemeToggle();
+
+  // ------------------------------------------------------------------ contents drawer
+
+  // On narrow screens the theme hides the sidebar off-canvas and shows the toggle
+  // button; html.toc-open slides it in. On wide screens the toggle is hidden and the
+  // sidebar is always visible, so none of this has any effect.
+  const drawerMode = () => getComputedStyle(els.tocToggle).display !== 'none';
+  const drawerOpen = () => root.classList.contains('toc-open');
+
+  function setDrawer(open) {
+    if (open === drawerOpen()) return;
+    root.classList.toggle('toc-open', open);
+    els.tocToggle.setAttribute('aria-expanded', String(open));
+    els.tocToggle.setAttribute('aria-label', open ? 'Close contents' : 'Contents');
+    els.tocToggle.title = open ? 'Close contents' : 'Contents';
+    if (open) {
+      // show the current section in the drawer and move keyboard focus into it
+      const link = els.toc.querySelector('.toc-link.active') || els.toc.querySelector('.toc-link');
+      if (link) {
+        els.sidebar.scrollTop = Math.max(0, link.offsetTop - els.sidebar.clientHeight / 3);
+        link.focus({ preventScroll: true });
+      }
+    } else if (els.sidebar.contains(document.activeElement)) {
+      els.tocToggle.focus({ preventScroll: true });
+    }
+  }
+
+  els.tocToggle.addEventListener('click', () => setDrawer(!drawerOpen()));
+  els.backdrop.addEventListener('click', () => setDrawer(false));
+  // picking a section closes the drawer; the link then scrolls to it as usual
+  els.toc.addEventListener('click', (e) => {
+    if (e.target.closest('.toc-link') && drawerOpen()) {
+      root.classList.remove('toc-open');
+      els.tocToggle.setAttribute('aria-expanded', 'false');
+      els.tocToggle.setAttribute('aria-label', 'Contents');
+      els.tocToggle.title = 'Contents';
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawerOpen()) {
+      setDrawer(false);
+      els.tocToggle.focus({ preventScroll: true });
+    }
+  });
+  // widening the window past the breakpoint leaves no drawer to close
+  window.addEventListener('resize', () => { if (drawerOpen() && !drawerMode()) setDrawer(false); });
 
   // ------------------------------------------------------------------ opening local files
 

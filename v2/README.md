@@ -72,6 +72,12 @@ The moon/sun button in the header switches between the light and dark file. It f
 the system setting until it is used, and then remembers the choice. `?theme=<name>-dark`
 opens a theme in dark mode directly.
 
+On screens narrower than 900px the default theme turns the heading sidebar into a
+drawer: the menu button at the left of the header opens it, and tapping a heading,
+the dimmed page or Escape closes it. A theme opts in to this by showing `.toc-toggle`;
+the page sets `html.toc-open` while the drawer is open. Below 600px the header drops
+the file name and version, and "Open file" becomes a folder icon.
+
 The default theme shows *emphasis* in a top-level heading in the accent colour
 (`# Markdown Viewer *Sample*`), and the paragraph right after the title as a larger
 lead.

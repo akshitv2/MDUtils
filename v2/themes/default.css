@@ -10,7 +10,11 @@
  * Elements a theme can style:
  *   html[data-color-scheme="light"|"dark"]   the current scheme, set by js/theme.js
  *   html.is-dragging                         a file is being dragged over the page
- *   .topbar > .topbar-inner                  header: .brand (.brand-mark, .doc-title),
+ *   .topbar > .topbar-inner                  header: .toc-toggle (contents button: show it on
+ *                                            narrow screens to make the sidebar a drawer;
+ *                                            JS sets html.toc-open while it is open; the
+ *                                            .sidebar-backdrop behind it closes it on tap),
+ *                                            .brand (.brand-mark, .doc-title),
  *                                            .doc-source, .topbar-actions (.app-version,
  *                                            .scheme-toggle with .icon-moon / .icon-sun,
  *                                            .open-button), .scroll-progress (reading
@@ -89,6 +93,8 @@
   --tok-deleted-bg: #fdecea;
   --error: #dc2626;
   --shadow: 0 1px 2px rgb(15 23 42 / .1);
+  --drawer-shadow: 0 12px 32px rgb(15 23 42 / .16);
+  --backdrop: rgb(15 23 42 / .32);
 }
 
 /* ------------------------------------------------------------------ page */
@@ -295,6 +301,17 @@ body {
   stroke-linejoin: round;
 }
 .icon-sun { display: none; }   /* light theme: the button offers dark mode */
+
+/* contents (menu) button: only shown on narrow screens, where the sidebar is a drawer */
+.toc-toggle { display: none; flex: none; }
+.icon-close,
+.toc-open .icon-menu { display: none; }
+.toc-open .icon-close { display: block; }
+.sidebar-backdrop { display: none; }
+
+/* the "Open file" folder icon only shows on phones, where the label is dropped */
+.open-button { gap: .4rem; }
+.open-button .icon { display: none; width: 17px; height: 17px; }
 
 /* ------------------------------------------------------------------ layout */
 
@@ -666,27 +683,98 @@ body {
 
 /* ------------------------------------------------------------------ narrow screens */
 
+/* tablets and phones: the sidebar becomes a drawer, opened with the header's menu button */
 @media (max-width: 900px) {
   :root { --page-pad: 1.25rem; }
 
   .layout { display: block; }
+  .toc-toggle { display: grid; margin-left: -.4rem; }
+
   .sidebar {
-    position: static;
-    max-height: 40vh;
-    margin: 0 calc(-1 * var(--page-pad));
-    padding: .75rem calc(var(--page-pad) - .6rem);
-    border-bottom: 1px solid var(--border);
+    position: fixed;
+    top: var(--header-height);
+    bottom: 0;
+    left: 0;
+    z-index: 9;
+    align-self: stretch;  /* fill top to bottom (the desktop rule's "start" would shrink it) */
+    width: min(84vw, 320px);
+    max-height: none;
+    margin: 0;
+    padding: 1rem .75rem 2rem;
+    border-right: 1px solid var(--border);
     background: var(--surface);
+    box-shadow: var(--drawer-shadow);
+    overscroll-behavior: contain;
+    transform: translateX(-100%);
+    visibility: hidden;   /* closed: out of view and out of the tab order */
+    transition: transform .25s ease, visibility 0s linear .25s;
   }
-  .content { padding-top: 2rem; }
+  .toc-open .sidebar {
+    transform: none;
+    visibility: visible;
+    transition: transform .25s ease, visibility 0s;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--header-height) 0 0 0;
+    z-index: 8;
+    background: var(--backdrop);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .toc-open .sidebar-backdrop { opacity: 1; pointer-events: auto; }
+
+  /* the page stays put behind the open drawer (on html only: hiding the body's overflow
+     too would make it a scroll box of its own and unstick the header) */
+  .toc-open { overflow: hidden; }
+
+  /* finger-sized entries */
+  .toc-link { padding: .5rem .65rem; }
+  .toc-level-1:not(:first-child) { margin-top: 1rem; }
+
+  .content { padding-top: 1.75rem; }
 }
 
+/* phones */
 @media (max-width: 600px) {
+  :root { --page-pad: 1rem; }
   body { font-size: 15px; }
+
+  .topbar-inner { gap: .5rem; }
+  .brand { font-size: .9rem; }
+  .brand-mark { width: 24px; height: 24px; font-size: .75rem; }
   .app-version,
   .doc-source { display: none; }
   .topbar-actions { gap: .25rem; }
-  .button-primary { padding: 0 .8rem; }
+
+  /* "Open file" becomes an icon button to leave room for the title */
+  .open-button { width: 34px; padding: 0; justify-content: center; }
+  .open-button .icon { display: block; }
+  .open-button .button-label { display: none; }
+
+  .markdown-body h1 { font-size: clamp(1.75rem, 1.2rem + 3vw, 2.1rem); }
+  .markdown-body > h1:first-child + p { margin-bottom: 2rem; font-size: 1.05rem; }
+  .markdown-body h2 { margin-top: 2.25rem; font-size: 1.35rem; }
+  .markdown-body h3 { margin-top: 1.75rem; font-size: 1.1rem; }
+
+  .markdown-body pre { font-size: .78rem; }
+  .markdown-body .code-block pre { padding: .75rem .9rem .85rem; }
+  .code-header { padding-left: .9rem; }
+
+  .markdown-body table { font-size: .85rem; }
+  .markdown-body th,
+  .markdown-body td { padding: .5rem .65rem; }
+
+  .content { padding-bottom: 4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .toc-open .sidebar,
+  .sidebar-backdrop { transition: none; }
 }
 
 /* ------------------------------------------------------------------ print */
@@ -695,6 +783,7 @@ body {
   .code-copy,
   .topbar,
   .sidebar,
+  .sidebar-backdrop,
   .drop-overlay,
   .skip-link { display: none; }
   .layout { display: block; }
