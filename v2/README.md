@@ -32,6 +32,15 @@ While you scroll, the URL's `#hash` follows the section you are reading (without
 history entries), so a refresh or a copied link opens at that section. A bar along the
 bottom of the header shows how far down the document you are.
 
+## Custom tags
+
+Tags add syntax beyond Markdown. Each one lives in `tags/`; see `tags/README.md` for
+the list and for how to add one.
+
+| Tag | Example | Result |
+|-----|---------|--------|
+| `<pill>` | `<pill green>Done</pill>` | a coloured status label, like Confluence's status macro; 12 colours |
+
 ## Front matter
 
 A document can start with a YAML block of settings. It is not shown on the page.
@@ -70,7 +79,7 @@ js/highlight.js   syntax highlighting for code blocks
 js/doc-icon.js    the front matter's `icon` key: the header icon
 js/app.js         loads the file, renders it, builds the heading sidebar
 themes/           <name>.css (light) + <name>-dark.css (dark); default is the default
-tags/             custom tags (planned, see tags/README.md)
+tags/             custom tags: one script (+ stylesheet) per tag, see tags/README.md
 samples/          sample document
 ```
 

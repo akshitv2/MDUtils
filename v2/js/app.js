@@ -105,7 +105,7 @@
     setSource(source.name);
 
     const h1 = els.doc.querySelector('h1');
-    setTitle(h1 ? h1.textContent.trim() : source.name);
+    setTitle(h1 ? plainText(h1) : source.name);
 
     buildToc();
     announceDocument(meta, source);
@@ -291,6 +291,26 @@
 
   // ------------------------------------------------------------------ table of contents
 
+  // A heading's sidebar entry is its text. Elements a custom tag marks with
+  // data-toc-keep (such as a status pill) are copied as they are instead.
+  function tocContent(node) {
+    const parts = [];
+    for (const child of node.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) parts.push(child.textContent);
+      else if (child.nodeType !== Node.ELEMENT_NODE) continue;
+      else if (child.hasAttribute('data-toc-keep')) parts.push(child.cloneNode(true));
+      else parts.push(...tocContent(child));
+    }
+    return parts;
+  }
+
+  // The heading's text without those elements: for the page title.
+  function plainText(node) {
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll('[data-toc-keep]').forEach((el) => el.remove());
+    return copy.textContent.replace(/\s+/g, ' ').trim();
+  }
+
   function buildToc() {
     state.headings = Array.from(els.doc.querySelectorAll('h1, h2, h3, h4, h5, h6')).filter((h) => h.id);
     state.links.clear();
@@ -314,7 +334,7 @@
       const a = document.createElement('a');
       a.className = 'toc-link';
       a.href = `#${encodeURIComponent(h.id)}`;
-      a.textContent = h.textContent;
+      a.append(...tocContent(h));
       li.append(a);
       list.append(li);
       state.links.set(h.id, a);

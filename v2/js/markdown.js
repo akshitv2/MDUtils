@@ -455,7 +455,9 @@
       switch (t.type) {
         case 'heading': {
           const inner = this._inline(t.text, ctx, false);
-          const id = ctx.slugger.slug(inner);
+          // labels a tag marks data-toc-keep (a status pill) are left out of the id, so
+          // a heading keeps its link when its status changes
+          const id = ctx.slugger.slug(inner.replace(/<(\w+)\b[^>]*\sdata-toc-keep\b[^>]*>[\s\S]*?<\/\1>/g, ''));
           return `<h${t.level} id="${escapeHtml(id)}">${inner}</h${t.level}>`;
         }
         case 'paragraph': {
