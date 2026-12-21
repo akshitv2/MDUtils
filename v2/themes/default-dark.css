@@ -19,10 +19,12 @@
   --lead: #a9b5c4;
   --muted: #8794a6;
   --border: #262f3a;
-  --accent: #5b9bff;
-  --accent-hover: #7cb0ff;
-  --accent-strong: #8fbaff;
-  --accent-soft: rgb(91 155 255 / .14);
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-text: #38bdf8;
+  --accent-strong: #38bdf8;
+  --accent-soft: rgb(56 189 248 / .14);
+  --on-accent: #04253a;
   --code-bg: #1f2731;
   --code-text: #d5dde7;
   --success: #4ade80;
@@ -34,9 +36,9 @@
   --tok-keyword: #c4a7ff;
   --tok-string: #8ddb9f;
   --tok-number: #f5b974;
-  --tok-function: #7cb0ff;
-  --tok-type: #67d3e0;
-  --tok-meta: #7dc4f5;
+  --tok-function: #6cc8ff;
+  --tok-type: #5eead4;
+  --tok-meta: #a5b4fc;
   --tok-property: #f49ac1;
   --tok-tag: #ff8fa3;
   --tok-operator: #a9b5c4;
@@ -48,12 +50,6 @@
   --error: #f87171;
   --shadow: 0 1px 2px rgb(0 0 0 / .4);
 }
-
-/* the bright accent needs dark text for contrast */
-.button-primary { color: #0b1220; }
-
-/* the title accent reads better in the plain accent color on a dark background */
-.markdown-body h1 em { color: var(--accent); }
 
 /* dark theme: the button offers light mode */
 .icon-sun { display: block; }

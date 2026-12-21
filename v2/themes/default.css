@@ -56,10 +56,14 @@
   --lead: #475569;
   --muted: #64748b;
   --border: #e1e6ec;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-strong: #1e40af;
-  --accent-soft: #e6eefc;
+  /* accent: vibrant sky blue. --accent fills shapes (buttons, bars, marks);
+     --accent-text is a deeper shade of it that stays readable as text on white */
+  --accent: #0ea5e9;
+  --accent-hover: #0284c7;
+  --accent-text: #0284c7;
+  --accent-strong: #0284c7;
+  --accent-soft: #e0f2fe;
+  --on-accent: #ffffff;          /* text on an --accent fill */
   --code-bg: #eceff3;
   --code-text: #334155;
   --success: #15803d;
@@ -72,9 +76,9 @@
   --tok-keyword: #7c3aed;
   --tok-string: #0a7a4b;
   --tok-number: #b45309;
-  --tok-function: #2563eb;
+  --tok-function: #0277b8;
   --tok-type: #0e7490;
-  --tok-meta: #0369a1;
+  --tok-meta: #4f46e5;
   --tok-property: #be185d;
   --tok-tag: #be123c;
   --tok-operator: #4b5563;
@@ -180,7 +184,7 @@ body {
   text-decoration: none;
   transition: color var(--speed);
 }
-.brand:hover { color: var(--accent); }
+.brand:hover { color: var(--accent-text); }
 
 .brand-mark {
   flex: none;
@@ -207,7 +211,7 @@ body {
   padding: .1rem .45rem;
   border-radius: 4px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-family: var(--font-mono);
   font-size: .72rem;
   line-height: 1.5;
@@ -260,7 +264,7 @@ body {
   padding: 0 1rem;
   border-color: transparent;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
   box-shadow: var(--shadow);
 }
@@ -336,7 +340,7 @@ body {
 }
 .toc-link:hover { background: var(--hover); color: var(--heading); }
 .toc-link.active,
-.toc-link.active:hover { background: var(--accent-soft); color: var(--accent); }
+.toc-link.active:hover { background: var(--accent-soft); color: var(--accent-text); }
 
 /* level-1 headings act as section labels */
 .toc-level-1:not(:first-child) { margin-top: 1.25rem; }
@@ -348,7 +352,7 @@ body {
   text-transform: uppercase;
 }
 .toc-level-1 > .toc-link:hover { color: var(--heading); }
-.toc-level-1 > .toc-link.active { color: var(--accent); }
+.toc-level-1 > .toc-link.active { color: var(--accent-text); }
 
 .toc-level-3 > .toc-link { padding-left: 1.35rem; color: var(--muted); }
 .toc-level-4 > .toc-link { padding-left: 2.1rem; color: var(--muted); }
@@ -358,7 +362,7 @@ body {
 .toc-level-4 > .toc-link:hover,
 .toc-level-5 > .toc-link:hover,
 .toc-level-6 > .toc-link:hover { color: var(--heading); }
-.toc-item > .toc-link.active { color: var(--accent); }
+.toc-item > .toc-link.active { color: var(--accent-text); }
 
 .toc-empty { padding: 0 .6rem; color: var(--muted); font-style: italic; }
 
@@ -446,7 +450,7 @@ body {
 .markdown-body pre { margin-bottom: 1.25rem; }
 
 .markdown-body a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 3px;
@@ -654,7 +658,7 @@ body {
   border: 2px dashed var(--accent);
   border-radius: 12px;
   background: color-mix(in srgb, var(--bg) 92%, transparent);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 1.15rem;
   font-weight: 600;
   pointer-events: none;
