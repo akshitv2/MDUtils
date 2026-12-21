@@ -13,7 +13,10 @@
  *   Raw HTML is NOT passed through: it is escaped and shown as text.
  *
  * Usage
- *   const html = MDView.markdown.render(source, { resolveUrl(url, kind) { return url; } });
+ *   const html = MDView.markdown.render(source, {
+ *     resolveUrl(url, kind) { return url; },        // optional
+ *     highlight(code, lang) { return null; },       // optional: HTML for code blocks
+ *   });
  *
  * Extension API (the base for the future custom tags in /tags)
  *   MDView.markdown.use({
@@ -160,6 +163,8 @@
     /**
      * Render Markdown source to an HTML string.
      * options.resolveUrl(url, kind): optional, rewrites link ('link') / image ('image') URLs.
+     * options.highlight(code, lang):  optional, returns the HTML for a fenced code block's
+     *                                 content, or null to show it as plain (escaped) text.
      */
     render(src, options = {}) {
       const ctx = {
@@ -167,6 +172,7 @@
         defs: Object.create(null),
         slugger: new Slugger(),
         resolveUrl: options.resolveUrl || ((u) => u),
+        highlight: options.highlight || null,
       };
       ctx.helpers = {
         parseBlocks: (lines) => this._parseBlocks(lines, ctx),
@@ -413,7 +419,8 @@
         }
         case 'code': {
           const cls = t.lang ? ` class="language-${escapeHtml(t.lang)}"` : '';
-          return `<pre><code${cls}>${escapeHtml(t.text)}</code></pre>`;
+          const highlighted = t.lang && ctx.highlight ? ctx.highlight(t.text, t.lang) : null;
+          return `<pre><code${cls}>${highlighted != null ? highlighted : escapeHtml(t.text)}</code></pre>`;
         }
         case 'hr':
           return '<hr>';

@@ -1,57 +1,94 @@
 /*
- * theme.js: picks the theme stylesheet and the light/dark color scheme before the
+ * theme.js: picks the theme stylesheet for the light or dark color scheme before the
  * page renders.
  *
- * Theme: one CSS file, themes/<name>.css, chosen (first match wins) by
- *   1. the URL:                     index.html?theme=<name>
+ * Themes come in pairs of CSS files in themes/:
+ *   <name>.css        light
+ *   <name>-dark.css   dark (optional; without it the light file is used in dark mode)
+ *
+ * The theme name is chosen, first match wins, by
+ *   1. the URL:                     index.html?theme=<name>   (?theme=<name>-dark also forces dark)
  *   2. the <html data-theme="...">  attribute in index.html
  *   3. "default"
- * If a theme file fails to load, the default theme is loaded instead.
+ * A theme that fails to load falls back to the default theme.
  *
- * Color scheme: <html data-color-scheme="light|dark">. It follows the system setting
- * until the user picks one with the toggle; that choice is remembered in localStorage.
- * Themes that support dark mode style [data-color-scheme="dark"]; others can ignore it.
- * Changes fire a "mdview:colorschemechange" event on document.
+ * Color scheme: light or dark. It follows the system setting until the user picks one
+ * with the toggle; that choice is remembered in localStorage. The current values are
+ * mirrored on <html data-theme="<name>" data-color-scheme="light|dark">, and changes
+ * fire a "mdview:colorschemechange" event on document.
  *
- * This script is loaded synchronously in <head> (no defer) so that the stylesheet and
- * the scheme are set before the body is drawn.
+ * This script is loaded synchronously in <head> (no defer) so that the stylesheet is
+ * requested before the body is drawn.
  */
 (function () {
   'use strict';
 
   const FALLBACK = 'default';
+  const DARK_SUFFIX = '-dark';
   const SCHEME_KEY = 'mdview.colorScheme';
   const root = document.documentElement;
   const api = window.MDView || (window.MDView = {});
-
-  // ------------------------------------------------------------------ theme file
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
   const valid = (name) => typeof name === 'string' && /^[\w-]+$/.test(name);
+  const fileFor = (name, scheme) => `themes/${name}${scheme === 'dark' ? DARK_SUFFIX : ''}.css`;
 
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.id = 'theme-stylesheet';
-  link.setAttribute('blocking', 'render'); // keeps unstyled content from flashing where supported
+  let themeName = FALLBACK;
+  let scheme = 'light';
+  let loadSeq = 0;
+  let firstLoad = true;
 
-  function setTheme(name) {
-    if (!valid(name)) name = FALLBACK;
-    link.onerror = () => {
-      if (name === FALLBACK) return;
-      console.warn(`[mdview] theme "${name}" could not be loaded, falling back to "${FALLBACK}".`);
-      setTheme(FALLBACK);
-    };
-    link.href = `themes/${name}.css`;
-    root.dataset.theme = name;
+  // ------------------------------------------------------------------ stylesheet loading
+
+  // Files to try, in order: the wanted file, the theme's light file, then the default theme.
+  function candidates() {
+    const list = [fileFor(themeName, scheme)];
+    if (scheme === 'dark') list.push(fileFor(themeName, 'light'));
+    list.push(fileFor(FALLBACK, scheme));
+    if (scheme === 'dark') list.push(fileFor(FALLBACK, 'light'));
+    return [...new Set(list)];
   }
 
-  const requested = new URLSearchParams(location.search).get('theme');
-  setTheme(valid(requested) ? requested : root.dataset.theme || FALLBACK);
-  document.head.appendChild(link);
-  api.setTheme = setTheme;
+  // The new stylesheet is added next to the old one, and the old one is removed only once
+  // the new one has loaded, so switching never shows an unstyled page.
+  function loadStylesheet() {
+    const seq = ++loadSeq;
+    const list = candidates();
+    const active = document.getElementById('theme-stylesheet');
+    if (active && active.getAttribute('href') === list[0]) return;
 
-  // ------------------------------------------------------------------ light / dark
+    const attempt = (k) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.dataset.themeLink = '';
+      if (firstLoad) link.setAttribute('blocking', 'render'); // no flash of unstyled content
+      link.onload = () => {
+        if (seq !== loadSeq) { link.remove(); return; } // a newer switch has started
+        for (const old of document.querySelectorAll('link[data-theme-link]')) {
+          if (old !== link) old.remove();
+        }
+        link.id = 'theme-stylesheet';
+      };
+      link.onerror = () => {
+        link.remove();
+        if (seq !== loadSeq || k + 1 >= list.length) return;
+        console.warn(`[mdview] ${list[k]} could not be loaded, trying ${list[k + 1]}.`);
+        attempt(k + 1);
+      };
+      link.href = list[k];
+      document.head.appendChild(link);
+    };
+    attempt(0);
+    firstLoad = false;
+  }
 
-  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply() {
+    root.dataset.theme = themeName;
+    root.dataset.colorScheme = scheme;
+    loadStylesheet();
+  }
+
+  // ------------------------------------------------------------------ color scheme
 
   const storedScheme = () => {
     try {
@@ -62,27 +99,47 @@
     }
   };
 
-  function applyScheme(scheme) {
-    root.dataset.colorScheme = scheme;
+  function setScheme(next) {
+    if (next === scheme && document.getElementById('theme-stylesheet')) return;
+    scheme = next;
+    apply();
     document.dispatchEvent(new CustomEvent('mdview:colorschemechange', { detail: { scheme } }));
   }
 
-  api.getColorScheme = () => root.dataset.colorScheme;
+  // ------------------------------------------------------------------ public API
 
-  /** Set 'light' or 'dark' and remember it; pass null to follow the system again. */
-  api.setColorScheme = (scheme) => {
-    try {
-      if (scheme) localStorage.setItem(SCHEME_KEY, scheme);
-      else localStorage.removeItem(SCHEME_KEY);
-    } catch { /* not remembered, still applied */ }
-    applyScheme(scheme || (systemDark.matches ? 'dark' : 'light'));
+  /** Switch to another theme by name (the light/dark choice is kept). */
+  api.setTheme = (name) => {
+    themeName = valid(name) ? name : FALLBACK;
+    apply();
   };
 
-  api.toggleColorScheme = () => api.setColorScheme(api.getColorScheme() === 'dark' ? 'light' : 'dark');
+  api.getColorScheme = () => scheme;
+
+  /** Set 'light' or 'dark' and remember it; pass null to follow the system again. */
+  api.setColorScheme = (next) => {
+    try {
+      if (next) localStorage.setItem(SCHEME_KEY, next);
+      else localStorage.removeItem(SCHEME_KEY);
+    } catch { /* not remembered, still applied */ }
+    setScheme(next || (systemDark.matches ? 'dark' : 'light'));
+  };
+
+  api.toggleColorScheme = () => api.setColorScheme(scheme === 'dark' ? 'light' : 'dark');
 
   systemDark.addEventListener('change', (e) => {
-    if (!storedScheme()) applyScheme(e.matches ? 'dark' : 'light');
+    if (!storedScheme()) setScheme(e.matches ? 'dark' : 'light');
   });
 
-  applyScheme(storedScheme() || (systemDark.matches ? 'dark' : 'light'));
+  // ------------------------------------------------------------------ start
+
+  let requested = new URLSearchParams(location.search).get('theme');
+  let forcedScheme = null;
+  if (valid(requested) && requested.endsWith(DARK_SUFFIX) && requested.length > DARK_SUFFIX.length) {
+    requested = requested.slice(0, -DARK_SUFFIX.length);
+    forcedScheme = 'dark';
+  }
+  themeName = valid(requested) ? requested : valid(root.dataset.theme) ? root.dataset.theme : FALLBACK;
+  scheme = forcedScheme || storedScheme() || (systemDark.matches ? 'dark' : 'light');
+  apply();
 })();

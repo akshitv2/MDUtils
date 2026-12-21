@@ -37,6 +37,7 @@
     headings: [],
     links: new Map(), // heading id -> sidebar link
     active: null,
+    syncHash: false,  // keep the URL #hash on the current section (on once a document is shown)
   };
 
   // ------------------------------------------------------------------ URL handling
@@ -91,22 +92,26 @@
 
   function show(text, source) {
     state.baseUrl = source.baseUrl;
-    els.doc.innerHTML = markdown.render(text, { resolveUrl });
+    els.doc.innerHTML = markdown.render(text, { resolveUrl, highlight });
+    enhanceCodeBlocks();
     setSource(source.name);
 
     const h1 = els.doc.querySelector('h1');
     setTitle(h1 ? h1.textContent.trim() : source.name);
 
     buildToc();
-    if (location.hash) {
-      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    // Return to the section named in the URL (kept up to date while scrolling, so a
+    // refresh lands where the reader was).
+    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target) {
       // 'instant': the jump on load should not animate, even if a theme sets smooth scrolling
-      if (target) target.scrollIntoView({ behavior: 'instant' });
+      target.scrollIntoView({ behavior: 'instant' });
     } else {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: 'instant' });
       els.doc.scrollTop = 0;
     }
-    updateActive();
+    state.syncHash = true;
+    onScroll();
   }
 
   function showLoadError(file, err) {
@@ -124,8 +129,74 @@
       </div>`;
     els.toc.replaceChildren();
     state.headings = [];
+    state.syncHash = false;
     setTitle(APP_NAME);
+    onScroll();
   }
+
+  // ------------------------------------------------------------------ code blocks
+
+  // Syntax highlighting comes from js/highlight.js; without it, code stays plain text.
+  const highlight = (code, lang) => (MDView.highlight ? MDView.highlight.highlight(code, lang) : null);
+
+  const COPY_ICON =
+    '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/>' +
+    '<path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+  const CHECK_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  // Wraps every <pre> in a .code-block with a header: the language and a copy button.
+  function enhanceCodeBlocks() {
+    for (const pre of els.doc.querySelectorAll('pre')) {
+      const code = pre.querySelector('code');
+      const lang = ((code && code.className.match(/(?:^|\s)language-(\S+)/)) || [])[1] || '';
+      const label = MDView.highlight ? MDView.highlight.label(lang) : lang || 'Text';
+
+      const block = document.createElement('div');
+      block.className = 'code-block';
+      if (lang) block.dataset.lang = lang;
+      block.innerHTML = `
+        <div class="code-header">
+          <span class="code-lang">${escapeHtml(label)}</span>
+          <button class="code-copy" type="button" title="Copy to clipboard">${COPY_ICON}<span>Copy</span></button>
+        </div>`;
+      pre.replaceWith(block);
+      block.append(pre);
+    }
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Clipboard API unavailable (e.g. some file:// pages): fall back to a hidden textarea.
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.append(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      area.remove();
+      return ok;
+    }
+  }
+
+  els.doc.addEventListener('click', async (e) => {
+    const button = e.target.closest('.code-copy');
+    if (!button) return;
+    const code = button.closest('.code-block')?.querySelector('pre code, pre');
+    if (!code) return;
+    const ok = await copyText(code.textContent);
+    button.classList.toggle('copied', ok);
+    button.innerHTML = ok ? `${CHECK_ICON}<span>Copied</span>` : `${COPY_ICON}<span>Copy failed</span>`;
+    clearTimeout(button._reset);
+    button._reset = setTimeout(() => {
+      button.classList.remove('copied');
+      button.innerHTML = `${COPY_ICON}<span>Copy</span>`;
+    }, 1600);
+  });
 
   // ------------------------------------------------------------------ table of contents
 
@@ -160,31 +231,58 @@
     els.toc.replaceChildren(list);
   }
 
-  // True when whatever scrolls the document (the window, or a content pane in themes
-  // that use one) cannot scroll any further down.
-  function atScrollEnd() {
+  // ------------------------------------------------------------------ scroll tracking
+
+  // The element that scrolls the document: the window, or a content pane in themes
+  // that use one.
+  function scrollContainer() {
     const scrolls = (el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 1;
     let el = els.doc;
     while (el && el !== document.body && !scrolls(el)) el = el.parentElement;
-    if (!el || el === document.body) el = document.scrollingElement;
+    return !el || el === document.body ? document.scrollingElement : el;
+  }
+
+  function atScrollEnd(el = scrollContainer()) {
     return el.scrollHeight > el.clientHeight + 1 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+  }
+
+  // Reading progress from 0 (top) to 1 (bottom), published as the CSS variable
+  // --scroll-progress on <html>; the theme draws the bar.
+  function updateProgress(el = scrollContainer()) {
+    const max = el.scrollHeight - el.clientHeight;
+    const progress = max > 1 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0;
+    root.style.setProperty('--scroll-progress', progress.toFixed(4));
+  }
+
+  // Keeps the URL's #hash on the section being read, so a refresh returns to it.
+  // replaceState: no new history entries, and the page does not jump.
+  function syncHash(id) {
+    if (!state.syncHash) return;
+    const hash = id ? `#${encodeURIComponent(id)}` : '';
+    if (location.hash === hash) return;
+    history.replaceState(history.state, '', location.pathname + location.search + hash);
   }
 
   // Highlights the sidebar entry of the section being read. Works whether the theme
   // scrolls the window or a content pane, because positions come from the viewport.
-  function updateActive() {
+  function updateActive(el = scrollContainer()) {
     if (!state.headings.length) return;
     const threshold = Math.min(120, window.innerHeight * 0.25);
     let current = state.headings[0];
+    let reached = false; // has the reader scrolled past the start of any section?
     for (const h of state.headings) {
       if (h.getBoundingClientRect().top - threshold > 0) break;
       current = h;
+      reached = true;
     }
     // At the end of the page the last short sections can never reach the top:
     // then the last heading on screen wins.
-    if (atScrollEnd()) {
+    if (atScrollEnd(el)) {
       for (const h of state.headings) if (h.getBoundingClientRect().top < window.innerHeight) current = h;
+      reached = true;
     }
+    if (el.scrollTop < 1) reached = false; // at the very top the URL needs no #hash
+    syncHash(reached ? current.id : null);
     if (current === state.active) return;
 
     if (state.active) state.links.get(state.active.id)?.classList.remove('active');
@@ -208,10 +306,17 @@
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => { ticking = false; updateActive(); });
+    requestAnimationFrame(() => {
+      ticking = false;
+      const el = scrollContainer();
+      updateProgress(el);
+      updateActive(el);
+    });
   };
   document.addEventListener('scroll', onScroll, { capture: true, passive: true });
   window.addEventListener('resize', onScroll);
+  // The page height also changes when images load or the document is replaced.
+  new ResizeObserver(onScroll).observe(els.doc);
 
   // ------------------------------------------------------------------ header controls
 
@@ -260,6 +365,10 @@
   });
 
   // ------------------------------------------------------------------ start
+
+  // The document arrives after the page loads, so the browser's own scroll restoration
+  // would act too early; the #hash (see syncHash) restores the position instead.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   loadFromUrl(params.get('file') || root.dataset.file || 'README.md');
 })();

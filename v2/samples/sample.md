@@ -93,13 +93,93 @@ lazy continuation lines,
 
 ## Code
 
-Fenced code block with a language:
+A fenced code block names its language after the opening fence, and is highlighted
+for it. Each block has a header with the language and a copy button.
 
 ```javascript
-function greet(name) {
-  // <b>tags</b> and & signs are shown as written
-  return `Hello, ${name}!`;
+import { readFile } from 'node:fs/promises';
+
+// <b>tags</b> and & signs are shown as written
+export async function loadConfig(path = './config.json') {
+  const text = await readFile(path, 'utf8');
+  const config = JSON.parse(text);
+  if (!/^v\d+$/.test(config.version)) throw new Error(`Bad version: ${config.version}`);
+  return { ...config, loadedAt: new Date(), retries: 3 };
 }
+```
+
+```python
+from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: float = 0.0
+    y: float = 0.0
+
+    def distance(self, other: "Point") -> float:
+        """Straight-line distance to another point."""
+        return ((self.x - other.x) ** 2 + (self.y - other.y) ** 2) ** 0.5
+
+print(Point(3, 4).distance(Point()))  # 5.0
+```
+
+```json
+{
+  "name": "markdown-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "themes": ["default", "default-dark"],
+  "maxWidth": 760,
+  "homepage": null
+}
+```
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <link rel="stylesheet" href="themes/default.css">
+    <style>body { margin: 0; }</style>
+  </head>
+  <body>
+    <!-- the rendered document goes here -->
+    <article id="doc" class="markdown-body">Loading&hellip;</article>
+    <script src="js/app.js" defer></script>
+  </body>
+</html>
+```
+
+```css
+/* the sidebar sticks below the header */
+.sidebar {
+  position: sticky;
+  top: var(--header-height);
+  max-height: calc(100vh - 56px);
+  color: #64748b !important;
+}
+
+.toc-link:hover { background: rgb(0 0 0 / .05); }
+```
+
+```bash
+# serve the folder, then open the page
+cd ~/projects/viewer && python3 -m http.server 8000 --bind 127.0.0.1
+export THEME="default-dark"
+echo "Open http://localhost:8000/?theme=$THEME" | tee -a "$HOME/viewer.log"
+```
+
+```diff
+@@ -1,4 +1,4 @@
+ .markdown-body ul {
+-  padding-left: 1.5rem;
++  padding-left: 1.25rem;
+ }
+```
+
+A language the highlighter does not know is shown as plain text, under its own name:
+
+```brainfuck
+++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.+++++++..+++.
 ```
 
 Fenced with tildes:

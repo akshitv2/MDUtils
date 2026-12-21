@@ -1,0 +1,60 @@
+/*
+ * Default theme, dark. Its light counterpart is default.css.
+ *
+ * This file builds on the light theme: it imports default.css for the layout and the
+ * rules, then replaces the palette and the few rules that differ in the dark. A dark
+ * theme can also be a complete stylesheet of its own; nothing requires the import.
+ */
+
+@import url("default.css");
+
+:root {
+  color-scheme: dark;
+
+  --bg: #0e1319;
+  --surface: #151b23;
+  --hover: #1e2630;
+  --text: #d5dde7;
+  --heading: #f1f5f9;
+  --lead: #a9b5c4;
+  --muted: #8794a6;
+  --border: #262f3a;
+  --accent: #5b9bff;
+  --accent-hover: #7cb0ff;
+  --accent-strong: #8fbaff;
+  --accent-soft: rgb(91 155 255 / .14);
+  --code-bg: #1f2731;
+  --code-text: #d5dde7;
+  --success: #4ade80;
+
+  --code-block-bg: #111720;
+  --code-block-text: #d5dde7;
+  --code-header-bg: #161d27;
+  --tok-comment: #7d8799;
+  --tok-keyword: #c4a7ff;
+  --tok-string: #8ddb9f;
+  --tok-number: #f5b974;
+  --tok-function: #7cb0ff;
+  --tok-type: #67d3e0;
+  --tok-meta: #7dc4f5;
+  --tok-property: #f49ac1;
+  --tok-tag: #ff8fa3;
+  --tok-operator: #a9b5c4;
+  --tok-punctuation: #8794a6;
+  --tok-inserted: #8ddb9f;
+  --tok-inserted-bg: rgb(46 160 67 / .15);
+  --tok-deleted: #ffa198;
+  --tok-deleted-bg: rgb(248 81 73 / .15);
+  --error: #f87171;
+  --shadow: 0 1px 2px rgb(0 0 0 / .4);
+}
+
+/* the bright accent needs dark text for contrast */
+.button-primary { color: #0b1220; }
+
+/* the title accent reads better in the plain accent color on a dark background */
+.markdown-body h1 em { color: var(--accent); }
+
+/* dark theme: the button offers light mode */
+.icon-sun { display: block; }
+.icon-moon { display: none; }
