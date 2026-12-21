@@ -8,6 +8,9 @@
  *
  * Links between Markdown files (e.g. [next](other.md)) open in this viewer, and
  * relative image paths are resolved against the Markdown file's own folder.
+ *
+ * Each shown document fires "mdview:documentchange" with its front matter, for custom
+ * code such as js/doc-icon.js (see announceDocument below).
  */
 (function () {
   'use strict';
@@ -96,7 +99,8 @@
     cancelScrollAnimation();
     state.syncHash = false;
     state.baseUrl = source.baseUrl;
-    els.doc.innerHTML = markdown.render(text, { resolveUrl, highlight });
+    const { html, meta } = markdown.renderDocument(text, { resolveUrl, highlight });
+    els.doc.innerHTML = html;
     enhanceCodeBlocks();
     setSource(source.name);
 
@@ -104,6 +108,7 @@
     setTitle(h1 ? h1.textContent.trim() : source.name);
 
     buildToc();
+    announceDocument(meta, source);
     window.scrollTo({ top: 0, behavior: 'instant' });
     els.doc.scrollTop = 0;
 
@@ -200,7 +205,24 @@
     state.headings = [];
     state.syncHash = false;
     setTitle(APP_NAME);
+    announceDocument(Object.create(null), { name: file, baseUrl: null });
     onScroll();
+  }
+
+  /*
+   * Custom code hooks in here. After each document is shown (or fails to load), the page
+   * fires "mdview:documentchange" on document, with detail:
+   *   meta     the front matter's "key: value" pairs, e.g. { icon: 'rocket' } (may be empty)
+   *   name     the file's path or name
+   *   baseUrl  absolute URL of the file, or null for a file opened from disk
+   *   element  the article holding the rendered document
+   * Each handler reads the keys it owns: js/doc-icon.js handles `icon`, for example.
+   */
+  function announceDocument(meta, source) {
+    MDView.meta = meta;
+    document.dispatchEvent(new CustomEvent('mdview:documentchange', {
+      detail: { meta, name: source.name, baseUrl: source.baseUrl, element: els.doc },
+    }));
   }
 
   // ------------------------------------------------------------------ code blocks

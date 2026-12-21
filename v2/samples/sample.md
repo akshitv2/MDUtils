@@ -1,5 +1,6 @@
 ---
 title: Sample document
+icon: book-open        # any icon name from https://lucide.dev/icons
 note: this front matter is not rendered
 ---
 

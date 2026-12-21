@@ -14,7 +14,9 @@
  *                                            narrow screens to make the sidebar a drawer;
  *                                            JS sets html.toc-open while it is open; the
  *                                            .sidebar-backdrop behind it closes it on tap),
- *                                            .brand (.brand-mark, .doc-title),
+ *                                            .brand (.brand-mark, .doc-title; .brand-mark
+ *                                            gets .has-icon and --brand-icon when the
+ *                                            document's front matter names an icon),
  *                                            .doc-source, .topbar-actions (.app-version,
  *                                            .scheme-toggle with .icon-moon / .icon-sun,
  *                                            .open-button), .scroll-progress (reading
@@ -204,6 +206,25 @@ body {
   font-size: .8rem;
   font-weight: 700;
   line-height: 1;
+}
+
+/* front matter `icon: <name>` (js/doc-icon.js): the icon replaces the letter.
+   --brand-icon holds the icon's url(); it is drawn in the mark's text colour. */
+.brand-mark.has-icon {
+  position: relative;
+  font-size: 0;                  /* hides the letter */
+}
+/* positioned out of the grid, so the hidden letter cannot push it off centre */
+.brand-mark.has-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 16px;
+  height: 16px;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: var(--brand-icon) center / contain no-repeat;
+  mask: var(--brand-icon) center / contain no-repeat;
 }
 
 .doc-title {

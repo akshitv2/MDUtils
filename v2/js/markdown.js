@@ -5,7 +5,8 @@
  *   Blocks:  ATX (#) and setext (===, ---) headings, paragraphs, fenced (``` / ~~~)
  *            and indented code blocks, blockquotes, ordered / unordered / task lists
  *            (nested), GFM tables with alignment, horizontal rules, link reference
- *            definitions. A leading YAML front-matter block (--- ... ---) is ignored.
+ *            definitions. A leading YAML front-matter block (--- ... ---) is not
+ *            rendered; renderDocument returns its top-level "key: value" pairs.
  *   Inline:  *em*, **strong**, ***both***, ~~strike~~, `code`, [links](url "title"),
  *            [reference][links], ![images](src), <autolinks>, bare https:// URLs,
  *            hard line breaks (two trailing spaces or a trailing backslash),
@@ -17,6 +18,8 @@
  *     resolveUrl(url, kind) { return url; },        // optional
  *     highlight(code, lang) { return null; },       // optional: HTML for code blocks
  *   });
+ *   const { html, meta } = MDView.markdown.renderDocument(source, options);
+ *   // meta: the front matter, e.g. { title: 'Notes', icon: 'rocket' }
  *
  * Extension API (the base for the future custom tags in /tags)
  *   MDView.markdown.use({
@@ -147,6 +150,41 @@
 
   // ------------------------------------------------------------------ renderer class
 
+  // ------------------------------------------------------------------ front matter
+
+  const normalize = (src) =>
+    String(src).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\u0000/g, '\uFFFD');
+
+  // A leading YAML block: "---", lines, then "---" or "...". It only counts when its
+  // first line looks like "key: value", so a document that opens with a horizontal
+  // rule is left alone.
+  const FRONT_MATTER = /^---[ \t]*\n(?=[\w-]+[ \t]*:)([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/;
+
+  /**
+   * Split the source into its front matter and the Markdown after it.
+   * Returns { meta, body }. meta holds the top-level "key: value" pairs as strings, with
+   * surrounding quotes removed; that covers simple settings such as `icon: rocket`.
+   * Nested values (indented lines, lists) are skipped rather than misread. Keys are
+   * lower-cased.
+   */
+  function splitFrontMatter(src) {
+    const text = normalize(src);
+    const m = FRONT_MATTER.exec(text);
+    const meta = Object.create(null);
+    if (!m) return { meta, body: text };
+
+    for (const line of m[1].split('\n')) {
+      const kv = /^([\w-]+)[ \t]*:(?:[ \t]+(.*))?$/.exec(line);
+      if (!kv || kv[2] === undefined) continue;   // indented, comment, list item or "key:" alone
+      let value = kv[2].trim();
+      const quoted = /^(["'])(.*)\1$/.exec(value);
+      if (quoted) value = quoted[2];
+      else value = value.replace(/[ \t]+#.*$/, '');  // trailing YAML comment
+      meta[kv[1].toLowerCase()] = value;
+    }
+    return { meta, body: text.slice(m[0].length) };
+  }
+
   class Markdown {
     constructor() {
       this.blockExtensions = [];
@@ -182,13 +220,20 @@
         slug: (text) => ctx.slugger.slug(text),
       };
 
-      let text = String(src).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\u0000/g, '\uFFFD');
-      // YAML front matter: only when the first line inside looks like "key: value"
-      text = text.replace(/^---[ \t]*\n(?=[\w-]+[ \t]*:)[\s\S]*?\n(?:---|\.\.\.)[ \t]*(?:\n|$)/, '');
-      const lines = text.split('\n').map(expandTabs);
+      const { body } = splitFrontMatter(src);
+      const lines = body.split('\n').map(expandTabs);
 
       const tokens = this._parseBlocks(lines, ctx);
       return this._renderBlocks(tokens, ctx, false);
+    }
+
+    /**
+     * Like render, but also returns the document's front matter:
+     * { html, meta }, where meta holds the front matter's top-level "key: value" pairs
+     * (an empty object when there is none).
+     */
+    renderDocument(src, options = {}) {
+      return { html: this.render(src, options), meta: splitFrontMatter(src).meta };
     }
 
     // ================================================================ block parsing
@@ -726,6 +771,7 @@
   api.Markdown = Markdown;
   api.markdown = new Markdown(); // shared instance: extensions (custom tags) register on this one
   api.escapeHtml = escapeHtml;
+  api.splitFrontMatter = splitFrontMatter;
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { Markdown, escapeHtml };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { Markdown, escapeHtml, splitFrontMatter };
 })(typeof window !== 'undefined' ? window : globalThis);

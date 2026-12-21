@@ -14,7 +14,7 @@ python -m http.server 8000
 ```
 
 Then open <http://localhost:8000/>. Opened from disk, the page still works with
-**Open…** or by dropping a `.md` file on it.
+**Open file** or by dropping a `.md` file on it.
 
 ## Choosing the document and theme
 
@@ -32,13 +32,42 @@ While you scroll, the URL's `#hash` follows the section you are reading (without
 history entries), so a refresh or a copied link opens at that section. A bar along the
 bottom of the header shows how far down the document you are.
 
+## Front matter
+
+A document can start with a YAML block of settings. It is not shown on the page.
+
+```markdown
+---
+icon: rocket
+---
+
+# Launch notes
+```
+
+| Key    | Effect |
+|--------|--------|
+| `icon` | Replaces the "M" in the header with an icon from [Lucide](https://lucide.dev/icons). Use the name from the icon's Lucide page (`book-open`, `chef-hat`); `Book Open` and `bookOpen` work too. If the name is unknown, or the icon cannot be downloaded (offline), the "M" stays and the console says why. |
+
+Icons are loaded from the jsDelivr CDN (`lucide-static@1`), so they need a network
+connection. Only top-level `key: value` lines are read; nested values and lists are
+skipped.
+
+### Custom code for front matter
+
+After a document is shown, the page fires `mdview:documentchange` on `document`. Its
+`detail` holds `meta` (the front matter as an object), `name`, `baseUrl` and
+`element` (the rendered article). A script that handles a new key listens for that
+event and reads its key from `meta`. `js/doc-icon.js` does this for `icon` and is the
+example to copy; add the script to `index.html` before `js/app.js`.
+
 ## Layout
 
 ```
 index.html        page structure only, no styles
 js/theme.js       loads the theme's light or dark file, before the page draws
-js/markdown.js    Markdown → HTML renderer, with an extension API
+js/markdown.js    Markdown → HTML renderer and front-matter reader, with an extension API
 js/highlight.js   syntax highlighting for code blocks
+js/doc-icon.js    the front matter's `icon` key: the header icon
 js/app.js         loads the file, renders it, builds the heading sidebar
 themes/           <name>.css (light) + <name>-dark.css (dark); default is the default
 tags/             custom tags (planned, see tags/README.md)
