@@ -91,6 +91,8 @@
   }
 
   function show(text, source) {
+    cancelScrollAnimation();
+    state.syncHash = false;
     state.baseUrl = source.baseUrl;
     els.doc.innerHTML = markdown.render(text, { resolveUrl, highlight });
     enhanceCodeBlocks();
@@ -100,21 +102,86 @@
     setTitle(h1 ? h1.textContent.trim() : source.name);
 
     buildToc();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    els.doc.scrollTop = 0;
+
     // Return to the section named in the URL (kept up to date while scrolling, so a
-    // refresh lands where the reader was).
+    // refresh comes back to where the reader was): a brief scroll down from the top.
+    // The URL keeps that section while the animation passes the ones before it.
     const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const resumeSync = () => { state.syncHash = true; onScroll(); };
     if (target) {
-      // 'instant': the jump on load should not animate, even if a theme sets smooth scrolling
-      target.scrollIntoView({ behavior: 'instant' });
+      onScroll();
+      animateScrollTo(target).then(resumeSync);
     } else {
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      els.doc.scrollTop = 0;
+      resumeSync();
     }
-    state.syncHash = true;
-    onScroll();
+  }
+
+  // ------------------------------------------------------------------ scroll animation
+
+  let scrollAnimation = null; // { cancel } while an animated scroll runs
+
+  function cancelScrollAnimation() {
+    if (scrollAnimation) scrollAnimation.cancel();
+  }
+
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  // Scrolls so `target` sits at the top (minus its scroll-margin-top). Brief: 300–800 ms
+  // depending on the distance. Stops as soon as the reader scrolls, clicks or presses a
+  // key, and jumps without animating when the system asks for reduced motion.
+  function animateScrollTo(target) {
+    cancelScrollAnimation();
+    const el = scrollContainer();
+    const isPage = el === document.scrollingElement;
+
+    // Recomputed every frame, so content that shifts while animating (images loading)
+    // does not make it miss.
+    const destination = () => {
+      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      const offset = isPage ? 0 : el.getBoundingClientRect().top;
+      const y = el.scrollTop + target.getBoundingClientRect().top - offset - margin;
+      return Math.max(0, Math.min(y, el.scrollHeight - el.clientHeight));
+    };
+    // behavior 'instant': a theme's CSS scroll-behavior: smooth must not fight the frames
+    const jump = (y) => el.scrollTo({ top: y, behavior: 'instant' });
+
+    return new Promise((resolve) => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        jump(destination());
+        resolve();
+        return;
+      }
+
+      const start = el.scrollTop;
+      const duration = Math.min(800, 300 + Math.abs(destination() - start) / 12);
+      const interrupts = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+      let frame = 0;
+      let t0 = null;
+
+      const finish = () => {
+        cancelAnimationFrame(frame);
+        for (const type of interrupts) window.removeEventListener(type, finish, true);
+        scrollAnimation = null;
+        resolve();
+      };
+      for (const type of interrupts) window.addEventListener(type, finish, { capture: true, passive: true });
+
+      const step = (now) => {
+        if (t0 === null) t0 = now;
+        const t = Math.min(1, (now - t0) / duration);
+        jump(start + (destination() - start) * easeInOutCubic(t));
+        if (t < 1) frame = requestAnimationFrame(step);
+        else finish();
+      };
+      frame = requestAnimationFrame(step);
+      scrollAnimation = { cancel: finish };
+    });
   }
 
   function showLoadError(file, err) {
+    cancelScrollAnimation();
     const fromDisk = location.protocol === 'file:';
     const reason = fromDisk
       ? `<p>The page was opened straight from disk (<code>file://</code>), and browsers do not let such pages read other files.
