@@ -346,7 +346,7 @@ Plain Markdown lists are unchanged.
 Serve the folder with any static web server, such as `python -m http.server`.
 </step>
 <step title="Choose a document">
-Use **Open file**, drop a file on the page, or add `?file=path/to/file.md` to the address.
+Use **Open file**, or add `?file=path/to/file.md` to the address.
 </step>
 <step title="Pick a theme">
 Switch between light and dark with the moon button. <pill blue>Saved</pill>

@@ -1,6 +1,11 @@
 # The sample website: its name and its pages, in order. Paths are relative to this file.
 # See samples/pages/guide/website.md (or js/site.js) for the format.
 site_name: Markdown Viewer Guide
+description: A small website of Markdown pages. Pick a page below, or from the panel on the left.
+
+# front matter for every page (a page's own front matter wins)
+icon: book-open
+toc: left
 
 nav:
   Welcome: pages/welcome.md

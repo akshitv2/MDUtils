@@ -100,7 +100,7 @@
 
   // where the theme and accent can come from, strongest first (see the top of the file)
   const fromUrl = { theme: null, accent: null };
-  const fromDoc = { theme: null, accent: null };
+  const fromDoc = { theme: null, accent: null, fallbackAccent: null };
   const fromPage = { theme: valid(root.dataset.theme) ? root.dataset.theme : null, accent: root.dataset.accent || null };
 
   let themeName = FALLBACK;
@@ -109,7 +109,7 @@
 
   function resolve() {
     themeName = fromUrl.theme || fromDoc.theme || storedTheme() || fromPage.theme || FALLBACK;
-    accent = pickAccent(themeName, [fromUrl.accent, fromDoc.accent, storedAccents()[themeName], fromPage.accent]);
+    accent = pickAccent(themeName, [fromUrl.accent, fromDoc.accent, fromDoc.fallbackAccent, storedAccents()[themeName], fromPage.accent]);
   }
 
   // ------------------------------------------------------------------ stylesheet loading
@@ -229,7 +229,7 @@
     write(THEME_KEY, listed(next) ? next : null);
     if (nextAccent) write(ACCENTS_KEY, JSON.stringify({ ...storedAccents(), [next]: nextAccent }));
     // the pick wins over this document's front matter, and over the URL (which follows it)
-    fromDoc.theme = fromDoc.accent = null;
+    fromDoc.theme = fromDoc.accent = fromDoc.fallbackAccent = null;
     if (fromUrl.theme) fromUrl.theme = next;
     if (fromUrl.accent) fromUrl.accent = nextAccent;
     if (!listed(next)) fromUrl.theme = next;   // an unlisted theme is not remembered
@@ -245,7 +245,7 @@
     }
     write(ACCENTS_KEY, JSON.stringify({ ...storedAccents(), [themeName]: name }));
     // the pick wins over this document's front matter, and over the URL (which follows it)
-    fromDoc.accent = null;
+    fromDoc.accent = fromDoc.fallbackAccent = null;
     if (fromUrl.accent) fromUrl.accent = name;
     update();
     syncUrl();
@@ -257,8 +257,10 @@
    * next document without them goes back to the remembered pick). ?theme= and ?accent=
    * still win. Returns a promise that settles once the theme's stylesheet is in, so the
    * document can be shown in its own theme straight away.
+   * fallbackAccent (a website's default for every page) is used, without a warning, only
+   * when the page names no accent and the theme has it.
    */
-  api.setDocumentTheme = (theme, wantedAccent) => {
+  api.setDocumentTheme = (theme, wantedAccent, fallbackAccent = null) => {
     const clean = (v) => (v == null || String(v).trim() === '' ? null : String(v).trim().toLowerCase());
     theme = clean(theme);
     wantedAccent = clean(wantedAccent);
@@ -268,6 +270,7 @@
     }
     fromDoc.theme = theme;
     fromDoc.accent = wantedAccent;
+    fromDoc.fallbackAccent = clean(fallbackAccent);
     update();
     // an accent this theme does not have (unless the URL chose another theme)
     if (wantedAccent && !fromUrl.theme && !hasAccent(themeName, wantedAccent)) {

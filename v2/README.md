@@ -14,7 +14,7 @@ python -m http.server 8000
 ```
 
 Then open <http://localhost:8000/>. Opened from disk, the page still works with
-**Open file** or by dropping a `.md` file on it.
+**Open file** (which shows when no website is open).
 
 ## Websites
 
@@ -22,6 +22,8 @@ The viewer shows a whole website of Markdown files, described by one index file:
 
 ```yaml
 site_name: Personal notes
+description: What I keep track of.  # optional, shown on the home page
+theme: paper                      # any other key: front matter for every page
 
 nav:
   Home: index.md                    # a page: its title, then its path
@@ -40,8 +42,15 @@ too; `js/site.js` describes the format in full.
   open and shut; the one holding the page you are reading opens by itself, and that page
   is highlighted. The page's own headings are in the next column, under "On this page".
 - Clicking a page, or a link to one in the text, loads it in place: the panel keeps its
-  state, and Back and Forward work. The site name in the header leads to the first page,
-  which is the home page.
+  state, and Back and Forward work.
+- The home page (no `?page=`) is the index itself, rendered: the site's name, its
+  `description`, then every page as a link, each top-level section under a heading.
+  The **Home** button at the top right and the site name in the header lead to it.
+- Other top-level keys of the index (`theme`, `accent`, `toc`, `icon`, any front-matter
+  key) apply to every page, as if each page had them in its front matter. They can also
+  be grouped under `defaults:`. Strongest first: the URL, the page's own front matter,
+  the index.
+- A website shows only its own pages, so **Open file** is replaced by **Home**.
 - Below 1100px wide, the panel and the headings share the drawer behind the menu button.
 
 | URL                                          | Shows                                   |
@@ -76,7 +85,8 @@ Where they come from, strongest first, separately for the theme and the accent:
 
 1. the URL, `?theme=` / `?accent=`: for that visit only, not remembered, so a link
    always opens the same way;
-2. the document's front matter, `theme:` / `accent:`: for that document only;
+2. the document's front matter, `theme:` / `accent:`: for that document only; on a
+   website, the index's `theme:` / `accent:` when the page has none;
 3. the pick in the menu, remembered;
 4. `data-theme` / `data-accent` on `<html>` in `index.html`, then the theme's default.
 
@@ -130,6 +140,10 @@ icon: rocket
 | `icon` | Replaces the "M" in the header with an icon from [Lucide](https://lucide.dev/icons). Use the name from the icon's Lucide page (`book-open`, `chef-hat`); `Book Open` and `bookOpen` work too. If the name is unknown, or the icon cannot be downloaded (offline), the "M" stays and the console says why. |
 | `theme` | Shows the document in that theme (one listed in `themes/themes.js`, e.g. `paper`). `?theme=` in the URL wins. |
 | `accent` | Uses that accent colour (one the theme has, e.g. `violet`). `?accent=` in the URL wins. |
+| `toc` | `left` (default) or `right`: the side of the page the headings column ("On this page") is on. `scroll_spy`, `toc_position` and `toc_side` work too. |
+
+On a website, keys at the top of `index.yaml` apply to every page; the page's own
+front matter wins over them (see [Websites](#websites)).
 
 Icons are loaded from the jsDelivr CDN (`lucide-static@1`), so they need a network
 connection. Only top-level `key: value` lines are read; nested values and lists are
@@ -210,7 +224,10 @@ The rule matches any element, not just `<html>`: the menu's swatches carry
 
 The moon/sun button in the header switches between the light and dark file. It follows
 the system setting until it is used, and then remembers the choice. `?theme=<name>-dark`
-opens a theme in dark mode directly.
+opens a theme in dark mode directly. The new mode spreads out from the button in a
+growing circle (a view transition; the theme turns off the browser's own cross-fade for
+`html.scheme-transition`). Browsers without view transitions, and readers who ask for
+reduced motion, get an instant switch.
 
 On screens narrower than 900px (1100px on a website, where the drawer also holds the
 page panel) the default theme turns the heading sidebar into a drawer: the menu button
@@ -218,7 +235,8 @@ at the left of the header opens it, and tapping a heading or a page, the dimmed 
 Escape closes it. A website sets `html.has-site`, which the theme uses for its three
 columns. A theme opts in to this by showing `.toc-toggle`;
 the page sets `html.toc-open` while the drawer is open. Below 600px the header drops
-the file name and version, and "Open file" becomes a folder icon.
+the file name and version, and "Open file" becomes a folder icon ("Home", on a website,
+a house).
 
 The default theme shows *emphasis* in a top-level heading in the accent colour
 (`# Markdown Viewer *Sample*`), and the paragraph right after the title as a larger

@@ -7,10 +7,15 @@
  *                                            at the left (see js/site.js for the format)
  *   3. the <html data-site="...">            attribute in index.html: a website
  *   4. the <html data-file="...">            attribute: one document
- * On a website, ?page=path/to/page.md (relative to the index file) picks the page; the
- * first page in the index is the home page. The header shows the site's name. Moving
- * between pages does not reload the viewer, and Back and Forward work as usual.
- * A local file can also be opened with the "Open" button or by dropping it on the page.
+ * On a website, ?page=path/to/page.md (relative to the index file) picks the page;
+ * without it, the home page shows: the index itself, rendered as a list of every page.
+ * The header shows the site's name, and its Home button replaces "Open file". The index's
+ * front matter (theme, accent, toc, icon, ...) applies to every page; a page's own front
+ * matter wins, and ?theme= / ?accent= win over both. Moving between pages does not
+ * reload the viewer, and Back and Forward work as usual.
+ * Without a website, a local file can also be opened with the "Open file" button.
+ *
+ * Front matter `toc: left | right` puts the headings column on that side.
  *
  * Links between Markdown files (e.g. [next](other.md)) open in this viewer (as pages of
  * the website, when it has them), and relative image paths are resolved against the
@@ -37,6 +42,7 @@
     sidebar: document.getElementById('sidebar'),
     siteNav: document.getElementById('site-nav'),
     brand: document.querySelector('.brand'),
+    homeButton: document.getElementById('home-button'),
     title: document.getElementById('doc-title'),
     source: document.getElementById('doc-source'),
     version: document.getElementById('app-version'),
@@ -117,23 +123,46 @@
     show(await file.text(), { name: file.name, baseUrl: null });
   }
 
+  // the website's front matter for every page (empty without a website)
+  const siteDefaults = () => (state.site && state.site.defaults) || Object.create(null);
+
+  // Front matter `toc: left | right` puts the headings column on that side of the page
+  // (the theme reads html.toc-right). Also accepted: scroll_spy, toc_position, toc_side.
+  const TOC_KEYS = ['toc', 'scroll_spy', 'scroll-spy', 'scrollspy', 'toc_position', 'toc-position', 'toc_side', 'toc-side'];
+  function setTocSide(meta) {
+    const key = TOC_KEYS.find((k) => meta[k] != null && String(meta[k]).trim() !== '');
+    let side = 'left';
+    if (key) {
+      const value = String(meta[key]).trim().toLowerCase();
+      if (value === 'right' || value === 'end') side = 'right';
+      else if (value !== 'left' && value !== 'start') console.warn(`[mdview] front matter: ${key}: "${meta[key]}" is not left or right; using left.`);
+    }
+    root.classList.toggle('toc-right', side === 'right');
+  }
+
   let showSeq = 0;
 
   async function show(text, source) {
     const seq = ++showSeq;
-    const { html, meta } = markdown.renderDocument(text, { resolveUrl: (url, kind) => resolveUrl(url, kind, source.baseUrl), highlight });
+    const { html, meta: own } = markdown.renderDocument(text, { resolveUrl: (url, kind) => resolveUrl(url, kind, source.baseUrl), highlight });
+
+    // On a website, the index's front matter applies to every page; the page's own wins.
+    const defaults = siteDefaults();
+    const meta = Object.assign(Object.create(null), defaults, own);
 
     // The front matter's theme and accent (?theme= and ?accent= win; see js/theme.js).
     // The document waits for its theme's stylesheet, briefly, so it never shows in the
-    // previous theme first.
+    // previous theme first. The index's accent only applies where the theme has it.
     if (MDView.setDocumentTheme) {
-      await Promise.race([MDView.setDocumentTheme(meta.theme, meta.accent), new Promise((r) => setTimeout(r, 1000))]);
+      const shown = MDView.setDocumentTheme(meta.theme, own.accent, defaults.accent);
+      await Promise.race([shown, new Promise((r) => setTimeout(r, 1000))]);
       if (seq !== showSeq) return;   // another document came first
     }
 
     cancelScrollAnimation();
     state.syncHash = false;
     state.baseUrl = source.baseUrl;
+    setTocSide(meta);
     els.doc.innerHTML = html;
     enhanceCodeBlocks();
     setSource(source.name);
@@ -224,19 +253,26 @@
 
   function showLoadError(file, err, url = null) {
     ++showSeq;
-    if (MDView.setDocumentTheme) MDView.setDocumentTheme(null, null);   // no document, no theme of its own
+    // no document, no front matter of its own: the website's, if any
+    const defaults = siteDefaults();
+    if (MDView.setDocumentTheme) MDView.setDocumentTheme(defaults.theme, null, defaults.accent);
+    setTocSide(defaults);
     cancelScrollAnimation();
     const fromDisk = location.protocol === 'file:';
     const reason = fromDisk
       ? `<p>The page was opened straight from disk (<code>file://</code>), and browsers do not let such pages read other files.
          Serve this folder instead, for example with <code>python -m http.server</code>, and open
-         <code>http://localhost:8000/</code>. Or open the file yourself:</p>`
+         <code>http://localhost:8000/</code>.${state.site ? '' : ' Or open the file yourself:'}</p>`
       : `<p>${escapeHtml(err.message || String(err))}</p>`;
+    // on a website: back to its home page; else: open a file from this computer
+    const action = state.site
+      ? `<p><a class="button" href="${escapeHtml(homeHref())}">Back to the home page</a></p>`
+      : '<p><button class="button" type="button" data-action="open-file">Choose a Markdown file…</button></p>';
     els.doc.innerHTML = `
       <div class="notice notice-error" role="alert">
         <p><strong>Could not load <code>${escapeHtml(file)}</code>.</strong></p>
         ${reason}
-        <p><button class="button" type="button" data-action="open-file">Choose a Markdown file…</button> or drop one on this page.</p>
+        ${action}
       </div>`;
     els.toc.replaceChildren();
     state.headings = [];
@@ -479,7 +515,40 @@
     els.schemeToggle.setAttribute('aria-pressed', String(dark));
     els.schemeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
   }
-  els.schemeToggle.addEventListener('click', () => MDView.toggleColorScheme());
+  // Light <-> dark: the new scheme spreads out from the button in a growing circle (a
+  // view transition: the browser shows the old page, then reveals a picture of the new
+  // one). Without view transitions, or with reduced motion, it switches at once.
+  function toggleSchemeAnimated() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduce || document.visibilityState !== 'visible') {
+      MDView.toggleColorScheme();
+      return;
+    }
+    const r = els.schemeToggle.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.classList.add('scheme-transition');
+    const transition = document.startViewTransition(() => {
+      MDView.toggleColorScheme();
+      // the picture of the new page is taken once its stylesheet is in
+      return Promise.race([MDView.themeReady ? MDView.themeReady() : null, new Promise((res) => setTimeout(res, 800))]);
+    });
+    transition.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 550, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    }).catch(() => {});
+    // a window resized meanwhile (a phone turned round) would leave the circle in the
+    // wrong place: finish at once
+    const skip = () => transition.skipTransition();
+    window.addEventListener('resize', skip, { once: true });
+    transition.finished.finally(() => {
+      root.classList.remove('scheme-transition');
+      window.removeEventListener('resize', skip);
+    });
+  }
+  els.schemeToggle.addEventListener('click', toggleSchemeAnimated);
   document.addEventListener('mdview:colorschemechange', syncSchemeToggle);
   syncSchemeToggle();
 
@@ -532,56 +601,50 @@
 
   // ------------------------------------------------------------------ opening local files
 
-  // Any element with data-action="open-file" (header button, error message) opens the picker.
+  // Any element with data-action="open-file" (header button, error message) opens the
+  // picker; not on a website, which shows its own pages only (the theme hides the
+  // button there, and shows the Home button instead).
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-action="open-file"]')) els.fileInput.click();
+    if (state.site || !e.target.closest('[data-action="open-file"]')) return;
+    els.fileInput.click();
   });
 
   els.fileInput.addEventListener('change', () => {
     const file = els.fileInput.files[0];
-    if (file) loadFromDisk(file);
+    if (file && !state.site) loadFromDisk(file);
     els.fileInput.value = '';
-  });
-
-  let dragDepth = 0;
-  const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes('Files');
-  window.addEventListener('dragenter', (e) => {
-    if (!hasFiles(e)) return;
-    e.preventDefault();
-    if (dragDepth++ === 0) root.classList.add('is-dragging');
-  });
-  window.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
-  window.addEventListener('dragleave', () => {
-    if (dragDepth > 0 && --dragDepth === 0) root.classList.remove('is-dragging');
-  });
-  window.addEventListener('drop', (e) => {
-    if (!hasFiles(e)) return;
-    e.preventDefault();
-    dragDepth = 0;
-    root.classList.remove('is-dragging');
-    const file = e.dataTransfer.files[0];
-    if (file) loadFromDisk(file);
   });
 
   // ------------------------------------------------------------------ website
 
   // A page's link: the viewer's URL with ?page= relative to the index file (none for the
-  // home page); the other parameters (?site=, ?theme=, ...) are kept.
+  // home page, the index itself); the other parameters (?site=, ?theme=, ...) are kept.
   function pageHref(url) {
     const next = new URLSearchParams(location.search);
     next.delete('file');
-    const { base, pages } = state.site;
-    if (url === pages[0].url) next.delete('page');
+    const { base, indexUrl } = state.site;
+    if (url === indexUrl) next.delete('page');
     else next.set('page', decodeURI(url.startsWith(base) ? url.slice(base.length) : url));
     const search = next.toString().replace(/%2F/gi, '/').replace(/%3A/gi, ':');
     return location.pathname + (search ? `?${search}` : '');
   }
+  const homeHref = () => pageHref(state.site.indexUrl);
 
-  // the page the URL asks for: absolute URL and the name to show
+  // the page the URL asks for: absolute URL and the name to show; no ?page= (or the
+  // index file itself) is the home page, the index
   function currentPage() {
     const page = new URLSearchParams(location.search).get('page');
-    const url = page ? new URL(page, state.site.base).href : state.site.pages[0].url;
-    return { url, name: decodeURI(url.startsWith(state.site.base) ? url.slice(state.site.base.length) : url) };
+    const url = page ? new URL(page, state.site.base).href : state.site.indexUrl;
+    const name = decodeURI(url.startsWith(state.site.base) ? url.slice(state.site.base.length) : url);
+    return { url, name, home: url === state.site.indexUrl };
+  }
+
+  // The home page: the index, rendered (its name, description and every page, by section).
+  function showHome() {
+    ++loadSeq;
+    const { indexUrl, base } = state.site;
+    setSource(decodeURI(indexUrl.slice(base.length)));
+    return show(MDView.site.toMarkdown(state.site), { name: decodeURI(indexUrl.slice(base.length)), baseUrl: indexUrl });
   }
 
   // highlights the page in the panel (nothing when it is not listed)
@@ -603,10 +666,26 @@
       return false;
     }
     MDView.site.renderNav(els.siteNav, state.site, (page) => pageHref(page.url));
-    // the name in the header leads to the home page
-    els.brand.href = pageHref(state.site.pages[0].url);
+    // the name in the header and the Home button lead to the home page, the index
+    els.brand.href = homeHref();
     els.brand.title = 'Home';
+    els.homeButton.href = homeHref();
+    checkDefaults(state.site.defaults);
     return true;
+  }
+
+  // The index's theme and accent apply to every page, so a mistake there is pointed out
+  // once, here, rather than on every page.
+  function checkDefaults(d) {
+    const themes = MDView.getThemes ? MDView.getThemes() : {};
+    const theme = d.theme && String(d.theme).toLowerCase();
+    if (theme && !themes[theme]) console.warn(`[mdview] site index: "${d.theme}" is not a theme; the themes are ${Object.keys(themes).join(', ')}.`);
+    // the accent belongs to the index's theme, or else to the theme in use
+    const accentTheme = (theme && themes[theme]) ? theme : (MDView.getTheme ? MDView.getTheme() : 'default');
+    const accents = (themes[accentTheme] || {}).accents || {};
+    if (d.accent && !accents[String(d.accent).toLowerCase()]) {
+      console.warn(`[mdview] site index: the "${accentTheme}" theme has no accent "${d.accent}"; its accents are ${Object.keys(accents).join(', ')}.`);
+    }
   }
 
   // Shows the document the URL asks for.
@@ -614,8 +693,8 @@
   function route() {
     routedPage = new URLSearchParams(location.search).get('page');
     if (state.site) {
-      const { url, name } = currentPage();
-      return loadFromUrl(url, name);
+      const { url, name, home } = currentPage();
+      return home ? showHome() : loadFromUrl(url, name);
     }
     return loadFromUrl(params.get('file') || root.dataset.file || 'README.md');
   }

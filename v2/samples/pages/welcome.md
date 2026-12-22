@@ -17,7 +17,8 @@ an ordinary Markdown file.
   the index file.
 - Sections fold open and shut. The section holding the page you are on is opened for you.
 - Back and Forward move between the pages you have read.
-- The site's name in the header brings you back here.
+- **Home**, at the top right, and the site's name both lead to the home page: the index
+  file itself, shown as a list of every page.
 
 ## Where to next
 

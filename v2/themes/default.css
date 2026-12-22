@@ -9,7 +9,9 @@
  *
  * Elements a theme can style:
  *   html[data-color-scheme="light"|"dark"]   the current scheme, set by js/theme.js
- *   html.is-dragging                         a file is being dragged over the page
+ *   html.toc-right                           front matter `toc: right`: the headings column
+ *                                            goes to the right of the page
+ *   html.scheme-transition                   while the light/dark switch is animated
  *   .topbar > .topbar-inner                  header: .toc-toggle (contents button: show it on
  *                                            narrow screens to make the sidebar a drawer;
  *                                            JS sets html.toc-open while it is open; the
@@ -19,7 +21,8 @@
  *                                            document's front matter names an icon),
  *                                            .doc-source, .topbar-actions (.app-version,
  *                                            .theme-button, .scheme-toggle with
- *                                            .icon-moon / .icon-sun, .open-button),
+ *                                            .icon-moon / .icon-sun, .open-button, and
+ *                                            .home-button: a link, for websites only),
  *                                            .scroll-progress (reading
  *                                            progress; JS sets --scroll-progress 0…1 on html)
  *   .layout                                  holds .sidebar and .content
@@ -36,7 +39,6 @@
  *   .code-block > .code-header + pre         code block: .code-lang label, .code-copy(.copied)
  *   .tok-<type>                              syntax tokens (types listed in js/highlight.js)
  *   .notice / .notice-error                  messages such as "could not load"
- *   .drop-overlay                            shown while dragging a file
  *   .theme-menu                              the palette button's popover: .menu-section,
  *                                            .menu-label (.menu-value), .theme-options >
  *                                            .theme-option, .accent-options > .accent-option
@@ -445,6 +447,13 @@ body {
 .open-button { gap: .4rem; }
 .open-button .icon { display: none; width: 17px; height: 17px; }
 
+/* On a website, "Open file" gives way to Home (to the site's index page). */
+.home-button { display: none; gap: .4rem; text-decoration: none; }
+.home-button:hover { color: var(--on-accent); }
+.home-button .icon { width: 17px; height: 17px; }
+.has-site .open-button { display: none; }
+.has-site .home-button { display: inline-flex; }
+
 /* ------------------------------------------------------------------ layout */
 
 .layout {
@@ -455,6 +464,11 @@ body {
   margin: 0 auto;
   padding: 0 var(--page-pad);
 }
+
+/* front matter `toc: right`: the page first, its headings to the right */
+.toc-right .layout { grid-template-columns: minmax(0, 1fr) var(--sidebar-width); }
+.toc-right .sidebar { grid-column: 2; grid-row: 1; margin-left: 0; }
+.toc-right .content { grid-column: 1; grid-row: 1; }
 
 /* ------------------------------------------------------------------ sidebar */
 
@@ -526,23 +540,24 @@ body {
 .has-site .topbar-inner { max-width: none; padding-left: 1.25rem; }
 
 .has-site .layout {
-  grid-template-columns: calc(var(--site-nav-width) + 2.5rem + var(--sidebar-width)) minmax(0, 1fr);
+  grid-template-columns: var(--site-nav-width) var(--sidebar-width) minmax(0, 1fr);
+  column-gap: 2.75rem;
   max-width: none;
   margin: 0;
   padding: 0 var(--page-pad) 0 0;
 }
 
-.has-site .sidebar {
-  position: static;
-  display: grid;
-  grid-template-columns: var(--site-nav-width) var(--sidebar-width);
-  column-gap: 2.5rem;
-  align-self: stretch;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-}
+/* the sidebar's two parts are columns of the page's grid, so the headings can go on
+   either side of the page (front matter `toc: right`) */
+.has-site .sidebar { display: contents; }
+.has-site .site-nav { grid-column: 1; grid-row: 1; }
+.has-site .toc-panel { grid-column: 2; grid-row: 1; }
+.has-site .content { grid-column: 3; grid-row: 1; }
+
+.has-site.toc-right .layout { grid-template-columns: var(--site-nav-width) minmax(0, 1fr) var(--sidebar-width); }
+.has-site.toc-right .toc-panel { grid-column: 3; }
+.has-site.toc-right .content { grid-column: 2; }
+.has-site.toc-right .markdown-body { margin: 0 auto; }
 
 .has-site .site-nav {
   position: sticky;
@@ -920,23 +935,17 @@ body {
 .notice > :last-child { margin-bottom: 0; }
 .notice-error { border-left: 3px solid var(--error); }
 
-.drop-overlay { display: none; }
-.is-dragging .drop-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 1rem;
-  border: 2px dashed var(--accent);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  color: var(--accent-text);
-  font-size: 1.15rem;
-  font-weight: 600;
-  pointer-events: none;
+/* ------------------------------------------------------------------ light <-> dark */
+
+/* The moon/sun button reveals the new scheme in a circle growing from the button
+   (js/app.js runs it as a view transition and draws the circle; html.scheme-transition
+   is set meanwhile). The browser's own cross-fade is turned off, so only the circle moves. */
+html.scheme-transition::view-transition-old(root),
+html.scheme-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
+html.scheme-transition::view-transition-new(root) { z-index: 1; }
 
 /* ------------------------------------------------------------------ narrow screens */
 
@@ -1078,6 +1087,8 @@ body {
   .open-button { width: 34px; padding: 0; justify-content: center; }
   .open-button .icon { display: block; }
   .open-button .button-label { display: none; }
+  .home-button { width: 34px; padding: 0; justify-content: center; }
+  .home-button .button-label { display: none; }
 
   .markdown-body h1 { font-size: clamp(1.75rem, 1.2rem + 3vw, 2.1rem); }
   .markdown-body > h1:first-child + p { margin-bottom: 2rem; font-size: 1.05rem; }
@@ -1111,8 +1122,9 @@ body {
   .code-copy,
   .topbar,
   .sidebar,
+  .has-site .sidebar,
   .sidebar-backdrop,
-  .drop-overlay,
+  .home-button,
   .theme-menu,
   .skip-link { display: none; }
   .layout,

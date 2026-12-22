@@ -24,9 +24,35 @@ nav:
 - `site_name` is shown in the header, and after the page's title in the browser tab.
 - `nav` lists the pages in the order they appear in the panel. Paths are relative to
   the index file.
-- The first page is the home page: the one shown when no page is named.
+- The index is also the home page, shown when no page is named: the site's name, its
+  `description:` if it has one, and every page, by section. **Home** at the top right
+  and the site's name lead to it.
 - A section holding only one page with the same name (`Habits:` with just
   `Habits: habits.md` under it) is shown as that page.
+
+## Front matter for every page
+
+Any other key at the top of the index is front matter for every page:
+
+```yaml
+site_name: Personal notes
+theme: paper        # every page in the Paper theme...
+accent: ink
+toc: right          # ...with its headings on the right
+icon: notebook
+
+nav:
+  ...
+```
+
+A page's own front matter wins over the index's, and `?theme=` / `?accent=` in the URL
+win over both. The keys can also be grouped under `defaults:`, indented.
+
+| Key | Effect |
+|-----|--------|
+| `theme`, `accent` | the theme and accent colour |
+| `toc` | `left` or `right`: the side of the page its headings are on |
+| `icon` | the header's icon, from [Lucide](https://lucide.dev/icons) |
 
 The MkDocs style, with `- ` before each entry, works too:
 
@@ -45,7 +71,7 @@ nav:
 | `index.html` | the website named by `data-site` in `index.html` (this one) |
 | `index.html?site=docs/index.yaml` | another website; the index can be on another server |
 | `index.html?site=docs/index.yaml&page=guide/install.md` | one of its pages |
-| `index.html?file=notes.md` | a single document, without a website |
+| `index.html?file=notes.md` | a single document, without a website (and with the **Open file** button, which a website does not have) |
 
 The index and the pages are fetched by the browser, so a website on another server
 must allow that (GitHub Pages does).

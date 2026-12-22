@@ -1,5 +1,6 @@
 ---
 icon: workflow
+toc: right          # this page's headings are on the right
 ---
 
 # Flowcharts
