@@ -133,13 +133,16 @@ Where they come from, strongest first, separately for the theme and the accent:
 
 1. the URL, `?theme=` / `?accent=`: for that visit only, not remembered, so a link
    always opens the same way;
-2. the document's front matter, `theme:` / `accent:`: for that document only; on a
-   website, the index's `theme:` / `accent:` when the page has none;
-3. the pick in the menu, remembered;
-4. `data-theme` / `data-accent` on `<html>` in `index.html`, then the theme's default.
+2. the document's own front matter, `theme:` / `accent:`: for that document only;
+3. on a website, the reader's pick in the menu, remembered for that website (while it has
+   `change-theme: true`);
+4. on a website, the index's `theme:` / `accent:`;
+5. the reader's last pick anywhere, remembered;
+6. `data-theme` / `data-accent` on `<html>` in `index.html`, then the theme's default.
 
 A pick in the menu still changes the page straight away, whatever set it: it wins over
-the front matter until another document opens, and updates `?theme=` / `?accent=` if
+the page's own front matter until another document opens, and over the index's on every
+page of the website, and updates `?theme=` / `?accent=` if
 the URL has them, so a refresh keeps it.
 
 | Theme | Accents |

@@ -183,6 +183,10 @@ this guide is the reference.
   - Accents (inks): `terracotta` (default), `ink`, `forest`, `plum`, `ochre`, `graphite`.
 - **Remembered choices.** The reader's own theme, accent and dark-mode picks are
   remembered in their browser. A page never forces dark mode.
+  - On a website with `change-theme: true`, a reader's pick replaces the `theme` and
+    `accent` of `index.yaml` on every page, for that website only.
+  - A page with its own `theme:` in its front matter still opens in that theme. So set the
+    theme in `index.yaml`, not on each page, if picks should carry through the site.
 
 ## 4. Writing Markdown for it
 

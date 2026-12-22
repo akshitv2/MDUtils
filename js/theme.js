@@ -9,24 +9,29 @@
  *
  * The theme is chosen, first match wins, by
  *   1. the URL:          index.html?theme=<name>    (?theme=<name>-dark also forces dark)
- *   2. the document's front matter:   theme: <name>   (a listed theme)
- *   3. the user's pick in the theme menu, remembered in localStorage
- *   4. the <html data-theme="..."> attribute in index.html
- *   5. "default"
+ *   2. the document's own front matter:   theme: <name>   (a listed theme)
+ *   3. on a website: the user's pick on that website, remembered in localStorage (while
+ *      its front matter shows the theme menu, change-theme: true)
+ *   4. on a website: the index's theme: <name>
+ *   5. the user's last pick anywhere, remembered in localStorage
+ *   6. the <html data-theme="..."> attribute in index.html
+ *   7. "default"
  * A theme that fails to load falls back to the default theme.
  *
  * The accent is one of the theme's accents, chosen the same way:
  *   1. the URL:          index.html?accent=<name>
- *   2. the front matter: accent: <name>
- *   3. the user's pick for this theme, remembered
- *   4. the <html data-accent="..."> attribute
- *   5. the theme's own default accent
+ *   2. the document's own front matter: accent: <name>
+ *   3. on a website: the user's pick for this theme on that website
+ *   4. on a website: the index's accent: <name>
+ *   5. the user's last pick for this theme anywhere, remembered
+ *   6. the <html data-accent="..."> attribute
+ *   7. the theme's own default accent
  * An accent the theme does not have is skipped, with a warning in the console.
  *
  * The URL and the front matter set the theme for that visit and that document only; they
- * do not change what is remembered. Picking in the menu does, and wins over the front
- * matter until another document is shown; it also updates ?theme= and ?accent= if the URL
- * has them, so a refresh keeps the pick.
+ * do not change what is remembered. Picking in the menu does. It wins over the document's
+ * own front matter until another document is shown, and over the website index's for good;
+ * it also updates ?theme= and ?accent= if the URL has them, so a refresh keeps the pick.
  *
  * Color scheme: light or dark. It follows the system setting until the user picks one
  * with the toggle; that choice is remembered in localStorage.
@@ -47,6 +52,7 @@
   const SCHEME_KEY = 'mdview.colorScheme';
   const THEME_KEY = 'mdview.theme';
   const ACCENTS_KEY = 'mdview.accents';      // { theme: accent }, the pick for each theme
+  const SITES_KEY = 'mdview.sitePicks';      // { index URL: { theme, accents: { theme: accent } } }
   const root = document.documentElement;
   const api = window.MDView || (window.MDView = {});
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -121,11 +127,28 @@
     try { return JSON.parse(read(ACCENTS_KEY)) || {}; } catch { return {}; }
   };
 
+  // the picks made on each website, by its index's URL
+  const sitePicks = () => {
+    try { return JSON.parse(read(SITES_KEY)) || {}; } catch { return {}; }
+  };
+  // the picks that count for the page shown (none without a website, or without its menu)
+  const sitePick = () => (fromSite.key && fromSite.canPick && sitePicks()[fromSite.key]) || {};
+  function rememberForSite(theme, forTheme, itsAccent) {
+    if (!fromSite.key) return;
+    const all = sitePicks();
+    const pick = all[fromSite.key] || {};
+    if (theme) pick.theme = theme;
+    if (itsAccent) pick.accents = { ...pick.accents, [forTheme]: itsAccent };
+    all[fromSite.key] = pick;
+    write(SITES_KEY, JSON.stringify(all));
+  }
+
   // ------------------------------------------------------------------ the choices
 
   // where the theme and accent can come from, strongest first (see the top of the file)
   const fromUrl = { theme: null, accent: null };
-  const fromDoc = { theme: null, accent: null, fallbackAccent: null };
+  const fromDoc = { theme: null, accent: null };
+  const fromSite = { key: null, canPick: false, theme: null, accent: null };   // the website's index
   const fromPage = { theme: valid(root.dataset.theme) ? root.dataset.theme : null, accent: root.dataset.accent || null };
 
   let themeName = FALLBACK;
@@ -133,8 +156,10 @@
   let scheme = 'light';
 
   function resolve() {
-    themeName = fromUrl.theme || fromDoc.theme || storedTheme() || fromPage.theme || FALLBACK;
-    accent = pickAccent(themeName, [fromUrl.accent, fromDoc.accent, fromDoc.fallbackAccent, storedAccents()[themeName], fromPage.accent]);
+    const pick = sitePick();
+    const picked = listed(pick.theme) ? pick.theme : null;
+    themeName = fromUrl.theme || fromDoc.theme || picked || fromSite.theme || storedTheme() || fromPage.theme || FALLBACK;
+    accent = pickAccent(themeName, [fromUrl.accent, fromDoc.accent, (pick.accents || {})[themeName], fromSite.accent, storedAccents()[themeName], fromPage.accent]);
   }
 
   // ------------------------------------------------------------------ stylesheet loading
@@ -263,8 +288,9 @@
     const nextAccent = pickAccent(next, [storedAccents()[next], accent]);
     write(THEME_KEY, listed(next) ? next : null);
     if (nextAccent) write(ACCENTS_KEY, JSON.stringify({ ...storedAccents(), [next]: nextAccent }));
+    rememberForSite(listed(next) ? next : null, next, nextAccent);
     // the pick wins over this document's front matter, and over the URL (which follows it)
-    fromDoc.theme = fromDoc.accent = fromDoc.fallbackAccent = null;
+    fromDoc.theme = fromDoc.accent = fromSite.theme = fromSite.accent = null;
     if (fromUrl.theme) fromUrl.theme = next;
     if (fromUrl.accent) fromUrl.accent = nextAccent;
     if (!listed(next)) fromUrl.theme = next;   // an unlisted theme is not remembered
@@ -279,8 +305,9 @@
       return false;
     }
     write(ACCENTS_KEY, JSON.stringify({ ...storedAccents(), [themeName]: name }));
+    rememberForSite(null, themeName, name);
     // the pick wins over this document's front matter, and over the URL (which follows it)
-    fromDoc.accent = fromDoc.fallbackAccent = null;
+    fromDoc.accent = fromSite.accent = null;
     if (fromUrl.accent) fromUrl.accent = name;
     update();
     syncUrl();
@@ -292,10 +319,12 @@
    * next document without them goes back to the remembered pick). ?theme= and ?accent=
    * still win. Returns a promise that settles once the theme's stylesheet is in, so the
    * document can be shown in its own theme straight away.
-   * fallbackAccent (a website's default for every page) is used, without a warning, only
-   * when the page names no accent and the theme has it.
+   * site: on a website, { key, theme, accent, canPick }: its index's URL, the theme and
+   * accent the index gives every page, and whether the page shows the theme menu. These
+   * give way to the reader's pick on that website, which so carries over from page to page.
+   * (js/app.js warns about mistakes in them, once.)
    */
-  api.setDocumentTheme = (theme, wantedAccent, fallbackAccent = null) => {
+  api.setDocumentTheme = (theme, wantedAccent, site = null) => {
     const clean = (v) => (v == null || String(v).trim() === '' ? null : String(v).trim().toLowerCase());
     theme = clean(theme);
     wantedAccent = clean(wantedAccent);
@@ -305,7 +334,11 @@
     }
     fromDoc.theme = theme;
     fromDoc.accent = wantedAccent;
-    fromDoc.fallbackAccent = clean(fallbackAccent);
+    const siteTheme = clean(site && site.theme);
+    fromSite.key = (site && site.key) || null;
+    fromSite.canPick = !!(site && site.canPick);
+    fromSite.theme = listed(siteTheme) ? siteTheme : null;
+    fromSite.accent = clean(site && site.accent);
     update();
     // an accent this theme does not have (unless the URL chose another theme)
     if (wantedAccent && !fromUrl.theme && !hasAccent(themeName, wantedAccent)) {

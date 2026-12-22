@@ -181,11 +181,18 @@
   const themeButton = document.getElementById('theme-button');
   const themeMenu = document.getElementById('theme-menu');
   const CHANGE_THEME_KEYS = ['change-theme', 'change_theme', 'changetheme', 'theme-menu', 'theme_menu'];
-  function setThemeButton(meta) {
-    if (!themeButton) return;
+  function changeTheme(meta) {
     const key = CHANGE_THEME_KEYS.find((k) => meta[k] != null && String(meta[k]).trim() !== '');
     const value = key ? String(meta[key]).trim().toLowerCase() : 'false';
-    const show = ['true', 'yes', 'on', '1', 'show'].includes(value);
+    return { key, value, show: ['true', 'yes', 'on', '1', 'show'].includes(value) };
+  }
+  // what js/theme.js needs to know of the website (null without one)
+  const siteTheme = (meta) => state.site && {
+    key: state.site.indexUrl, theme: siteDefaults().theme, accent: siteDefaults().accent, canPick: changeTheme(meta).show,
+  };
+  function setThemeButton(meta) {
+    if (!themeButton) return;
+    const { key, value, show } = changeTheme(meta);
     if (key && !show && !['false', 'no', 'off', '0', 'hide'].includes(value)) {
       console.warn(`[mdview] front matter: ${key}: "${meta[key]}" is not true or false; hiding the theme button.`);
     }
@@ -210,9 +217,10 @@
 
     // The front matter's theme and accent (?theme= and ?accent= win; see js/theme.js).
     // The document waits for its theme's stylesheet, briefly, so it never shows in the
-    // previous theme first. The index's accent only applies where the theme has it.
+    // previous theme first. The index's theme and accent are passed apart from the page's
+    // own: they give way to the reader's pick, which carries over to the next page.
     if (MDView.setDocumentTheme) {
-      const shown = MDView.setDocumentTheme(meta.theme, own.accent, defaults.accent);
+      const shown = MDView.setDocumentTheme(own.theme, own.accent, siteTheme(meta));
       await Promise.race([shown, new Promise((r) => setTimeout(r, 1000))]);
       if (seq !== showSeq) return;   // another document came first
     }
@@ -318,7 +326,7 @@
     ++showSeq;
     // no document, no front matter of its own: the website's, if any
     const defaults = siteDefaults();
-    if (MDView.setDocumentTheme) MDView.setDocumentTheme(defaults.theme, null, defaults.accent);
+    if (MDView.setDocumentTheme) MDView.setDocumentTheme(null, null, siteTheme(defaults));
     setTocSide(defaults);
     cancelScrollAnimation();
     setLoading(false);

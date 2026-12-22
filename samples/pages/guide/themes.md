@@ -5,7 +5,8 @@ icon: palette
 # Themes and accents
 
 The palette button in the header picks the theme and its accent colour. Your pick is
-remembered for every page of every website. A new theme sweeps in from the button's corner.
+remembered and carries over to the other pages, except those that set a theme of their own
+(see [Per page](#per-page)). A new theme sweeps in from the button's corner.
 
 The button only shows when the front matter asks for it, with `change-theme: true`. This
 site sets it once, at the top of its `index.yaml`. Without it, readers keep the theme you chose.
