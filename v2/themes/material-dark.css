@@ -56,3 +56,23 @@
 .markdown-body .code-block,
 .markdown-body pre { box-shadow: inset 0 0 0 1px var(--border); }
 .markdown-body .code-block pre { box-shadow: none; }
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* tonal containers in the dark scheme's lighter tones */
+html[data-color-scheme] {
+  --mmd-decision: #ffb951;
+  --mmd-terminal: #a0d585;
+  --mmd-data: #d0bcff;
+  --mmd-io: #80d5d4;
+  --mmd-note: #f2c14e;
+  --mmd-crit: #f2b8b5;
+  --mmd-c2: #d0bcff;
+  --mmd-c3: #80d5d4;
+  --mmd-c4: #ffb951;
+  --mmd-c5: #ffb0c8;
+  --mmd-c6: #a0d585;
+  --mmd-c7: #a8c7fa;
+  --mmd-c8: #ffb59a;
+  --mmd-tint: 22%;
+  --mmd-edge: color-mix(in srgb, var(--accent) 45%, var(--muted));
+}

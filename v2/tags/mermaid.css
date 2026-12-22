@@ -75,6 +75,278 @@
 .mermaid-diagram.is-error .mermaid-toolbar { display: none; }
 html[data-color-scheme="dark"] .mermaid-error { color: #f97066; }
 
+/* ------------------------------------------------------------------ beautiful diagrams */
+
+/* Front matter `beautiful-mermaid: true` (mermaid.js). The look comes from these
+   variables; each theme sets its own in its stylesheet (themes load after this file),
+   so the diagrams fit the theme:
+     --mmd-step, --mmd-decision, --mmd-terminal, --mmd-data, --mmd-io, --mmd-note
+                          the colour of each kind of box (mermaid.js tells them apart)
+     --mmd-c1 ... --mmd-c8   palette: pies, mindmaps, timelines, gantt, git graphs
+     --mmd-tint           how much of its colour a box's fill takes
+     --mmd-stroke-mix     ... and its border; --mmd-stroke-width
+     --mmd-radius         box corners; --mmd-shadow  a filter: under each box
+     --mmd-node-text, --mmd-node-weight   box text
+     --mmd-edge, --mmd-edge-width         arrows
+     --mmd-label-bg, --mmd-label-border, --mmd-label-text, --mmd-label-radius   arrow labels
+     --mmd-cluster-bg, --mmd-cluster-border, --mmd-cluster-dash, --mmd-cluster-radius
+     --mmd-canvas, --mmd-canvas-border, --mmd-canvas-radius   the box round the diagram
+     --mmd-dots           the dot grid behind it (transparent: none)
+     --mmd-crit           gantt's critical tasks and today's line
+     --mmd-hatch          hand-drawn only: the strength of the sketched fill's strokes
+   and, read by mermaid.js: --mermaid-look (classic | handDrawn), --mermaid-curve.
+   A theme sets them in `html[data-color-scheme] { ... }`, which outranks the defaults
+   here in both light and dark. */
+:root {
+  --mmd-step: var(--accent, #0ea5e9);
+  --mmd-decision: #f59e0b;
+  --mmd-terminal: #22c55e;
+  --mmd-data: #8b5cf6;
+  --mmd-io: #14b8a6;
+  --mmd-note: #eab308;
+  --mmd-crit: #ef4444;
+  --mmd-c1: var(--accent, #0ea5e9);
+  --mmd-c2: #8b5cf6;
+  --mmd-c3: #14b8a6;
+  --mmd-c4: #f59e0b;
+  --mmd-c5: #ec4899;
+  --mmd-c6: #22c55e;
+  --mmd-c7: #6366f1;
+  --mmd-c8: #f97316;
+  --mmd-tint: 12%;
+  --mmd-stroke-mix: 38%;
+  --mmd-stroke-width: 1.25px;
+  --mmd-radius: 12px;
+  --mmd-shadow: drop-shadow(0 1px 1px rgb(15 23 42 / .06)) drop-shadow(0 6px 10px rgb(15 23 42 / .08));
+  --mmd-node-text: var(--heading, #0f172a);
+  --mmd-node-weight: 600;
+  --mmd-edge: color-mix(in srgb, var(--muted, #64748b) 80%, var(--surface, #fff));
+  --mmd-edge-width: 1.6px;
+  --mmd-label-bg: var(--surface, #fff);
+  --mmd-label-border: var(--border, #e1e6ec);
+  --mmd-label-text: var(--lead, #475569);
+  --mmd-label-radius: 999px;
+  --mmd-cluster-bg: color-mix(in srgb, var(--accent, #0ea5e9) 4%, var(--surface, #fff));
+  --mmd-cluster-border: color-mix(in srgb, var(--accent, #0ea5e9) 30%, var(--border, #e1e6ec));
+  --mmd-cluster-dash: 6 5;
+  --mmd-cluster-radius: 16px;
+  --mmd-canvas: var(--surface, #fff);
+  --mmd-canvas-border: var(--border, #e1e6ec);
+  --mmd-canvas-radius: 10px;
+  --mmd-dots: transparent;
+  --mermaid-look: classic;
+  --mermaid-curve: basis;
+}
+html[data-color-scheme="dark"] {
+  --mmd-tint: 20%;
+  --mmd-stroke-mix: 50%;
+  --mmd-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / .35)) drop-shadow(0 6px 12px rgb(0 0 0 / .3));
+}
+
+.mermaid-diagram.is-beautiful {
+  border-color: var(--mmd-canvas-border);
+  border-radius: var(--mmd-canvas-radius);
+  background-color: var(--mmd-canvas);
+  background-image: radial-gradient(var(--mmd-dots) 1px, transparent 1.4px);
+  background-size: 18px 18px;
+  background-position: 9px 9px;
+}
+.mermaid-diagram.is-beautiful.show-source { background-image: none; }
+.mermaid-diagram.is-beautiful .mermaid-view { padding: 28px 20px; }
+.mermaid-diagram.is-beautiful > .code-block { border-radius: 0 0 var(--mmd-canvas-radius) var(--mmd-canvas-radius); }
+.mermaid-diagram.is-beautiful.show-source > .code-block { border-radius: var(--mmd-canvas-radius); }
+
+/* -- boxes: each kind takes its colour */
+svg[id^="mmdb-"] :is(.node, .rough-node) { --mmd-tone: var(--mmd-step); filter: var(--mmd-shadow); }
+svg[id^="mmdb-"] :is(.node, .rough-node).mmd-decision { --mmd-tone: var(--mmd-decision); }
+svg[id^="mmdb-"] :is(.node, .rough-node).mmd-terminal { --mmd-tone: var(--mmd-terminal); }
+svg[id^="mmdb-"] :is(.node, .rough-node).mmd-data     { --mmd-tone: var(--mmd-data); }
+svg[id^="mmdb-"] :is(.node, .rough-node).mmd-io       { --mmd-tone: var(--mmd-io); }
+
+/* fills (not where the author gave a node its own style) */
+svg[id^="mmdb-"] :is(.node, .rough-node) > :is(rect.label-container, polygon, circle.label-container, ellipse, path.label-container):not([style*="fill"]),
+svg[id^="mmdb-"] :is(.node, .rough-node) .outer-path > path:not([fill="none"]):not([style*="fill"]),
+svg[id^="mmdb-"] rect.actor {
+  fill: color-mix(in srgb, var(--mmd-tone, var(--mmd-step)) var(--mmd-tint), var(--surface, #fff)) !important;
+}
+/* borders */
+svg[id^="mmdb-"] :is(.node, .rough-node) > :is(rect.label-container, polygon, circle.label-container, ellipse, path.label-container):not([style*="stroke"]),
+svg[id^="mmdb-"] :is(.node, .rough-node) .outer-path > path[fill="none"]:not([style*="stroke"]),
+svg[id^="mmdb-"] rect.actor {
+  stroke: color-mix(in srgb, var(--mmd-tone, var(--mmd-step)) var(--mmd-stroke-mix), var(--surface, #fff)) !important;
+  stroke-width: var(--mmd-stroke-width) !important;
+  stroke-linejoin: round;
+}
+/* a shape drawn in two layers (a fill, then an outline): Mermaid's own styles would give
+   the fill an outline and the outline a fill, over the colour */
+svg[id^="mmdb-"] :is(.node, .rough-node) .outer-path > path:not([fill="none"]):not([style*="stroke"]) { stroke: none !important; }
+svg[id^="mmdb-"] :is(.node, .rough-node) .outer-path > path[fill="none"]:not([style*="fill"]) { fill: none !important; }
+svg[id^="mmdb-"] :is(.node, .rough-node) > rect.label-container,
+svg[id^="mmdb-"] rect.actor { rx: var(--mmd-radius); ry: var(--mmd-radius); }
+svg[id^="mmdb-"] rect.actor { filter: var(--mmd-shadow); }
+
+/* box text */
+svg[id^="mmdb-"] :is(.node, .rough-node) .nodeLabel,
+svg[id^="mmdb-"] :is(.node, .rough-node) .nodeLabel p {
+  color: var(--mmd-node-text) !important;
+  font-weight: var(--mmd-node-weight);
+}
+svg[id^="mmdb-"] text.actor,
+svg[id^="mmdb-"] text.actor > tspan { fill: var(--mmd-node-text) !important; font-weight: var(--mmd-node-weight); }
+/* class diagrams: the class name bold, the members plain, quiet dividers */
+svg[id^="mmdb-"] :is(.node, .rough-node) .members-group .nodeLabel,
+svg[id^="mmdb-"] :is(.node, .rough-node) .methods-group .nodeLabel,
+svg[id^="mmdb-"] :is(.node, .rough-node) .members-group .nodeLabel p,
+svg[id^="mmdb-"] :is(.node, .rough-node) .methods-group .nodeLabel p { color: var(--text, #1f2937) !important; font-weight: 400; }
+svg[id^="mmdb-"] :is(.node, .rough-node) .divider path { stroke: color-mix(in srgb, var(--mmd-tone, var(--mmd-step)) var(--mmd-stroke-mix), var(--surface, #fff)) !important; }
+
+/* start and end points of state diagrams */
+svg[id^="mmdb-"] circle.state-start { fill: var(--mmd-terminal) !important; stroke: none !important; }
+svg[id^="mmdb-"] :is(.node, .rough-node) circle.state-end { fill: var(--mmd-terminal) !important; stroke: var(--mmd-terminal) !important; }
+svg[id^="mmdb-"] :is(.node, .rough-node) circle.state-end + circle { fill: var(--surface, #fff) !important; }
+
+/* -- groups (subgraphs, composite states): a dashed, lightly tinted frame */
+svg[id^="mmdb-"] .cluster rect {
+  fill: var(--mmd-cluster-bg) !important;
+  stroke: var(--mmd-cluster-border) !important;
+  stroke-width: 1.25px !important;
+  stroke-dasharray: var(--mmd-cluster-dash);
+  rx: var(--mmd-cluster-radius);
+  ry: var(--mmd-cluster-radius);
+}
+svg[id^="mmdb-"] .cluster-label .nodeLabel,
+svg[id^="mmdb-"] .cluster-label .nodeLabel p,
+svg[id^="mmdb-"] .cluster .label .nodeLabel {
+  color: var(--muted, #64748b) !important;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* -- arrows: quieter lines, rounded */
+svg[id^="mmdb-"] :is(path.flowchart-link, path.relation, path.transition, path.relationshipLine, path.edge:not([class*="section-edge"])) {
+  stroke: var(--mmd-edge) !important;
+  stroke-width: var(--mmd-edge-width) !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+svg[id^="mmdb-"] marker.flowchart-v2 .arrowMarkerPath,
+svg[id^="mmdb-"] marker.flowchart-v2 path,
+svg[id^="mmdb-"][aria-roledescription="sequence"] marker path,
+svg[id^="mmdb-"][aria-roledescription^="state"] marker path { fill: var(--mmd-edge) !important; stroke: var(--mmd-edge) !important; stroke-linejoin: round; }
+svg[id^="mmdb-"][aria-roledescription="classDiagram"] marker path,
+svg[id^="mmdb-"][aria-roledescription="classDiagram"] marker polygon,
+svg[id^="mmdb-"][aria-roledescription="er"] marker path,
+svg[id^="mmdb-"][aria-roledescription="er"] marker circle { stroke: var(--mmd-edge) !important; }
+
+/* labels on arrows: small pills */
+svg[id^="mmdb-"] .labelBkg,
+svg[id^="mmdb-"] .edgeLabel p { background: none !important; }
+svg[id^="mmdb-"] foreignObject:has(span.edgeLabel) { overflow: visible; }
+svg[id^="mmdb-"] span.edgeLabel:not(:empty) {
+  display: inline-block;
+  padding: 1px 9px;
+  border: 1px solid var(--mmd-label-border);
+  border-radius: var(--mmd-label-radius);
+  background: var(--mmd-label-bg) !important;
+  color: var(--mmd-label-text) !important;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+svg[id^="mmdb-"] span.edgeLabel p { color: inherit !important; }
+
+/* -- sequence diagrams */
+/* dashed lines: lifelines, replies and loop frames, drawn in the arrows' colour so they
+   stay visible on every theme's canvas */
+svg[id^="mmdb-"] line.actor-line {
+  stroke: color-mix(in srgb, var(--mmd-edge) 65%, var(--mmd-canvas, #fff)) !important;
+  stroke-width: 1.5px !important;
+  stroke-dasharray: 6 5 !important;
+}
+svg[id^="mmdb-"] :is(.messageLine0, .messageLine1) { stroke: var(--mmd-edge) !important; stroke-width: var(--mmd-edge-width) !important; }
+svg[id^="mmdb-"] .messageLine1 { stroke-dasharray: 6 4 !important; }
+svg[id^="mmdb-"] :is(text.messageText, text.messageText tspan) { fill: var(--text, #1f2937) !important; font-weight: 500; }
+svg[id^="mmdb-"] rect.note {
+  fill: color-mix(in srgb, var(--mmd-note) var(--mmd-tint), var(--surface, #fff)) !important;
+  stroke: color-mix(in srgb, var(--mmd-note) var(--mmd-stroke-mix), var(--surface, #fff)) !important;
+  stroke-width: var(--mmd-stroke-width) !important;
+  rx: calc(var(--mmd-radius) * .75);
+  ry: calc(var(--mmd-radius) * .75);
+}
+svg[id^="mmdb-"] :is(text.noteText, text.noteText tspan) { fill: var(--mmd-node-text) !important; }
+svg[id^="mmdb-"] :is(rect.activation0, rect.activation1, rect.activation2) {
+  fill: color-mix(in srgb, var(--mmd-step) calc(var(--mmd-tint) * 2), var(--surface, #fff)) !important;
+  stroke: var(--mmd-step) !important;
+}
+svg[id^="mmdb-"] polygon.labelBox { fill: var(--surface, #fff) !important; stroke: var(--border, #e1e6ec) !important; }
+svg[id^="mmdb-"] :is(text.labelText, text.labelText tspan, text.loopText, text.loopText tspan) { fill: var(--muted, #64748b) !important; font-weight: 600; }
+svg[id^="mmdb-"] line.loopLine {
+  stroke: color-mix(in srgb, var(--mmd-edge) 75%, var(--mmd-canvas, #fff)) !important;
+  stroke-width: 1.5px !important;
+  stroke-dasharray: 5 4 !important;
+}
+
+/* -- gantt: rounded bars, light grid */
+svg[id^="mmdb-"] rect.task { rx: 6px; ry: 6px; }
+svg[id^="mmdb-"] .grid .tick line { stroke: var(--border, #e1e6ec) !important; stroke-dasharray: 2 4; opacity: 1; }
+svg[id^="mmdb-"] .grid path.domain { stroke: none !important; }
+svg[id^="mmdb-"] text.taskText { font-weight: 600; }
+
+/* -- pie: a donut, at a reading size */
+.mermaid-diagram.is-beautiful .mermaid-view > svg[aria-roledescription="pie"] { max-width: min(100%, 500px) !important; }
+svg[id^="mmdb-"] .mmd-donut-hole { fill: var(--mmd-canvas, #fff); }
+svg[id^="mmdb-"] text.slice { font-weight: 700; }
+svg[id^="mmdb-"] .legend rect { rx: 3px; ry: 3px; }
+
+/* -- mindmap: each branch in its palette colour */
+svg[id^="mmdb-"] g.mindmap-node.section-root > :is(circle, rect, path, polygon).label-container:not([style*="fill"]),
+svg[id^="mmdb-"] g.mindmap-node.section-root > :is(circle, rect, path, polygon).node-bkg:not([style*="fill"]) { fill: var(--mmd-c1) !important; stroke: none !important; }
+svg[id^="mmdb-"] .section-root .nodeLabel,
+svg[id^="mmdb-"] .section-root .nodeLabel p { color: var(--on-accent, #fff) !important; }
+svg[id^="mmdb-"] .mindmap-node:not(.section-root) .nodeLabel p { font-weight: 600; }
+svg[id^="mmdb-"] .mindmap-node .node-bkg { rx: var(--mmd-radius); ry: var(--mmd-radius); }
+svg[id^="mmdb-"] path.section-edge-0 { stroke: var(--mmd-c2) !important; }
+svg[id^="mmdb-"] path.section-edge-1 { stroke: var(--mmd-c3) !important; }
+svg[id^="mmdb-"] path.section-edge-2 { stroke: var(--mmd-c4) !important; }
+svg[id^="mmdb-"] path.section-edge-3 { stroke: var(--mmd-c5) !important; }
+svg[id^="mmdb-"] path.section-edge-4 { stroke: var(--mmd-c6) !important; }
+svg[id^="mmdb-"] path.section-edge-5 { stroke: var(--mmd-c7) !important; }
+svg[id^="mmdb-"] path.section-edge-6 { stroke: var(--mmd-c8) !important; }
+svg[id^="mmdb-"] .mindmap-node.section-0 { --mmd-tone: var(--mmd-c2); }
+svg[id^="mmdb-"] .mindmap-node.section-1 { --mmd-tone: var(--mmd-c3); }
+svg[id^="mmdb-"] .mindmap-node.section-2 { --mmd-tone: var(--mmd-c4); }
+svg[id^="mmdb-"] .mindmap-node.section-3 { --mmd-tone: var(--mmd-c5); }
+svg[id^="mmdb-"] .mindmap-node.section-4 { --mmd-tone: var(--mmd-c6); }
+svg[id^="mmdb-"] .mindmap-node.section-5 { --mmd-tone: var(--mmd-c7); }
+svg[id^="mmdb-"] .mindmap-node.section-6 { --mmd-tone: var(--mmd-c8); }
+svg[id^="mmdb-"] .mindmap-node:not(.section-root) .node-bkg {
+  fill: color-mix(in srgb, var(--mmd-tone) calc(var(--mmd-tint) * 1.4), var(--surface, #fff)) !important;
+  stroke: color-mix(in srgb, var(--mmd-tone) var(--mmd-stroke-mix), var(--surface, #fff)) !important;
+  stroke-width: var(--mmd-stroke-width) !important;
+}
+svg[id^="mmdb-"] .mindmap-node line { stroke: var(--mmd-tone) !important; }
+
+/* -- hand-drawn (--mermaid-look: handDrawn): each shape is sketched as a hatching stroke
+   (its fill), then its outline, and sometimes more lines (a cylinder's rim) */
+.mermaid-diagram.is-hand-drawn svg[id^="mmdb-"] .rough-node { filter: none; }
+.mermaid-diagram.is-hand-drawn svg[id^="mmdb-"] .rough-node > g:not(.label) > path:first-child:not(:last-child):not([style*="stroke"]) {
+  stroke: color-mix(in srgb, var(--mmd-tone) var(--mmd-hatch, calc(var(--mmd-tint) * 1.5)), var(--surface, #fff)) !important;
+  fill: none !important;
+}
+.mermaid-diagram.is-hand-drawn svg[id^="mmdb-"] .rough-node > g:not(.label) > path:last-child:not([style*="stroke"]) {
+  stroke: color-mix(in srgb, var(--mmd-tone) var(--mmd-stroke-mix), var(--surface, #fff)) !important;
+  stroke-width: var(--mmd-stroke-width) !important;
+  fill: none !important;
+}
+/* a mindmap's centre is sketched like the rest, so its text stays the box text colour */
+.mermaid-diagram.is-hand-drawn svg[id^="mmdb-"] .mindmap-node.section-root { --mmd-tone: var(--mmd-c1); }
+.mermaid-diagram.is-hand-drawn svg[id^="mmdb-"] .section-root .nodeLabel,
+.mermaid-diagram.is-hand-drawn svg[id^="mmdb-"] .section-root .nodeLabel p { color: var(--mmd-node-text) !important; }
+.mermaid-diagram.is-hand-drawn svg[id^="mmdb-"] .cluster > g > path:first-child:not(:last-child) { stroke: var(--mmd-cluster-bg) !important; fill: none !important; }
+.mermaid-diagram.is-hand-drawn svg[id^="mmdb-"] .cluster > g > path:last-child { stroke: var(--mmd-cluster-border) !important; fill: none !important; }
+
 @media (prefers-reduced-motion: reduce) { .mermaid-diagram.is-loading .mermaid-view { animation: none; } }
 @media print {
   .mermaid-toolbar { display: none; }

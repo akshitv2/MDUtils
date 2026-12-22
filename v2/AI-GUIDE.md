@@ -148,6 +148,7 @@ toc: left
 | `theme` | `default`, `material`, `paper` | the theme for this document |
 | `accent` | an accent of that theme | the accent for this document |
 | `toc` | `right` (default), `left` | side of the "On this page" column |
+| `beautiful-mermaid` | `true`, `false` (default) | draws the page's Mermaid diagrams in the theme's polished style (§6, Mermaid) |
 
 ## 5. Websites (`index.yaml`)
 
@@ -390,6 +391,19 @@ sequenceDiagram
   redrawn on theme or dark-mode changes.
 - **Source button:** appears on hover and shows the code.
 - **Syntax errors:** the box shows the source and the reason.
+- **Beautiful diagrams:** `beautiful-mermaid: true` in the front matter, or at the top
+  of `index.yaml` for the whole site, gives the page's diagrams a polished, theme-made
+  look:
+  - Default: tinted cards with soft shadows on a dotted canvas.
+  - Material: tonal shapes rounded almost to pills.
+  - Paper: sketched by hand.
+
+  Boxes are coloured by flowchart shape, so pick shapes by meaning: `[..]` a step,
+  `{..}` a decision, `([..])` the start or end, `[(..)]` a data store, `[/../]` an
+  input or output. Arrow labels become pills, subgraphs get dashed frames, and pies
+  become donuts. Prefer it for sites that use diagrams a lot. Leave out `style` and
+  `classDef` lines so the theme's colours apply. A page can opt out with
+  `beautiful-mermaid: false`.
 - **Use flowchart or Mermaid?**
   - `<flowchart>` for rich card-like nodes with text, lists and icons.
   - Mermaid for standard diagram types and dense graphs.

@@ -326,6 +326,47 @@ mistake, or one that cannot be drawn offline, shows its code with the reason abo
 Diagrams are drawn with Mermaid's `strict` security level, so a document cannot run
 script through one. `MDView.mermaid.redraw()` draws every diagram on the page again.
 
+### Beautiful diagrams
+
+`beautiful-mermaid: true` in a page's front matter, or at the top of a website's
+`index.yaml` for every page, draws that page's diagrams in a polished style modelled on
+`<flowchart>`. A page can turn it off again with `beautiful-mermaid: false`.
+
+- **Boxes** are tinted cards with rounded corners and soft shadows, coloured by kind.
+  `mermaid.js` reads each flowchart node's shape from the source: `A[..]` and `A(..)`
+  are steps (accent), `A{..}` decisions (amber), `A([..])` and `A((..))` start and end
+  points (green), `A[(..)]` data stores (violet), and `A[/../]`, `A[[..]]` and `A>..]`
+  inputs and outputs (teal). It marks the node `mmd-step`, `mmd-decision`,
+  `mmd-terminal`, `mmd-data` or `mmd-io`.
+- **Arrows** are thinner, muted and smoothly curved, and their labels are pills.
+- **Subgraphs** get dashed, lightly tinted frames with small uppercase titles.
+- **Sequence diagrams** get card actors, numbered accent discs and soft notes.
+- **Charts:** pies become donuts, and gantt bars, mindmap branches and timeline sections
+  take the theme's palette.
+- **Own colours win:** a node with a `style` line or a `classDef` keeps its colours.
+
+The look belongs to the theme. `mermaid.css` holds the defaults, and each theme sets
+its own `--mmd-*` variables in `html[data-color-scheme] { ... }`. The full list is at
+the top of the beautiful section of `mermaid.css`. The main ones are:
+
+- colours: the box colours (`--mmd-step`, `--mmd-decision`, ...) and a palette
+  (`--mmd-c1` to `--mmd-c8`);
+- boxes: `--mmd-tint`, `--mmd-radius`, `--mmd-shadow`;
+- arrows: `--mmd-edge`;
+- the canvas: `--mmd-canvas` and `--mmd-dots`;
+- two settings `mermaid.js` reads: `--mermaid-look` (`classic` or `handDrawn`) and
+  `--mermaid-curve` (`basis`, `linear`, `step`, ...).
+
+| Theme | Beautiful diagrams |
+|---|---|
+| Default | crisp tinted cards with soft shadows on a dotted canvas, like `<flowchart>` |
+| Material | borderless tonal shapes rounded almost to pills, on a tonal panel; labels are tonal chips |
+| Paper | sketched by hand in ink (Mermaid's hand-drawn look) with earthy washes, square corners and no shadows |
+
+Each has its own dark-mode values. A beautiful diagram's SVG has an id starting with
+`mmdb-`, and its figure has the `is-beautiful` class (and `is-hand-drawn` with
+`handDrawn`).
+
 ## Adding a tag
 
 1. Write `tags/<name>.js`. A block tag is one call; its body arrives already parsed:

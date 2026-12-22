@@ -16,6 +16,7 @@ nav:
     Flowcharts: pages/tags/flowcharts.md
     Splash pages: pages/tags/splash.md
     Mermaid diagrams: pages/tags/mermaid.md
+    Beautiful Mermaid: pages/tags/mermaid-beautiful.md
   Splash gallery:
     Text and a picture: pages/splash/side.md
     Half-page photo: pages/splash/photo.md

@@ -167,7 +167,7 @@ the list and for how to add one.
 | `<choices>` | `<choices><choice label="HTTPS">…</choice></choices>` | versions of the same content behind tabs |
 | `<flowchart>` | `<flowchart><node-1 title="A">…</node-1><arrows>1 -> 2</arrows></flowchart>` | card-like nodes, laid out automatically and joined by arrows |
 | `<splash>` | `<splash full>` + title, tagline, buttons `</splash>` at the start of a page | a showcase opening across the whole window, above the page and its headings; five flavors |
-| Mermaid | a code block marked ` ```mermaid ` | any [Mermaid](https://mermaid.js.org) diagram, in the theme's colours; Mermaid loads from a CDN on pages that have one |
+| Mermaid | a code block marked ` ```mermaid ` | any [Mermaid](https://mermaid.js.org) diagram, in the theme's colours (front matter `beautiful-mermaid: true` gives them a polished, theme-made look); Mermaid loads from a CDN on pages that have one |
 
 Block tags hold any Markdown, other tags included, so they nest (a card can hold
 steps, choices or more cards).
@@ -190,6 +190,7 @@ icon: rocket
 | `theme` | Shows the document in that theme (one listed in `themes/themes.js`, e.g. `paper`). `?theme=` in the URL wins. |
 | `accent` | Uses that accent colour (one the theme has, e.g. `violet`). `?accent=` in the URL wins. |
 | `toc` | `right` (default) or `left`: the side of the page the headings column ("On this page") is on. `scroll_spy`, `toc_position` and `toc_side` work too. The default for documents without it is `data-toc` on `<html>` in `index.html`. |
+| `beautiful-mermaid` | `true` draws the page's Mermaid diagrams in a polished style that fits the theme: tinted cards coloured by shape, curved arrows, labels in pills, donut pies. Default draws crisp cards on a dotted canvas, Material tonal pills, and Paper sketches them by hand. See `tags/README.md`. |
 
 On a website, keys at the top of `index.yaml` apply to every page; the page's own
 front matter wins over them (see [Websites](#websites)).

@@ -69,3 +69,29 @@
 /* dark theme: the button offers light mode */
 .icon-sun { display: block; }
 .icon-moon { display: none; }
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* the light theme's cards, glowing a little on the dark canvas */
+html[data-color-scheme] {
+  --mmd-decision: #fbbf24;
+  --mmd-terminal: #4ade80;
+  --mmd-data: #a78bfa;
+  --mmd-io: #2dd4bf;
+  --mmd-note: #facc15;
+  --mmd-crit: #f87171;
+  --mmd-c2: #a78bfa;
+  --mmd-c3: #2dd4bf;
+  --mmd-c4: #fbbf24;
+  --mmd-c5: #f472b6;
+  --mmd-c6: #4ade80;
+  --mmd-c7: #818cf8;
+  --mmd-c8: #fb923c;
+  --mmd-tint: 18%;
+  --mmd-stroke-mix: 55%;
+  --mmd-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / .4)) drop-shadow(0 6px 12px rgb(0 0 0 / .35));
+  --mmd-edge: #64748b;
+  --mmd-cluster-bg: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  --mmd-cluster-border: color-mix(in srgb, var(--accent) 40%, var(--border));
+  --mmd-canvas: color-mix(in srgb, var(--surface) 60%, var(--bg));
+  --mmd-dots: color-mix(in srgb, var(--muted) 22%, transparent);
+}

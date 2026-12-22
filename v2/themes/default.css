@@ -1200,3 +1200,47 @@ html.scheme-transition::view-transition-new(root) { z-index: 1; }
   .has-site .layout { display: block; max-width: none; padding: 0; }
   .content { padding: 0; }
 }
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* Front matter `beautiful-mermaid: true` (tags/mermaid.css lists the variables): crisp
+   tinted cards with soft shadows on the dotted canvas of the <flowchart> tag. */
+html[data-color-scheme] {
+  --mmd-step: var(--accent);
+  --mmd-decision: #f59e0b;
+  --mmd-terminal: #16a34a;
+  --mmd-data: #8b5cf6;
+  --mmd-io: #0d9488;
+  --mmd-note: #eab308;
+  --mmd-crit: #ef4444;
+  --mmd-c1: var(--accent);
+  --mmd-c2: #8b5cf6;
+  --mmd-c3: #14b8a6;
+  --mmd-c4: #f59e0b;
+  --mmd-c5: #ec4899;
+  --mmd-c6: #22c55e;
+  --mmd-c7: #6366f1;
+  --mmd-c8: #f97316;
+  --mmd-tint: 11%;
+  --mmd-stroke-mix: 34%;
+  --mmd-stroke-width: 1.25px;
+  --mmd-radius: 12px;
+  --mmd-shadow: drop-shadow(0 1px 1px rgb(15 23 42 / .06)) drop-shadow(0 6px 10px rgb(15 23 42 / .07));
+  --mmd-node-text: var(--heading);
+  --mmd-node-weight: 600;
+  --mmd-edge: #94a3b8;
+  --mmd-edge-width: 1.6px;
+  --mmd-label-bg: var(--surface);
+  --mmd-label-border: var(--border);
+  --mmd-label-text: var(--lead);
+  --mmd-label-radius: 999px;
+  --mmd-cluster-bg: color-mix(in srgb, var(--accent) 4%, var(--surface));
+  --mmd-cluster-border: color-mix(in srgb, var(--accent) 35%, var(--border));
+  --mmd-cluster-dash: 6 5;
+  --mmd-cluster-radius: 16px;
+  --mmd-canvas: color-mix(in srgb, var(--surface) 50%, var(--bg));
+  --mmd-canvas-border: var(--border);
+  --mmd-canvas-radius: var(--radius-lg, 8px);
+  --mmd-dots: color-mix(in srgb, var(--muted) 30%, transparent);
+  --mermaid-look: classic;
+  --mermaid-curve: basis;
+}

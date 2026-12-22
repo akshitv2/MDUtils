@@ -16,9 +16,22 @@
  * button). A diagram with a mistake, or one that cannot be drawn because Mermaid could
  * not be loaded, shows its code with the reason above it.
  *
- * Markup: figure.mermaid-diagram (.is-loading, .is-error, .show-source)
+ * Front matter `beautiful-mermaid: true` (on the page, or in a website's index for every
+ * page) draws the page's diagrams in a polished style, after the <flowchart> tag: boxes
+ * as tinted cards with rounded corners and soft shadows, coloured by their shape
+ * (steps in the accent, decisions amber, start and end green, data stores violet,
+ * input/output teal), quieter arrows, labels in pills, dashed frames round subgraphs,
+ * donut pies and a theme palette for pies, mindmaps, timelines and gantt charts. Each
+ * theme sets the look through CSS variables (--mmd-*, see mermaid.css), and two more:
+ *   --mermaid-look   classic, or handDrawn (Mermaid's sketched style; the Paper theme)
+ *   --mermaid-curve  the arrows' curve: basis (smooth, default), linear, step, ...
+ * A node with its own `style` or `classDef` colours keeps them.
+ *
+ * Markup: figure.mermaid-diagram (.is-loading, .is-error, .show-source, .is-beautiful,
+ *                                  .is-hand-drawn)
  *           > .mermaid-toolbar > button.mermaid-toggle
- *           > .mermaid-view (the SVG)  > .mermaid-error  > .code-block (the source)
+ *           > .mermaid-view (the SVG; svg#mmdb-<n> when beautiful)
+ *           > .mermaid-error  > .code-block (the source)
  */
 (function (global) {
   'use strict';
@@ -34,6 +47,17 @@
   let library = null;          // the import(), once
   let renderSeq = 0;           // a newer drawing pass makes older ones stop
   let uid = 0;
+  let beautiful = false;       // the page's front matter asks for beautiful diagrams
+
+  const BEAUTY_KEYS = ['beautiful-mermaid', 'beautiful_mermaid', 'beautifulmermaid', 'beautifulMermaid'];
+  function wantsBeauty(meta) {
+    const key = meta && BEAUTY_KEYS.find((k) => meta[k] != null);
+    if (!key) return false;
+    const value = String(meta[key]).trim().toLowerCase();
+    if (/^(true|yes|on|1)$/.test(value)) return true;
+    if (!/^(false|no|off|0|)$/.test(value)) warn(`front matter: ${key}: "${meta[key]}" is not true or false; diagrams stay plain.`);
+    return false;
+  }
 
   const warn = (msg) => console.warn(`[mdview] mermaid: ${msg}`);
 
@@ -129,6 +153,130 @@
     };
   }
 
+  // the theme's settings for beautiful diagrams (CSS custom properties on <html>)
+  const themeProp = (name, fallback) =>
+    (getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() || fallback;
+  const LOOKS = ['classic', 'handDrawn'];
+  const CURVES = ['basis', 'bumpX', 'bumpY', 'cardinal', 'catmullRom', 'linear', 'monotoneX', 'monotoneY', 'natural', 'step', 'stepAfter', 'stepBefore'];
+
+  // Beautiful: the plain settings, plus roomier layouts, the theme's look, curve and
+  // palette (--mmd-c1 ... --mmd-c8), and colours for the chart types the CSS cannot reach.
+  function beautyConfig() {
+    const c = config();
+    const t = c.themeVariables;
+    const dark = t.darkMode;
+    const look = themeProp('--mermaid-look', 'classic');
+    const curve = themeProp('--mermaid-curve', 'basis');
+    const surface = t.background;
+    const palette = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => solid(`var(--mmd-c${i}, var(--accent))`, t.primaryBorderColor));
+    const tints = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => solid(`color-mix(in srgb, var(--mmd-c${i}, var(--accent)) ${dark ? 26 : 16}%, var(--surface))`, surface));
+    const onAccent = solid('var(--on-accent, #fff)', '#ffffff');
+    const edge = solid('var(--mmd-edge, var(--muted))', t.lineColor);
+
+    c.look = LOOKS.includes(look) ? look : 'classic';
+    c.handDrawnSeed = 7;   // the same sketch every time
+    Object.assign(t, {
+      fontSize: '14px',
+      lineColor: edge,
+      // pie: the palette, slices parted by the page's colour
+      pieStrokeColor: solid('var(--mmd-canvas, var(--surface))', surface),   // slices parted by the canvas
+      pieStrokeWidth: '2px',
+      pieOuterStrokeWidth: '0px',
+      pieOpacity: '1',
+      pieSectionTextColor: onAccent,
+      pieSectionTextSize: '13px',
+      pieTitleTextSize: '17px',
+      pieTitleTextColor: t.titleColor,
+      pieLegendTextColor: t.textColor,
+      pieLegendTextSize: '13px',
+      // gantt: bars in the accent, done ones quieter, sections in bands
+      taskBkgColor: palette[0],
+      taskBorderColor: palette[0],
+      taskTextColor: onAccent,
+      taskTextLightColor: onAccent,
+      taskTextOutsideColor: t.textColor,
+      taskTextDarkColor: t.titleColor,
+      // sequence: numbered steps in accent discs
+      signalColor: t.primaryBorderColor,
+      sequenceNumberColor: onAccent,
+      activeTaskBkgColor: tints[0],
+      activeTaskBorderColor: palette[0],
+      doneTaskBkgColor: solid('color-mix(in srgb, var(--muted) 35%, var(--surface))', t.secondaryColor),
+      doneTaskBorderColor: solid('color-mix(in srgb, var(--muted) 35%, var(--surface))', t.secondaryColor),
+      critBkgColor: solid('var(--mmd-crit, #ef4444)', '#ef4444'),
+      critBorderColor: solid('var(--mmd-crit, #ef4444)', '#ef4444'),
+      sectionBkgColor: solid('color-mix(in srgb, var(--muted) 7%, var(--surface))', surface),
+      sectionBkgColor2: solid('color-mix(in srgb, var(--muted) 7%, var(--surface))', surface),
+      altSectionBkgColor: surface,
+      gridColor: t.secondaryBorderColor,
+      todayLineColor: solid('var(--mmd-crit, #ef4444)', '#ef4444'),
+    });
+    palette.forEach((col, i) => {
+      t[`pie${i + 1}`] = col;
+      t[`git${i}`] = col;
+      // mindmap and timeline sections: soft tints with dark text; their lines in the colour
+      t[`cScale${i}`] = tints[i];
+      t[`cScaleLabel${i}`] = t.titleColor;
+      t[`cScalePeer${i}`] = col;
+    });
+    c.flowchart = { curve: CURVES.includes(curve) ? curve : 'basis', padding: 18, nodeSpacing: 46, rankSpacing: 58, diagramPadding: 12, htmlLabels: true };
+    c.state = { padding: 14, nodeSpacing: 46, rankSpacing: 56 };
+    c.class = { padding: 14, nodeSpacing: 46, rankSpacing: 56 };
+    c.er = { diagramPadding: 16, entityPadding: 18, minEntityWidth: 110, minEntityHeight: 70 };
+    c.sequence = { mirrorActors: false, actorMargin: 64, boxMargin: 12, boxTextMargin: 6, noteMargin: 14, messageMargin: 42, diagramMarginX: 16, diagramMarginY: 14, height: 46, width: 140 };
+    c.gantt = { barHeight: 26, barGap: 8, topPadding: 56, fontSize: 12, sectionFontSize: 13, gridLineStartPadding: 40, leftPadding: 96 };
+    c.pie = { textPosition: 0.74 };
+    c.mindmap = { padding: 14 };
+    return c;
+  }
+
+  // ------------------------------------------------------------------ beautiful: after drawing
+
+  // A flowchart node's shape, from its definition in the source: A{x} is a decision,
+  // A([x]) and A((x)) start or end, A[(x)] a data store, A[/x/] A[[x]] A>x] input/output.
+  const OPENERS = /(?:^|[\s;&>|-])([A-Za-z0-9_][\w-]*)(\(\(\(|\(\(|\(\[|\[\(|\[\[|\{\{|\{|\[\/|\[\\|>|\(|\[)/g;
+  const TONE_OF = {
+    '(((': 'terminal', '((': 'terminal', '([': 'terminal', '[(': 'data', '[[': 'io',
+    '{{': 'decision', '{': 'decision', '[/': 'io', '[\\': 'io', '>': 'io', '(': 'step', '[': 'step',
+  };
+  function flowShapes(source) {
+    const tones = new Map();
+    for (const line of source.split('\n')) {
+      const code = line.replace(/%%.*$/, '');
+      let m;
+      OPENERS.lastIndex = 0;
+      while ((m = OPENERS.exec(code))) if (!tones.has(m[1])) tones.set(m[1], TONE_OF[m[2]]);
+    }
+    return tones;
+  }
+
+  // Marks each node with its tone (mmd-step, mmd-decision, mmd-terminal, mmd-data,
+  // mmd-io) for the theme's CSS, and turns a pie into a donut.
+  function beautify(svg, source) {
+    const kind = svg.getAttribute('aria-roledescription') || '';
+    const tones = /flowchart/.test(kind) ? flowShapes(source) : null;
+    const prefix = `${svg.id}-flowchart-`;
+    for (const node of svg.querySelectorAll('g.node, g.rough-node')) {
+      let tone = null;
+      if (tones && node.id.startsWith(prefix)) tone = tones.get(node.id.slice(prefix.length).replace(/-\d+$/, ''));
+      if (!tone) {
+        if (node.querySelector(':scope > polygon')) tone = 'decision';
+        else if (node.querySelector(':scope > circle.label-container, :scope > circle.basic')) tone = 'terminal';
+      }
+      node.classList.add(`mmd-${tone || 'step'}`);
+    }
+    // the hole goes over the slices and under their percentages
+    const outer = svg.querySelector('circle.pieOuterCircle');
+    const slices = svg.querySelectorAll('path.pieCircle');
+    if (outer && slices.length) {
+      const hole = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      hole.setAttribute('class', 'mmd-donut-hole');
+      hole.setAttribute('r', String(parseFloat(outer.getAttribute('r')) * 0.52));
+      ['cx', 'cy', 'transform'].forEach((a) => outer.hasAttribute(a) && hole.setAttribute(a, outer.getAttribute(a)));
+      slices[slices.length - 1].after(hole);
+    }
+  }
+
   // ------------------------------------------------------------------ the diagrams
 
   const SOURCE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>';
@@ -171,16 +319,29 @@
     if (seq !== renderSeq) return;
     if (MDView.themeReady) await MDView.themeReady();   // the new theme's colours, not the old
     if (seq !== renderSeq) return;
-    mermaid.initialize(config());
+    const beauty = beautiful;
+    const settings = beauty ? beautyConfig() : config();
+    if (beauty) {
+      // gantt charts are drawn at a set width and then scaled to fit: draw them at the
+      // page's width, so their text keeps its size
+      const view = figures.find((f) => f.isConnected)?.querySelector('.mermaid-view');
+      if (view && view.clientWidth) settings.gantt.useWidth = Math.max(420, view.clientWidth - 48);
+    }
+    mermaid.initialize(settings);
     for (const figure of figures) {
       if (!figure.isConnected) continue;
-      const id = `mermaid-svg-${++uid}`;
+      figure.classList.toggle('is-beautiful', beauty);
+      figure.classList.toggle('is-hand-drawn', beauty && settings.look === 'handDrawn');
+      // beautiful diagrams are styled by their id (mermaid.css), also while Mermaid
+      // measures their labels, so the boxes fit the styled text
+      const id = beauty ? `mmdb-${++uid}` : `mermaid-svg-${++uid}`;
       try {
         const { svg, bindFunctions } = await mermaid.render(id, figure.dataset.source);
         if (seq !== renderSeq) return;
         const view = figure.querySelector('.mermaid-view');
         view.innerHTML = svg;
         if (bindFunctions) bindFunctions(view);
+        if (beauty && view.firstElementChild) beautify(view.firstElementChild, figure.dataset.source);
         const title = view.querySelector('svg title, svg [aria-roledescription]');
         view.setAttribute('aria-label', (title && (title.textContent || title.getAttribute('aria-roledescription'))) || 'Diagram');
         figure.classList.remove('is-loading', 'is-error');
@@ -198,7 +359,8 @@
 
   const figuresOnPage = () => [...document.querySelectorAll('.mermaid-diagram')];
 
-  document.addEventListener('mdview:documentchange', () => {
+  document.addEventListener('mdview:documentchange', (e) => {
+    beautiful = wantsBeauty((e.detail && e.detail.meta) || MDView.meta);
     const blocks = document.querySelectorAll('.code-block[data-lang="mermaid"]');
     draw([...blocks].filter((b) => !b.closest('.mermaid-diagram')).map(wrap));
   });

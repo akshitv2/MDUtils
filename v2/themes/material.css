@@ -347,3 +347,48 @@ body { line-height: 1.7; }
   .markdown-body .code-block pre { padding: .3rem 1.1rem 1rem; }
   .code-header { padding-left: 1.1rem; }
 }
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* Front matter `beautiful-mermaid: true` (tags/mermaid.css lists the variables): tonal
+   containers with no borders or shadows, rounded almost to pills, on a tonal panel;
+   labels are filled-tonal chips. */
+html[data-color-scheme] {
+  --mmd-step: var(--accent);
+  --mmd-decision: #8b5000;
+  --mmd-terminal: #386a20;
+  --mmd-data: #6750a4;
+  --mmd-io: #006a6a;
+  --mmd-note: #7d5700;
+  --mmd-crit: #b3261e;
+  --mmd-c1: var(--accent);
+  --mmd-c2: #6750a4;
+  --mmd-c3: #006a6a;
+  --mmd-c4: #b26a00;
+  --mmd-c5: #a23d63;
+  --mmd-c6: #386a20;
+  --mmd-c7: #0b57d0;
+  --mmd-c8: #c4501c;
+  --mmd-tint: 17%;
+  --mmd-stroke-mix: 0%;
+  --mmd-stroke-width: 0px;
+  --mmd-radius: 20px;
+  --mmd-shadow: none;
+  --mmd-node-text: var(--heading);
+  --mmd-node-weight: 500;
+  --mmd-edge: color-mix(in srgb, var(--accent) 45%, var(--muted));
+  --mmd-edge-width: 2px;
+  --mmd-label-bg: var(--accent-soft);
+  --mmd-label-border: transparent;
+  --mmd-label-text: var(--accent-text);
+  --mmd-label-radius: 8px;
+  --mmd-cluster-bg: var(--surface);
+  --mmd-cluster-border: transparent;
+  --mmd-cluster-dash: none;
+  --mmd-cluster-radius: 24px;
+  --mmd-canvas: var(--tonal);
+  --mmd-canvas-border: transparent;
+  --mmd-canvas-radius: var(--radius-lg, 24px);
+  --mmd-dots: transparent;
+  --mermaid-look: classic;
+  --mermaid-curve: basis;
+}

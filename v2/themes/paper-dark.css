@@ -30,3 +30,49 @@
 [data-accent="forest"]     { --accent: #6cc08e; --accent-hover: #8fd3aa; --accent-text: #7ccb9b; --accent-strong: #7ccb9b; --accent-soft: rgb(108 192 142 / .15); --on-accent: #062012; }
 [data-accent="ink"]        { --accent: #7fa3d9; --accent-hover: #a3bfe6; --accent-text: #93b3e3; --accent-strong: #93b3e3; --accent-soft: rgb(127 163 217 / .15); --on-accent: #0d1a2e; }
 [data-accent="plum"]       { --accent: #d08bbd; --accent-hover: #e0aad0; --accent-text: #d99cc7; --accent-strong: #d99cc7; --accent-soft: rgb(208 139 189 / .15); --on-accent: #2a0c22; }
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* Front matter `beautiful-mermaid: true` (tags/mermaid.css lists the variables): the Paper look
+   in light ink (Mermaid's hand-drawn look) with earthy washes of colour, square corners and
+   no shadows, like a diagram drawn in a notebook. */
+html[data-color-scheme] {
+  --mmd-step: var(--accent);
+  --mmd-decision: #e0b45c;
+  --mmd-terminal: #6cc08e;
+  --mmd-data: #d08bbd;
+  --mmd-io: #7fa3d9;
+  --mmd-note: #e3c26a;
+  --mmd-crit: #e57f6e;
+  --mmd-c1: var(--accent);
+  --mmd-c2: #7fa3d9;
+  --mmd-c3: #6cc08e;
+  --mmd-c4: #e0b45c;
+  --mmd-c5: #d08bbd;
+  --mmd-c6: #a9c46a;
+  --mmd-c7: #e07b54;
+  --mmd-c8: #b8a184;
+  --mmd-tint: 20%;
+  --mmd-hatch: 14%;
+  --mmd-stroke-mix: 80%;
+  --mmd-stroke-width: 1.3px;
+  --mmd-radius: 4px;
+  --mmd-shadow: none;
+  --mmd-node-text: var(--heading);
+  --mmd-node-weight: 600;
+  --mmd-edge: color-mix(in srgb, var(--text) 72%, var(--surface));
+  --mmd-edge-width: 1.4px;
+  --mmd-label-bg: var(--surface);
+  --mmd-label-border: color-mix(in srgb, var(--text) 30%, var(--surface));
+  --mmd-label-text: var(--text);
+  --mmd-label-radius: 3px;
+  --mmd-cluster-bg: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  --mmd-cluster-border: color-mix(in srgb, var(--text) 45%, var(--surface));
+  --mmd-cluster-dash: 4 4;
+  --mmd-cluster-radius: 4px;
+  --mmd-canvas: var(--surface);
+  --mmd-canvas-border: var(--border);
+  --mmd-canvas-radius: var(--radius-lg, 4px);
+  --mmd-dots: transparent;
+  --mermaid-look: handDrawn;
+  --mermaid-curve: basis;
+}

@@ -20,6 +20,9 @@ flowchart LR
 Mermaid is loaded from a CDN the first time a page has a diagram, so it needs a
 connection. A diagram with a mistake shows its source, with the reason above it.
 
+Want them to look more polished? Add `beautiful-mermaid: true` to the front matter:
+see [Beautiful Mermaid](mermaid-beautiful.md) for the same diagrams in each theme's style.
+
 ## Flowchart
 
 ```mermaid
