@@ -14,7 +14,13 @@
   'use strict';
 
   // Pinned to Lucide's major version so a future major release cannot rename icons.
-  const url = (name) => `https://cdn.jsdelivr.net/npm/lucide-static@1/icons/${name}.svg`;
+  // <html data-icons-url="vendor/lucide/icons/"> serves them from elsewhere (e.g. a copy
+  // on the same server, for networks without the CDN): a folder of <name>.svg files,
+  // relative to the page.
+  const CDN = 'https://cdn.jsdelivr.net/npm/lucide-static@1/icons/';
+  const custom = document.documentElement.dataset.iconsUrl;
+  const base = custom ? new URL(custom.replace(/\/?$/, '/'), document.baseURI).href : CDN;
+  const url = (name) => `${base}${name}.svg`;
 
   function normalize(value) {
     if (value == null) return null;

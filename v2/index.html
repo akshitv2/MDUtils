@@ -9,6 +9,10 @@
     data-toc    the side of the headings column ("On this page"): right or left, for
                 documents whose front matter has no toc: (keep class="toc-right" in
                 step with it, so the first paint is already right)
+    data-icons-url    optional: a folder of Lucide icons (<name>.svg) to use instead of
+                      the jsDelivr CDN, relative to this page
+    data-mermaid-url  optional: Mermaid's ES module (mermaid.esm.min.mjs, with its chunks/
+                      folder beside it) to use instead of the CDN, relative to this page
   The user's picks in the theme menu win over data-theme and data-accent.
   All styling lives in the theme file; this page holds structure only.
 -->
@@ -65,8 +69,8 @@
           <span class="button-label">Open file</span>
         </button>
         <input class="file-input" id="file-input" type="file" accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain" hidden>
-        <!-- on a website (html.has-site) this replaces "Open file": to the home page, the rendered index -->
-        <a class="button button-primary home-button" id="home-button" href="./" title="Home: every page of the site">
+        <!-- on a website (html.has-site) this replaces "Open file": to the home page, the first page listed -->
+        <a class="button button-primary home-button" id="home-button" href="./" title="Home">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
           <span class="button-label">Home</span>
         </a>

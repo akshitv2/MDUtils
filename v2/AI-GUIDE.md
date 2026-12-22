@@ -1,0 +1,489 @@
+# Markdown Viewer: guide for AI agents
+
+How to deploy this viewer, write pages for it, and predict what they look like without
+seeing them. The shipped file (`dist/index.html`) is minified, so don't read its code:
+this guide is the reference.
+
+## 1. What it is
+
+- **One HTML file** (`dist/index.html`, ~200 KB, ~58 KB gzipped). It renders Markdown
+  files in the browser. There's no build step for content, no server code, no npm.
+- **Two modes:**
+  - **Single document:** shows one `.md` file.
+  - **Website:** an `index.yaml` lists many `.md` pages. They're shown with a page panel
+    and in-place navigation.
+- **Built in:**
+  - GitHub-style Markdown.
+  - Syntax highlighting with a Copy button.
+  - Custom block tags: pill, reveal, cards, steps, choices, flowchart, splash.
+  - Mermaid diagrams.
+  - Themes and accent colours, light/dark mode.
+  - A headings column, the "scroll spy".
+  - A reading-progress bar.
+  - Section links that survive a refresh.
+- **External needs:** only two, both optional and loaded on demand from the jsDelivr
+  CDN. Lucide icons (front matter `icon:`, flowchart `icon=`) and Mermaid (` ```mermaid `
+  blocks). For networks without the CDN, see §9.
+
+## 2. Deploying
+
+1. Put `index.html` in a folder with your Markdown files. Keep the subfolders and images
+   as they are.
+2. **Serve the folder over HTTP.** Any static server works (nginx, Apache, IIS, GitHub
+   Pages, S3, `python -m http.server 8000`).
+   - Opened from disk (`file://`), browsers block reading the `.md` files.
+   - The one exception is a page built with the content inside it (§10).
+3. Open `http://host/path/`. With no settings, it shows `README.md` from the same folder.
+
+**Choosing what it opens.** Pick one way:
+
+- **URL parameters** (best for links).
+- **`<html>` attributes in `index.html`** (the deployment's default). This is the first
+  tag after the comment on line 2. It's safe to edit with any text tool:
+  ```html
+  <html lang="en" data-theme="default" data-toc="right" class="toc-right" data-file="README.md">
+  ```
+- **Rebuilding from source:** `python build.py --site docs/index.yaml` (§10).
+
+### URL parameters
+
+| Parameter | Effect |
+|---|---|
+| `?file=docs/guide.md` | show one document (relative to `index.html`, or a full URL) |
+| `?site=docs/index.yaml` | show a website (relative, or a full URL; the server must allow CORS) |
+| `?page=guide/install.md` | which page of the website, relative to the index file |
+| `?theme=default`, `?theme=paper` | theme; `default-dark`, `paper-dark` open it in dark mode |
+| `?accent=violet` | accent colour (one the theme has, see §3) |
+| `#section-id` | open scrolled to that heading (ids: §4) |
+
+`?file=` wins over `?site=`. The URL's theme and accent win over everything else.
+
+### `<html>` attributes (defaults)
+
+| Attribute | Meaning |
+|---|---|
+| `data-file="README.md"` | document opened when the URL names none and there's no site |
+| `data-site="docs/index.yaml"` | website opened by default (wins over `data-file`) |
+| `data-theme="default"`, `data-accent="sky"` | default theme and accent |
+| `data-toc="right"` + `class="toc-right"` | side of the headings column. For left, use `data-toc="left"` and remove the `toc-right` class. |
+| `data-icons-url`, `data-mermaid-url` | local copies of the libraries (§9) |
+
+## 3. What the page looks like
+
+- **Header (56px, sticky).** It holds, left to right:
+  - An icon square (the letter "M", or the front matter's `icon`).
+  - The title: the document's first `# heading`, or the website's `site_name`.
+  - The file name, in a small code chip.
+  - A version tag, a palette button (theme/accent menu), and a moon/sun dark-mode
+    toggle. Switching mode plays a circle-reveal animation.
+  - **Open file** in single-document mode, or **Home** on a website.
+  - A thin accent progress bar along its bottom edge.
+- **Body: three columns.**
+  - Website page panel: 264px, far left, website mode only.
+  - Content column: up to ~760px.
+  - **"On this page"**: every heading of the page (h1–h6, indented by level). The
+    current section is highlighted as you scroll, and the URL `#hash` follows it.
+- **Below 1100px wide,** both side columns move into a drawer behind a menu button.
+  Phones are fully supported.
+- **Default theme.** Clean sans-serif (Inter or the system UI font), white content on a
+  light grey page, sky-blue accent. Dark mode uses deep blue-grey.
+  - Accents: `sky` (default), `blue`, `indigo`, `violet`, `pink`, `red`, `orange`,
+    `amber`, `green`, `teal`, `slate`.
+- **`paper` theme.** Serif font, warm cream paper.
+  - Accents: `terracotta` (default), `forest`, `ink`, `plum`.
+- **Remembered choices.** The reader's own theme, accent and dark-mode picks are
+  remembered in their browser. A page never forces dark mode.
+
+## 4. Writing Markdown for it
+
+Supported: ATX and setext headings, paragraphs, emphasis (`*em*`, `**strong**`,
+`~~strike~~`), inline code, fenced (```` ``` ````/`~~~`) and indented code, blockquotes,
+ordered/unordered/task lists (nested), GFM tables with alignment, horizontal rules,
+links (inline, reference, `<autolinks>`, bare `https://` URLs), images, hard breaks,
+backslash escapes, HTML entities.
+
+Rules that differ from GitHub. Get these right:
+
+- **Raw HTML is not rendered.** `<div>`, `<br>`, `<img>`, `<details>` and the like show
+  as literal text. Only the custom tags in §6 are recognised. Use Markdown or a tag.
+- **Heading ids** come from the heading text: lowercased, punctuation dropped, spaces
+  become `-` (`## Install & Run` gets the id `install-run`). Repeated headings get
+  `-1`, `-2`, and so on. A pill inside a heading is left out of the id.
+- **Links between `.md` files** (`[Next](setup.md)`, `[Part](setup.md#usage)`) open
+  inside the viewer, as website pages when they belong to the site. Relative image and
+  link paths resolve against the Markdown file's own folder.
+- `javascript:` and similar URLs are neutralised.
+- **Code blocks** get a header showing the language and a Copy button. Highlighted
+  languages: js, ts, json, html, xml, css, python, sh/bash, powershell, sql, yaml,
+  markdown, diff, c, cpp, csharp, java, go, rust. Anything else is plain text.
+  Always name the language.
+- **The tab title** is the first `# heading`, plus `· site name` on a website.
+
+### Front matter
+
+This is an optional block at the very top. Only top-level `key: value` lines are read.
+
+```markdown
+---
+icon: rocket
+theme: paper
+accent: forest
+toc: left
+---
+```
+
+| Key | Values | Effect |
+|---|---|---|
+| `icon` | a [Lucide](https://lucide.dev/icons) name: `book-open`, `rocket`, `chef-hat` (`Book Open`/`bookOpen` also work) | replaces the "M" in the header. An unknown name or no network keeps the "M". |
+| `theme` | `default`, `paper` | the theme for this document |
+| `accent` | an accent of that theme | the accent for this document |
+| `toc` | `right` (default), `left` | side of the "On this page" column |
+
+## 5. Websites (`index.yaml`)
+
+```yaml
+site_name: Team Handbook        # header title; tab shows "Page · Team Handbook"
+icon: book-open                 # any other top-level key = front matter for EVERY page
+theme: default
+accent: indigo
+
+nav:
+  Welcome: welcome.md           # FIRST page = home page (opened with no ?page=, and by Home)
+  Getting started:              # a section (folds open/closed in the panel)
+    Install: start/install.md
+    Configure: start/config.md
+    Advanced:                   # sections nest
+      Tuning: start/tuning.md
+  "FAQ & help": faq.md          # quote titles with : # & or other special characters
+  Status page: https://status.example.com/   # external link, opens normally
+```
+
+- Paths are relative to `index.yaml`. The MkDocs list form (`- Title: page.md`) works too.
+- **Supported YAML:** indented `key: value` lines, `- ` items, quotes and `#` comments.
+  Flow style (`[a, b]`) and multi-line values are not supported.
+- **Front matter order** (strongest first): URL, then the page's front matter, then the
+  index's top-level keys.
+- **The left panel** lists `nav` in order. The current page is highlighted and its
+  section opens. Clicking loads pages without a reload, and Back/Forward work.
+- A section with one same-named page (`Habits:` holding only `Habits: habits.md`) is
+  shown as that page.
+- A missing page shows an error in place. The site and its panel keep working.
+
+## 6. Custom tags (exact syntax)
+
+**General rules for block tags.** Breaking these is the most common mistake:
+
+- The opening and closing tags each go **on their own line**. The content between them
+  is normal Markdown, other tags included, so tags nest.
+- A short tag may fit on one line: `<card title="A">text</card>`.
+- Content may be indented for readability. Never indent the **opening** tag by 4+
+  spaces, or it becomes a code block.
+- Attribute values are quoted: `title="My title"`. A bare word is a switch (`open`,
+  `highlight`) or a shorthand value (`<pill green>`, `<splash split full>`).
+- An unclosed tag is shown as plain text. Inside code spans and code blocks, tags stay
+  text.
+- Headings inside `<reveal>` and `<choices>` are left out of the headings column.
+- **Colour names**, shared by pill, flowchart nodes and splash `color`: `grey` (default),
+  `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `blue`, `indigo`, `purple`,
+  `pink`, `brown`. Aliases: `gray`/`neutral`, `success` (green), `info` (blue),
+  `warning` (yellow), `danger`/`error` (red).
+
+### pill: inline status label
+`<pill green>Done</pill>` or `<pill color="red">Blocked</pill>`. With no colour it's grey.
+- **Looks like:** a small bold UPPERCASE label on a tinted, rounded background, like
+  Confluence's status macro.
+- **Content:** plain text, one line, inline anywhere: paragraphs, tables, headings,
+  lists.
+- **In a heading:** it also shows in the headings column.
+
+### reveal: hidden until clicked
+```markdown
+<reveal label="Show the answer">
+Any Markdown here.
+</reveal>
+```
+- **Looks like:** a button-like bar with a chevron. Clicking it shows the content.
+- **Attributes:** `label` (default "Show more"); `open` starts it expanded.
+- It's a native `<details>`, so it works without JavaScript.
+
+### cards: boxes in a grid
+```markdown
+<cards columns="3">
+<card title="Fast" highlight>
+<pill green>New</pill>
+
+Loads in under a second.
+
+- Bullet lists show arrows
+</card>
+<card title="Simple">One file.</card>
+<card title="Themed">Light and dark.</card>
+</cards>
+```
+- **`columns`:** any number. The default is the number of cards, at most 3.
+- **Narrow screens:** fewer per row; on phones, 1 (or 2 when `columns` is 4 or more).
+- **`highlight`:** an accent-coloured border.
+- **Pills first:** pills at the very start of a card sit above its title.
+- **Looks like:** rounded bordered boxes, title in bold.
+
+### steps: numbered sequence
+```markdown
+<steps>
+<step title="Install">Run `pip install x`.</step>
+<step title="Configure">Edit `config.yaml`.</step>
+</steps>
+```
+- **Looks like:** large bold numbers in tinted circles, joined by a vertical line.
+- **Continuing a sequence:** `<steps start="3">` picks up after other content.
+- **Other content:** anything inside `<steps>` that isn't a `<step>` sits between the
+  steps, unnumbered.
+
+### choices: tabs
+```markdown
+<choices sync="os">
+<choice label="Windows">`py -m http.server`</choice>
+<choice label="macOS" selected>`python3 -m http.server`</choice>
+</choices>
+```
+- **Looks like:** a tab strip over one panel.
+- **`sync="name"`:** every set with the same name switches together, and the reader's
+  pick is remembered.
+- **`selected`:** the tab shown first (default: the first).
+- **Accessibility:** follows the standard tabs pattern, including arrow keys.
+
+### flowchart: auto-laid-out node diagram
+```markdown
+<flowchart direction="horizontal" arrows="curved">
+<node-1 title="Plan" icon="target" color="blue" badge="3">
+<pill blue>Phase 1</pill>
+
+Define scope.
+
+- Interviews
+- Requirements
+
+---
+
+1–2 weeks
+</node-1>
+<node-2 title="Build" icon="hammer" color="purple">Code it.</node-2>
+<node-3 title="Review" icon="check" color="green" outline>Check it.</node-3>
+
+<arrows>
+1 -> 2 -> 3
+3 ..> 1 : rework
+</arrows>
+</flowchart>
+```
+- **Chart attributes:**
+  - `direction`: `vertical` (default) or `horizontal`.
+  - `arrows`: `square` (default, right angles) or `curved`.
+  - `spacing`: `default` or `compact`.
+  - `title`: the accessible name.
+- **Nodes:**
+  - Named `<node-NAME>`, where NAME is a number or word (`<node-start>`).
+  - Attributes: `title`; `icon` (a Lucide name, shown in a coloured square); `color`
+    (also a bare word: `<node-1 blue>`); `outline` (a light node with a coloured
+    border); `badge` (a small round count); `footer="..."`; `level`/`lane` (pin a
+    position, from 1).
+  - Content: any Markdown. Bullet lists get coloured ticks.
+  - Footer: a `---` line, then the footer text. **Leave a blank line before `---`**, or
+    the line above becomes a heading.
+- **Arrows,** one per line inside `<arrows>`:
+  - `a -> b` (solid) and `a ..> b` (dashed). `-->` and `-.->` work too.
+  - Chains: `a -> b -> c`. Fan out or in: `a -> b, c` or `b, c -> d`.
+  - Labels: `a -> b : label`.
+  - Comments: lines starting with `#`.
+- **Layout:**
+  - Automatic: each node's level follows its arrows, and back-arrows (loops) route
+    around the side.
+  - Arrows take the colour of their source node and never cross nodes.
+  - Wide charts scroll sideways.
+- **Full screen:** every chart has a button for it (pan by dragging, zoom with the wheel
+  or pinch, `0` fits).
+
+### splash: hero banner at the top of a page
+```markdown
+<splash flavor="aurora" height="full">
+![Logo](logo.svg)
+
+<pill blue>v2.0 is out</pill>
+
+# Product *Name*
+
+> One-line tagline.
+
+A sentence or two of intro.
+
+- Feature one
+- Feature two
+
+[Get started](start/install.md) [GitHub](https://github.com/org/repo)
+</splash>
+```
+- **Placement:** put it first in the document. Then it spans the whole window, above
+  the content and the headings column, and its headings stay out of the headings
+  column. Elsewhere it renders as an in-page banner.
+- **Parts are recognised by kind:**
+
+  | You write | It becomes |
+  |---|---|
+  | an image alone in a paragraph | the logo |
+  | pills before the heading | a badge |
+  | the first heading | a huge title; `*emphasis*` in it gets the accent colour |
+  | a blockquote | the tagline |
+  | a bullet list | ticked feature chips |
+  | a paragraph of only links | buttons: the first filled, the rest outlined |
+  | `<cards>` | a row of feature cards |
+  | `![background](img.jpg)` or `![background](#1e1b4b)` | the background picture or colour |
+
+- **`flavor`:**
+  - `aurora` (default): soft accent glows on a faint grid.
+  - `split`: text on the left, an image on the right.
+  - `spotlight`: always dark, with a light beam.
+  - `minimal`: page colours, dot grid.
+  - `image`: a picture behind a dark veil. Set it with `image="..."`.
+- **Other attributes:**
+  - `height`: `half` (default), `full` (whole window, with a scroll-down arrow) or
+    `auto`.
+  - `align`: `center` or `left`.
+  - `color`: a colour name or `#hex` for this splash's accent.
+  - Bare words work too: `<splash spotlight full>`.
+
+### Mermaid diagrams
+````markdown
+```mermaid
+sequenceDiagram
+  Browser->>Server: GET /page
+  Server-->>Browser: 200 OK
+```
+````
+- **Diagram types:** every [Mermaid](https://mermaid.js.org) type: flowchart, sequence,
+  class, state, ER, gantt, pie, mindmap, timeline and more.
+- **Looks like:** centred in a bordered box, in the theme's colours and font, and
+  redrawn on theme or dark-mode changes.
+- **Source button:** appears on hover and shows the code.
+- **Syntax errors:** the box shows the source and the reason.
+- **Use flowchart or Mermaid?**
+  - `<flowchart>` for rich card-like nodes with text, lists and icons.
+  - Mermaid for standard diagram types and dense graphs.
+
+## 7. Structuring pages to use the features well
+
+- **Exactly one `# Title` per page,** at the top (or the splash's heading). It becomes
+  the header and tab title.
+- **Structure with `##` and `###`.** They drive the "On this page" column, the scroll
+  spy and the shareable `#links`. Aim for 3–10 `##` sections per page, with short
+  descriptive names, because the column is narrow. Avoid headings deeper than `###`
+  except in long reference pages.
+- **Home or intro page:** open with `<splash>` (`height="full"` for a site's landing
+  page, `half` otherwise). Follow it with a short `##` overview and `<cards>` linking
+  to the main areas.
+- **Procedures:** `<steps>`. Platform or language variants: `<choices sync="...">`,
+  using the same sync name everywhere, e.g. `os` or `lang`. Optional detail, answers or
+  long logs: `<reveal>`. Statuses (in tables, headings or lists): `<pill>`. Overviews or
+  comparisons of 2–4 things: `<cards>`. Processes and architecture: `<flowchart>` or
+  Mermaid.
+- **Website:** put the landing page first in `nav`, group pages into sections of 3–8,
+  set `icon`, `theme` and `accent` once at the top of `index.yaml`, and link between
+  pages with relative `.md` links.
+
+## 8. Tips for the best-looking result
+
+- Use `icon:` on every page or once in `index.yaml`. The header looks unfinished with
+  the plain "M".
+- Pick one accent per site, and keep pill colours meaningful: green done, yellow/orange
+  in progress, red blocked, grey not started, blue info.
+- Keep cards balanced: similar text length, a title on each, and `columns` matching the
+  count (3 or 4 cards at most per row). Use `highlight` on one card only, the
+  recommended one.
+- Keep flowchart nodes short: a title, 1–3 lines or bullets, and an optional footer.
+  Use 3–12 nodes. Go `horizontal` for linear pipelines and `vertical` for branching.
+  Give every node an `icon` and colour phases consistently.
+- **Splash:** a title of 1–4 words, a one-sentence tagline, 2–4 feature bullets and at
+  most 2 buttons. Use `split` when you have a screenshot or illustration, `spotlight`
+  for a dramatic dark landing, `minimal` for internal docs.
+- Prefer tables for comparisons of more than 4 items, and cards for 2–4. Always give
+  code blocks a language. Keep paragraphs short, because the column is ~760px.
+- Images: SVG or optimised PNG/JPG next to the `.md`, referenced relatively, with alt
+  text.
+- Don't use raw HTML. It shows as text.
+
+## 9. Offline / internal servers (no CDN access)
+
+Only two things are fetched from outside, both from `cdn.jsdelivr.net`:
+
+| Library | Used for | Without it |
+|---|---|---|
+| Lucide icons `lucide-static@1` | header `icon:`, flowchart `icon=` | the "M" letter stays; nodes show no icon |
+| Mermaid `mermaid@11` | ` ```mermaid ` blocks | each diagram shows its source and "could not be loaded" |
+
+Everything else (themes, tags, highlighting, the site panel) is inside `index.html`.
+
+**1. Get the files** on a machine with internet access:
+- Lucide: `npm pack lucide-static@1`, or download the tarball. Unpack it and keep the
+  `package/icons/` folder (one `<name>.svg` per icon). You may keep
+  only the icons you use.
+- Mermaid: `npm pack mermaid@11`. Unpack it and keep the whole `package/dist/` folder.
+  `mermaid.esm.min.mjs` loads files from its `chunks/` subfolder, so the layout must
+  stay intact.
+
+**2. Place them** on the same server as `index.html`, for example:
+```
+index.html
+vendor/lucide/icons/rocket.svg ...
+vendor/mermaid/dist/mermaid.esm.min.mjs
+vendor/mermaid/dist/chunks/...
+```
+
+**3. Point `index.html` at them.** Add two attributes to the `<html>` tag (paths are
+relative to `index.html`, or absolute URLs):
+```html
+<html lang="en" data-theme="default" data-toc="right" class="toc-right" data-file="README.md"
+      data-icons-url="vendor/lucide/icons/" data-mermaid-url="vendor/mermaid/dist/mermaid.esm.min.mjs">
+```
+Or build with them: `python build.py --icons-url vendor/lucide/icons/ --mermaid-url vendor/mermaid/dist/mermaid.esm.min.mjs`.
+
+For older builds without these attributes, find and replace in `index.html` instead.
+Each string occurs exactly once:
+- `https://cdn.jsdelivr.net/npm/lucide-static@1/icons/` with your icons folder URL
+  (keep the trailing `/`).
+- `https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs` with your
+  `mermaid.esm.min.mjs` URL.
+
+**4. Server requirements:**
+- Serve `.mjs` as `text/javascript`. Some IIS and old nginx setups need this MIME
+  mapping added.
+- Serve `.svg` as `image/svg+xml`.
+- Libraries on another host must send CORS headers.
+- After deploying, no request to `cdn.jsdelivr.net` should remain. Check the browser's
+  network tab.
+
+## 10. Building and embedding (optional, needs Python 3.8+ and the source folder)
+
+| Command | Result |
+|---|---|
+| `python build.py` | `dist/index.html`: opens `README.md` beside it |
+| `python build.py --site docs/index.yaml` / `--file notes.md` | a different default |
+| `python build.py --embed docs --site docs/index.yaml` | the site's `.md`, `.yaml` and images go **inside** the HTML. One file, works even from `file://`. |
+| `--theme`, `--accent`, `--icons-url`, `--mermaid-url`, `--out DIR`, `--gzip` | as named |
+
+Content changes don't need a rebuild unless the content is embedded.
+
+## 11. Self-check before delivering (when you can't see the result)
+
+- [ ] Every block tag's open and close lines are on their own lines, none indented 4+
+      spaces. Every tag is closed.
+- [ ] Attribute values are quoted. Colour, theme and accent names come from the lists
+      above. Icon names exist on lucide.dev.
+- [ ] No raw HTML. Every code fence names its language. Mermaid blocks use ` ```mermaid `.
+- [ ] In flowcharts, there's a blank line before a node's footer `---`, and every arrow
+      names existing nodes.
+- [ ] Each page has one `#` title. Links between pages are relative `.md` paths that
+      exist. `#anchors` match the heading-id rule (§4).
+- [ ] `index.yaml`: the home page is first, paths are relative to the index, and titles
+      with special characters are quoted.
+- [ ] Served over HTTP, unless built with `--embed`. Offline deployments set
+      `data-icons-url`/`data-mermaid-url`.
+- [ ] Problems show in the browser console with the prefix `[mdview]` (unknown colour,
+      bad arrow, missing icon, bad theme).

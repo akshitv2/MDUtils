@@ -3,6 +3,8 @@
 A web page that renders a Markdown file, with the document's headings listed beside
 it. It is plain HTML, CSS and JavaScript, with no npm, no build step and no
 third-party libraries. To hand it on as one file, see [One-file build](#one-file-build).
+`AI-GUIDE.md` is a compact reference for AI agents (and people) that deploy it or write
+pages for it; the build copies it next to the page.
 
 ## Running it
 
@@ -38,6 +40,7 @@ python build.py --demo                   # the viewer with its sample website in
 | `--embed PATH` | a file or folder to carry inside the page (repeatable): Markdown, YAML, text, SVG and pictures. A page with its website inside works even opened straight from disk, with no server. |
 | `--demo` | `--embed samples`, opening the sample website |
 | `--theme NAME`, `--accent NAME` | the default theme and accent |
+| `--icons-url URL`, `--mermaid-url URL` | local copies of Lucide icons and Mermaid instead of the CDN (`data-icons-url`, `data-mermaid-url` on `<html>`); see `AI-GUIDE.md` §9 |
 | `--out DIR`, `--name FILE` | where to write (default `dist/index.html`) |
 | `--gzip` | also write `index.html.gz` for servers that send precompressed files |
 | `--no-minify` | keep the code readable, to debug the build |

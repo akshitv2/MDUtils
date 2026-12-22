@@ -26,7 +26,11 @@
   const MDView = global.MDView;
   if (!MDView || typeof document === 'undefined') return;
 
-  const MERMAID_URL = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  // <html data-mermaid-url="vendor/mermaid/dist/mermaid.esm.min.mjs"> loads Mermaid from
+  // elsewhere (relative to the page): the ES module build, with its chunks/ folder beside it.
+  const custom = document.documentElement.dataset.mermaidUrl;
+  const MERMAID_URL = custom ? new URL(custom, document.baseURI).href
+    : 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
   let library = null;          // the import(), once
   let renderSeq = 0;           // a newer drawing pass makes older ones stop
   let uid = 0;

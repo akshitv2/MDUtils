@@ -24,6 +24,8 @@ Options
     --embed PATH     a file or folder to carry inside the page (repeat for more). Paths
                      inside the project keep their place (samples/x.md stays samples/x.md);
                      a folder outside it is carried under its own name.
+    --icons-url URL  a folder of Lucide icons (<name>.svg) instead of the CDN (data-icons-url)
+    --mermaid-url URL  Mermaid's mermaid.esm.min.mjs instead of the CDN (data-mermaid-url)
     --demo           --embed samples, opening the sample website (as index.html does)
     --gzip           also write index.html.gz, for servers that send precompressed files
     --no-minify      keep the code readable (for debugging the build)
@@ -35,7 +37,8 @@ How it works
     Stylesheets and embedded files go into a table inside the page; a small loader
     (RUNTIME below) hands out blob: URLs for them and answers fetch() for them, so the
     viewer's code loads "files" as before (see MDViewBundle in js/theme.js and js/app.js).
-    Icons still come from the Lucide CDN, so they need a connection.
+    Lucide icons and Mermaid still come from the jsDelivr CDN, so they need a connection,
+    unless --icons-url / --mermaid-url point at copies (see AI-GUIDE.md, "Offline").
 
     Minifying removes comments and the whitespace that is not needed; line breaks that
     could matter to JavaScript are kept, and strings, template literals and regular
@@ -492,6 +495,8 @@ def main():
     ap.add_argument('--file')
     ap.add_argument('--theme')
     ap.add_argument('--accent')
+    ap.add_argument('--icons-url')
+    ap.add_argument('--mermaid-url')
     ap.add_argument('--embed', action='append', default=[])
     ap.add_argument('--demo', action='store_true')
     ap.add_argument('--gzip', action='store_true')
@@ -569,6 +574,10 @@ def main():
         tag = set_attr(tag, 'data-theme', args.theme)
     if args.accent:
         tag = set_attr(tag, 'data-accent', args.accent)
+    if args.icons_url:
+        tag = set_attr(tag, 'data-icons-url', args.icons_url)
+    if args.mermaid_url:
+        tag = set_attr(tag, 'data-mermaid-url', args.mermaid_url)
     html = html[:m.start()] + tag + html[m.end():]
     if minify:
         html = minify_html(html)
@@ -610,6 +619,10 @@ def main():
     if args.gzip:
         with open(out_path + '.gz', 'wb') as f:
             f.write(packed)
+    # the guide for AI agents (and people) travels with the page
+    guide = os.path.join(ROOT, 'AI-GUIDE.md')
+    if os.path.isfile(guide):
+        shutil.copyfile(guide, os.path.join(out_dir, 'AI-GUIDE.md'))
 
     js_in = sum(len(o.encode()) for n, o, _ in checks if n != 'loader')
     js_out = sum(len(s.encode()) for n, _, s in checks if n != 'loader')
