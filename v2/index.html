@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <!--
   Markdown viewer.
-    data-file   the document shown when the URL has no ?file=   (relative to this page)
+    data-site   the website shown when the URL has no ?site= or ?file=   (its index file,
+                relative to this page; see js/site.js)
+    data-file   the document shown when there is no website        (relative to this page)
     data-theme  the theme used when the URL has no ?theme=      (a file in themes/)
     data-accent the accent used when the URL has no ?accent=    (one the theme lists)
   The user's picks in the theme menu win over data-theme and data-accent.
   All styling lives in the theme file; this page holds structure only.
 -->
-<html lang="en" data-file="samples/sample.md" data-theme="default">
+<html lang="en" data-site="samples/index.yaml" data-file="samples/sample.md" data-theme="default">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,6 +27,7 @@
   <script src="tags/choices.js" defer></script>
   <script src="tags/flowchart.js" defer></script>
   <script src="js/doc-icon.js" defer></script>
+  <script src="js/site.js" defer></script>
   <script src="js/theme-menu.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
@@ -64,7 +67,12 @@
 
   <div class="layout">
     <aside class="sidebar" id="sidebar">
-      <nav class="toc" id="toc" aria-label="Contents"></nav>
+      <!-- a website's pages (js/site.js); shown when html has .has-site -->
+      <nav class="site-nav" id="site-nav" aria-label="Pages"></nav>
+      <div class="toc-panel">
+        <p class="toc-heading" aria-hidden="true">On this page</p>
+        <nav class="toc" id="toc" aria-label="Contents"></nav>
+      </div>
     </aside>
 
     <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>

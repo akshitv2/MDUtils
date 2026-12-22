@@ -186,8 +186,8 @@
       if (accent) p.set('accent', accent);
       else p.delete('accent');
     }
-    // (slashes stay readable: ?file=docs/guide.md, not docs%2Fguide.md)
-    const search = p.toString().replace(/%2F/gi, '/');
+    // (slashes and colons stay readable: ?file=docs/guide.md, not docs%2Fguide.md)
+    const search = p.toString().replace(/%2F/gi, '/').replace(/%3A/gi, ':');
     history.replaceState(history.state, '', `${url.pathname}?${search}${url.hash}`);
   }
 

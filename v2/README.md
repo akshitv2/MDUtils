@@ -16,12 +16,49 @@ python -m http.server 8000
 Then open <http://localhost:8000/>. Opened from disk, the page still works with
 **Open file** or by dropping a `.md` file on it.
 
+## Websites
+
+The viewer shows a whole website of Markdown files, described by one index file:
+
+```yaml
+site_name: Personal notes
+
+nav:
+  Home: index.md                    # a page: its title, then its path
+  Cooking:                          # a section: its pages, indented under it
+    Learning progression: cooking/progression.md
+    Recipes:                        # sections nest
+      Scrambled eggs: cooking/recipes/eggs.md
+  "Chop Suey!": tabs/chop-suey.md   # quote titles with special characters
+```
+
+Paths are relative to the index file. The MkDocs list style (`- Home: index.md`) works
+too; `js/site.js` describes the format in full.
+
+- The header shows `site_name`; the browser tab shows "Page · Site".
+- The pages are listed in a panel at the far left, in the index's order. Sections fold
+  open and shut; the one holding the page you are reading opens by itself, and that page
+  is highlighted. The page's own headings are in the next column, under "On this page".
+- Clicking a page, or a link to one in the text, loads it in place: the panel keeps its
+  state, and Back and Forward work. The site name in the header leads to the first page,
+  which is the home page.
+- Below 1100px wide, the panel and the headings share the drawer behind the menu button.
+
+| URL                                          | Shows                                   |
+|----------------------------------------------|-----------------------------------------|
+| `index.html`                                 | the website in `data-site`: `samples/index.yaml` |
+| `index.html?site=notes/index.yaml`           | another website, relative to `index.html` or a full URL |
+| `index.html?site=notes/index.yaml&page=cooking/progression.md` | one of its pages, relative to the index |
+
+The index and pages are fetched by the browser, so a website on another server must
+allow it (GitHub Pages does).
+
 ## Choosing the document and theme
 
 | URL                                   | Effect                                       |
 |---------------------------------------|----------------------------------------------|
-| `index.html`                          | shows `samples/sample.md` (set in `data-file`) |
-| `index.html?file=docs/guide.md`       | shows another file, relative to `index.html` |
+| `index.html?file=docs/guide.md`       | shows one file, without a website, relative to `index.html` |
+| `index.html` without `data-site`      | shows `data-file`'s document: `samples/sample.md` |
 | `index.html?theme=paper`              | uses `themes/paper.css` (`paper-dark.css` in dark mode) |
 | `index.html?theme=default-dark`       | opens the default theme in dark mode         |
 | `index.html?accent=violet`            | uses the theme's violet accent colour        |
@@ -116,11 +153,12 @@ js/markdown.js    Markdown → HTML renderer and front-matter reader, with an ex
 js/highlight.js   syntax highlighting for code blocks
 js/icons.js       loads Lucide icons, for the header and for flowchart nodes
 js/doc-icon.js    the front matter's `icon` key: the header icon
-js/app.js         loads the file, renders it, builds the heading sidebar
+js/site.js        websites: reads the index file, builds the page panel
+js/app.js         loads the page or website, renders it, builds the heading sidebar
 themes/           <name>.css (light) + <name>-dark.css (dark); default is the default;
                   themes.js lists the themes and their accents
 tags/             custom tags: one script (+ stylesheet) per tag, see tags/README.md
-samples/          sample document
+samples/          a sample website: index.yaml, pages/, and sample.md (the feature tour)
 ```
 
 ## Code blocks
@@ -174,9 +212,11 @@ The moon/sun button in the header switches between the light and dark file. It f
 the system setting until it is used, and then remembers the choice. `?theme=<name>-dark`
 opens a theme in dark mode directly.
 
-On screens narrower than 900px the default theme turns the heading sidebar into a
-drawer: the menu button at the left of the header opens it, and tapping a heading,
-the dimmed page or Escape closes it. A theme opts in to this by showing `.toc-toggle`;
+On screens narrower than 900px (1100px on a website, where the drawer also holds the
+page panel) the default theme turns the heading sidebar into a drawer: the menu button
+at the left of the header opens it, and tapping a heading or a page, the dimmed page or
+Escape closes it. A website sets `html.has-site`, which the theme uses for its three
+columns. A theme opts in to this by showing `.toc-toggle`;
 the page sets `html.toc-open` while the drawer is open. Below 600px the header drops
 the file name and version, and "Open file" becomes a folder icon.
 

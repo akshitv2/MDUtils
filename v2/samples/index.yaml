@@ -1,0 +1,14 @@
+# The sample website: its name and its pages, in order. Paths are relative to this file.
+# See samples/pages/guide/website.md (or js/site.js) for the format.
+site_name: Markdown Viewer Guide
+
+nav:
+  Welcome: pages/welcome.md
+  Guide:
+    Making a website: pages/guide/website.md
+    Themes and accents: pages/guide/themes.md
+    A page in another theme: pages/guide/paper.md
+  Custom tags:
+    Status pills: pages/tags/pills.md
+    Flowcharts: pages/tags/flowcharts.md
+  Feature tour: sample.md

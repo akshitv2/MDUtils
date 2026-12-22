@@ -23,7 +23,14 @@
  *                                            .scroll-progress (reading
  *                                            progress; JS sets --scroll-progress 0…1 on html)
  *   .layout                                  holds .sidebar and .content
- *   .sidebar > .toc > .toc-list > .toc-item  one per heading; .toc-level-1 … .toc-level-6
+ *   .sidebar > .toc-panel > .toc > .toc-list > .toc-item
+ *                                            one per heading; .toc-level-1 … .toc-level-6;
+ *                                            .toc-heading ("On this page") above them
+ *   html.has-site                            a website is shown: .sidebar > .site-nav holds
+ *                                            its pages: .nav-list > .nav-item > .nav-link
+ *                                            (.active: the page shown; .nav-external) or
+ *                                            details.nav-section[data-depth] >
+ *                                            summary.nav-section-title + .nav-list
  *   .toc-link(.active)                       the link of the section being read is .active
  *   .content > .markdown-body                the rendered document
  *   .code-block > .code-header + pre         code block: .code-lang label, .code-copy(.copied)
@@ -51,6 +58,7 @@
   /* layout: sidebar + gap + text column, centered; the header lines up with it */
   --header-height: 56px;
   --sidebar-width: 236px;
+  --site-nav-width: 264px;          /* a website's page panel, at the far left */
   --column-gap: 3rem;
   --content-width: 760px;           /* about 75 characters per line */
   --page-pad: 2rem;
@@ -507,6 +515,131 @@ body {
 
 .toc-empty { padding: 0 .6rem; color: var(--muted); font-style: italic; }
 
+/* ------------------------------------------------------------------ website */
+
+/* A website (html.has-site): its pages in a panel at the far left of the window, then
+   the page's headings under "On this page", then the page. The header spans the window,
+   its site name above the panel. */
+.site-nav,
+.toc-heading { display: none; }
+
+.has-site .topbar-inner { max-width: none; padding-left: 1.25rem; }
+
+.has-site .layout {
+  grid-template-columns: calc(var(--site-nav-width) + 2.5rem + var(--sidebar-width)) minmax(0, 1fr);
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--page-pad) 0 0;
+}
+
+.has-site .sidebar {
+  position: static;
+  display: grid;
+  grid-template-columns: var(--site-nav-width) var(--sidebar-width);
+  column-gap: 2.5rem;
+  align-self: stretch;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.has-site .site-nav {
+  position: sticky;
+  top: var(--header-height);
+  display: block;
+  align-self: start;
+  height: calc(100vh - var(--header-height));
+  padding: 1.25rem .75rem 2.5rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.has-site .toc-panel {
+  position: sticky;
+  top: var(--header-height);
+  align-self: start;
+  max-height: calc(100vh - var(--header-height));
+  margin-left: -.6rem;
+  padding: 2.5rem 0 2rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.has-site .toc-heading {
+  display: block;
+  margin: 0 0 .5rem;
+  padding: 0 .6rem;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+/* the page tree: pages are links; sections fold open and shut */
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: .875rem;
+}
+.nav-link,
+.nav-section-title {
+  display: block;
+  margin: 1px 0;
+  padding: .3rem .5rem;
+  border-radius: var(--radius);
+  color: var(--text);
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background-color var(--speed), color var(--speed);
+}
+.nav-link:hover,
+.nav-section-title:hover { background: var(--hover); color: var(--heading); }
+.nav-link.active,
+.nav-link.active:hover { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+.nav-link:focus-visible,
+.nav-section-title:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.nav-external::after { content: " ↗"; color: var(--muted); }
+
+.nav-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  color: var(--heading);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.nav-section-title::-webkit-details-marker { display: none; }
+.nav-section-title::after {                /* a chevron, pointing down when open */
+  content: "";
+  flex: none;
+  width: .4rem;
+  height: .4rem;
+  margin-right: .2rem;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform var(--speed);
+}
+.nav-section[open] > .nav-section-title::after { transform: rotate(45deg); }
+
+/* a section's pages, indented along a guide line */
+.nav-section > .nav-list {
+  margin: 0 0 .35rem .75rem;
+  padding-left: .5rem;
+  border-left: 1px solid var(--border);
+}
+/* sections inside sections are quieter */
+.nav-section[data-depth]:not([data-depth="0"]) > .nav-section-title { color: var(--text); font-weight: 500; }
+
 /* ------------------------------------------------------------------ content */
 
 .content {
@@ -862,6 +995,73 @@ body {
   .content { padding-top: 1.75rem; }
 }
 
+/* a website, below 1100px: the page panel and the headings share the drawer (the menu
+   button opens it), and the page has the width to itself */
+@media (max-width: 1100px) {
+  .has-site .layout {
+    display: block;
+    max-width: calc(var(--content-width) + 2 * var(--page-pad));
+    margin: 0 auto;
+    padding: 0 var(--page-pad);
+  }
+  .has-site .topbar-inner { padding-left: var(--page-pad); }
+  .has-site .toc-toggle { display: grid; margin-left: -.4rem; }
+
+  .has-site .sidebar {
+    position: fixed;
+    top: var(--header-height);
+    bottom: 0;
+    left: 0;
+    z-index: 9;
+    display: block;
+    width: min(84vw, 320px);
+    max-height: none;
+    margin: 0;
+    padding: 1rem .75rem 2rem;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--drawer-shadow);
+    overscroll-behavior: contain;
+    transform: translateX(-100%);
+    visibility: hidden;   /* closed: out of view and out of the tab order */
+    transition: transform .25s ease, visibility 0s linear .25s;
+  }
+  .has-site.toc-open .sidebar {
+    transform: none;
+    visibility: visible;
+    transition: transform .25s ease, visibility 0s;
+  }
+  .has-site .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: var(--header-height) 0 0 0;
+    z-index: 8;
+    background: var(--backdrop);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .has-site.toc-open .sidebar-backdrop { opacity: 1; pointer-events: auto; }
+  .has-site.toc-open { overflow: hidden; }
+
+  /* in the drawer: the pages, then the headings, one after the other */
+  .has-site .site-nav,
+  .has-site .toc-panel {
+    position: static;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+  .has-site .toc-panel { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .has-site .nav-link,
+  .has-site .nav-section-title { padding: .45rem .6rem; }   /* finger-sized */
+}
+
 /* phones */
 @media (max-width: 600px) {
   :root { --page-pad: 1rem; }
@@ -898,7 +1098,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .toc-open .sidebar,
-  .sidebar-backdrop { transition: none; }
+  .sidebar-backdrop,
+  .has-site .sidebar,
+  .has-site.toc-open .sidebar,
+  .has-site .sidebar-backdrop,
+  .nav-section-title::after { transition: none; }
 }
 
 /* ------------------------------------------------------------------ print */
@@ -911,6 +1115,7 @@ body {
   .drop-overlay,
   .theme-menu,
   .skip-link { display: none; }
-  .layout { display: block; }
+  .layout,
+  .has-site .layout { display: block; max-width: none; padding: 0; }
   .content { padding: 0; }
 }

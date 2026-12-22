@@ -1,13 +1,20 @@
 /*
  * app.js: loads a Markdown document, renders it and builds the heading sidebar.
  *
- * Which document is shown, first match wins:
- *   1. the URL:                    index.html?file=path/to/doc.md   (relative to index.html)
- *   2. the <html data-file="...">  attribute in index.html
+ * It shows either a website of pages or a single document, first match wins:
+ *   1. index.html?file=path/to/doc.md        one document (relative to index.html)
+ *   2. index.html?site=path/to/index.yaml    a website: its pages are listed in a panel
+ *                                            at the left (see js/site.js for the format)
+ *   3. the <html data-site="...">            attribute in index.html: a website
+ *   4. the <html data-file="...">            attribute: one document
+ * On a website, ?page=path/to/page.md (relative to the index file) picks the page; the
+ * first page in the index is the home page. The header shows the site's name. Moving
+ * between pages does not reload the viewer, and Back and Forward work as usual.
  * A local file can also be opened with the "Open" button or by dropping it on the page.
  *
- * Links between Markdown files (e.g. [next](other.md)) open in this viewer, and
- * relative image paths are resolved against the Markdown file's own folder.
+ * Links between Markdown files (e.g. [next](other.md)) open in this viewer (as pages of
+ * the website, when it has them), and relative image paths are resolved against the
+ * Markdown file's own folder.
  *
  * Each shown document fires "mdview:documentchange" with its front matter, for custom
  * code such as js/doc-icon.js (see announceDocument below).
@@ -28,6 +35,8 @@
     doc: document.getElementById('doc'),
     toc: document.getElementById('toc'),
     sidebar: document.getElementById('sidebar'),
+    siteNav: document.getElementById('site-nav'),
+    brand: document.querySelector('.brand'),
     title: document.getElementById('doc-title'),
     source: document.getElementById('doc-source'),
     version: document.getElementById('app-version'),
@@ -43,6 +52,8 @@
     links: new Map(), // heading id -> sidebar link
     active: null,
     syncHash: false,  // keep the URL #hash on the current section (on once a document is shown)
+    site: null,       // the website (js/site.js), when one is shown
+    siteParam: null,  // its ?site= value as given (null when it comes from data-site)
   };
 
   // ------------------------------------------------------------------ URL handling
@@ -54,10 +65,12 @@
     if (!url || url.startsWith('#') || isAbsolute(url)) return url;
     const abs = new URL(url, baseUrl || location.href);
 
-    // Links to other Markdown files open in this viewer (the theme is kept).
+    // Links to other Markdown files open in this viewer (the theme is kept): as pages of
+    // the website when one is shown, else with ?file=.
     if (kind === 'link' && /\.(md|markdown)$/i.test(abs.pathname)) {
       const target = new URL(abs.href);
       target.hash = '';
+      if (state.site) return pageHref(target.href) + abs.hash;
       const file = target.href.startsWith(pageDir) ? target.href.slice(pageDir.length) : target.href;
       const next = new URLSearchParams(location.search);
       next.set('file', decodeURI(file));
@@ -74,24 +87,33 @@
     els.source.title = path || '';
   }
 
+  // The header shows the site's name on a website, else the document's title; the
+  // browser tab shows the page's title (and the site's).
   function setTitle(text) {
-    els.title.textContent = text;
-    document.title = text;
+    const siteName = state.site && state.site.name;
+    els.title.textContent = siteName || text;
+    document.title = siteName && text !== siteName ? `${text} · ${siteName}` : text;
   }
 
-  async function loadFromUrl(file) {
-    setSource(file);
+  // file: relative to index.html, or absolute; name: what the header and messages call it
+  let loadSeq = 0;
+  async function loadFromUrl(file, name = file) {
+    const seq = ++loadSeq;
+    const url = new URL(file, location.href);
+    setSource(name);
     try {
-      const url = new URL(file, location.href);
       const res = await fetch(url);
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-      show(await res.text(), { name: file, baseUrl: url.href });
+      const text = await res.text();
+      if (seq !== loadSeq) return;   // another page was asked for meanwhile
+      show(text, { name, baseUrl: url.href });
     } catch (err) {
-      showLoadError(file, err);
+      if (seq === loadSeq) showLoadError(name, err, url.href);
     }
   }
 
   async function loadFromDisk(file) {
+    ++loadSeq;
     show(await file.text(), { name: file.name, baseUrl: null });
   }
 
@@ -120,6 +142,7 @@
     setTitle(h1 ? plainText(h1) : source.name);
 
     buildToc();
+    markPage(source.baseUrl);
     announceDocument(meta, source);
     window.scrollTo({ top: 0, behavior: 'instant' });
     els.doc.scrollTop = 0;
@@ -199,7 +222,7 @@
     });
   }
 
-  function showLoadError(file, err) {
+  function showLoadError(file, err, url = null) {
     ++showSeq;
     if (MDView.setDocumentTheme) MDView.setDocumentTheme(null, null);   // no document, no theme of its own
     cancelScrollAnimation();
@@ -218,7 +241,8 @@
     els.toc.replaceChildren();
     state.headings = [];
     state.syncHash = false;
-    setTitle(APP_NAME);
+    setTitle(state.site ? file : APP_NAME);   // on a website: "missing/page.md · Site"
+    markPage(url);
     announceDocument(Object.create(null), { name: file, baseUrl: null });
     onScroll();
   }
@@ -475,7 +499,8 @@
     els.tocToggle.title = open ? 'Close contents' : 'Contents';
     if (open) {
       // show the current section in the drawer and move keyboard focus into it
-      const link = els.toc.querySelector('.toc-link.active') || els.toc.querySelector('.toc-link');
+      const link = (state.site && els.siteNav.querySelector('.nav-link.active')) ||
+        els.toc.querySelector('.toc-link.active') || els.sidebar.querySelector('.nav-link, .toc-link');
       if (link) {
         els.sidebar.scrollTop = Math.max(0, link.offsetTop - els.sidebar.clientHeight / 3);
         link.focus({ preventScroll: true });
@@ -488,8 +513,8 @@
   els.tocToggle.addEventListener('click', () => setDrawer(!drawerOpen()));
   els.backdrop.addEventListener('click', () => setDrawer(false));
   // picking a section closes the drawer; the link then scrolls to it as usual
-  els.toc.addEventListener('click', (e) => {
-    if (e.target.closest('.toc-link') && drawerOpen()) {
+  els.sidebar.addEventListener('click', (e) => {
+    if (e.target.closest('.toc-link, .nav-link') && drawerOpen()) {
       root.classList.remove('toc-open');
       els.tocToggle.setAttribute('aria-expanded', 'false');
       els.tocToggle.setAttribute('aria-label', 'Contents');
@@ -538,11 +563,104 @@
     if (file) loadFromDisk(file);
   });
 
+  // ------------------------------------------------------------------ website
+
+  // A page's link: the viewer's URL with ?page= relative to the index file (none for the
+  // home page); the other parameters (?site=, ?theme=, ...) are kept.
+  function pageHref(url) {
+    const next = new URLSearchParams(location.search);
+    next.delete('file');
+    const { base, pages } = state.site;
+    if (url === pages[0].url) next.delete('page');
+    else next.set('page', decodeURI(url.startsWith(base) ? url.slice(base.length) : url));
+    const search = next.toString().replace(/%2F/gi, '/').replace(/%3A/gi, ':');
+    return location.pathname + (search ? `?${search}` : '');
+  }
+
+  // the page the URL asks for: absolute URL and the name to show
+  function currentPage() {
+    const page = new URLSearchParams(location.search).get('page');
+    const url = page ? new URL(page, state.site.base).href : state.site.pages[0].url;
+    return { url, name: decodeURI(url.startsWith(state.site.base) ? url.slice(state.site.base.length) : url) };
+  }
+
+  // highlights the page in the panel (nothing when it is not listed)
+  function markPage(url) {
+    if (!state.site || !MDView.site) return;
+    MDView.site.setActive(els.siteNav, url ? new URL(url, location.href).href : null);
+  }
+
+  async function loadSite(value) {
+    const indexUrl = new URL(value, location.href).href;
+    try {
+      if (!MDView.site) throw new Error('js/site.js is not loaded');
+      const res = await fetch(indexUrl);
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      state.site = MDView.site.parse(await res.text(), indexUrl);
+    } catch (err) {
+      root.classList.remove('has-site');
+      showLoadError(value, err);
+      return false;
+    }
+    MDView.site.renderNav(els.siteNav, state.site, (page) => pageHref(page.url));
+    // the name in the header leads to the home page
+    els.brand.href = pageHref(state.site.pages[0].url);
+    els.brand.title = 'Home';
+    return true;
+  }
+
+  // Shows the document the URL asks for.
+  let routedPage;
+  function route() {
+    routedPage = new URLSearchParams(location.search).get('page');
+    if (state.site) {
+      const { url, name } = currentPage();
+      return loadFromUrl(url, name);
+    }
+    return loadFromUrl(params.get('file') || root.dataset.file || 'README.md');
+  }
+
+  // Links to other pages of the website load them in place: no reload, so the panel,
+  // its open sections and its scroll position stay. The browser's history still works.
+  document.addEventListener('click', (e) => {
+    if (!state.site || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+    const here = new URLSearchParams(location.search);
+    if (url.searchParams.has('file') || url.searchParams.get('site') !== here.get('site')) return;
+    const page = url.searchParams.get('page');
+    if (page === here.get('page')) {
+      if (url.hash) return;            // a section of this page: the browser scrolls to it
+      e.preventDefault();              // this page itself (the header's name on the home page): to the top
+      history.replaceState(history.state, '', location.pathname + location.search);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    e.preventDefault();
+    // the current parameters (?theme= may have changed since the link was made), new page
+    if (page) here.set('page', page); else here.delete('page');
+    const search = here.toString().replace(/%2F/gi, '/').replace(/%3A/gi, ':');
+    history.pushState(null, '', location.pathname + (search ? `?${search}` : '') + url.hash);
+    route();
+  });
+  window.addEventListener('popstate', () => {
+    if (state.site && new URLSearchParams(location.search).get('page') !== routedPage) route();
+  });
+
   // ------------------------------------------------------------------ start
 
   // The document arrives after the page loads, so the browser's own scroll restoration
   // would act too early; the #hash (see syncHash) restores the position instead.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
-  loadFromUrl(params.get('file') || root.dataset.file || 'README.md');
+  // ?file= shows one document, even where index.html names a website
+  const siteValue = params.get('site') || (params.has('file') ? null : root.dataset.site) || null;
+  if (siteValue) {
+    root.classList.add('has-site');   // the layout makes room for the panel straight away
+    loadSite(siteValue).then((ok) => { if (ok) route(); });
+  } else {
+    route();
+  }
 })();
