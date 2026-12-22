@@ -6,7 +6,7 @@ this guide is the reference.
 
 ## 1. What it is
 
-- **One HTML file** (`dist/index.html`, ~200 KB, ~58 KB gzipped). It renders Markdown
+- **One HTML file** (`dist/index.html`, ~685 KB, ~157 KB gzipped). It renders Markdown
   files in the browser. There's no build step for content, no server code, no npm.
 - **Two modes:**
   - **Single document:** shows one `.md` file.
@@ -15,15 +15,23 @@ this guide is the reference.
 - **Built in:**
   - GitHub-style Markdown.
   - Syntax highlighting with a Copy button.
-  - Custom block tags: pill, reveal, cards, steps, choices, flowchart, splash.
-  - Mermaid diagrams.
-  - Themes and accent colours, light/dark mode.
+  - Custom tags (§6):
+    - layout: cards, steps, choices, reveal, left-right, faq;
+    - notes and labels: callout, pill, tooltip;
+    - data: chart, stats, progress, timeline;
+    - diagrams: flowchart, and Mermaid code blocks;
+    - technical: terminal, jira;
+    - landing pages: splash, hero, features;
+    - other: embed (videos, maps, designs), search-box.
+  - Search across the website (off until `search: true`, §4).
+  - Ten themes with accent colours, light/dark mode.
   - A headings column, the "scroll spy".
   - A reading-progress bar.
   - Section links that survive a refresh.
 - **External needs:** only two, both optional and loaded on demand from the jsDelivr
-  CDN. Lucide icons (front matter `icon:`, flowchart `icon=`) and Mermaid (` ```mermaid `
-  blocks). For networks without the CDN, see §9.
+  CDN. Lucide icons (front matter `icon:`, and `icon=` on flowchart nodes, stats, events
+  and features) and Mermaid (` ```mermaid ` blocks). For networks without the CDN, see §9.
+  An `<embed>` of another site also needs that site, once the reader clicks it.
 
 ## 2. Deploying
 
@@ -75,6 +83,7 @@ this guide is the reference.
   - An icon square (the letter "M", or the front matter's `icon`).
   - The title: the document's first `# heading`, or the website's `site_name`.
   - The file name, in a small code chip.
+  - A Search button (only with front matter `search`), at the start of the right-hand group.
   - A version tag, a palette button (theme/accent menu; only with front matter
     `change-theme: true`), and a moon/sun dark-mode toggle. Switching mode plays a
     circle-reveal animation; a theme picked from the menu sweeps in diagonally.
@@ -87,8 +96,8 @@ this guide is the reference.
   - Content column: up to ~760px.
   - **"On this page"**: every heading of the page (h1–h6, indented by level). The
     current section is highlighted as you scroll, and the URL `#hash` follows it.
-- **Below 1100px wide,** both side columns move into a drawer behind a menu button.
-  Phones are fully supported.
+- **Narrow windows:** the side columns move into a drawer behind a menu button, below
+  1100px on a website and below 900px for a single document. Phones are fully supported.
 - **Default theme.** Clean sans-serif (Inter or the system UI font), white content on a
   light grey page, sky-blue accent. Dark mode uses deep blue-grey.
   - Accents: `sky` (default), `blue`, `indigo`, `violet`, `pink`, `red`, `orange`,
@@ -223,7 +232,7 @@ toc: left
 | `toc` | `right` (default), `left` | side of the "On this page" column |
 | `change-theme` | `true`, `false` (default) | shows the header's palette button so readers can change the theme and accent; set it once in `index.yaml` for a site |
 | `beautiful-mermaid` | `true`, `false` (default) | draws the page's Mermaid diagrams in the theme's polished style (§6, Mermaid) |
-| `search` | `true` (whole website), `page` (this page only), `false` (default) | a Search button in the header plus Ctrl K / `/`; results are sections, opened at the heading. Pages are only fetched the first time a reader opens search, never on load. Set it once in `index.yaml` |
+| `search` | `true` (whole website), `page` (this page only), `false` (default) | a Search button in the header plus Ctrl K / `/`; results are sections, opened at the heading. Every word typed must match, from the start of a word. Pages are only fetched the first time a reader opens search, never on load. Set it once in `index.yaml` |
 
 ## 5. Websites (`index.yaml`)
 
@@ -261,14 +270,21 @@ nav:
 
 - The opening and closing tags each go **on their own line**. The content between them
   is normal Markdown, other tags included, so tags nest.
-- A short tag may fit on one line: `<card title="A">text</card>`.
+- A short tag may fit on one line: `<card title="A">text</card>`. A tag without a body
+  can close itself: `<stat value="98%" label="Uptime" />`.
+- **One block tag per line.** Two on the same line show as text.
+- **Keep the whole opening tag on one line,** however many attributes it has. Split
+  over several lines, it shows as text.
+- `<stats>`, `<timeline>`, `<features>` and `<choices>` show only their own items
+  (`<stat>`, `<event>`, `<feature>`, `<choice>`). Anything else directly inside is dropped.
 - Content may be indented for readability. Never indent the **opening** tag by 4+
   spaces, or it becomes a code block.
 - Attribute values are quoted: `title="My title"`. A bare word is a switch (`open`,
   `highlight`) or a shorthand value (`<pill green>`, `<splash split full>`).
 - An unclosed tag is shown as plain text. Inside code spans and code blocks, tags stay
   text.
-- Headings inside `<reveal>` and `<choices>` are left out of the headings column.
+- Headings inside `<reveal>`, `<choices>`, `<flowchart>` and `<splash>`, a `<hero>`'s
+  title and `<faq>` questions are left out of the headings column.
 - **Colour names**, shared by pill, flowchart nodes and splash `color`: `grey` (default),
   `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `blue`, `indigo`, `purple`,
   `pink`, `brown`. Aliases: `gray`/`neutral`, `success` (green), `info` (blue),
@@ -370,7 +386,7 @@ Optional description, in **Markdown**.
 - **Looks like:** a small card (max ~600px wide) with Jira's blue bar on the left. It
   shows the type icon, key, status lozenge, title, the description (the body), and a
   footer with priority, points and an assignee avatar.
-- **The opening tag must stay on one line.** Without a body, close it with `/>`.
+- Without a body, close it with `/>`.
 - **`type`:** `story` (default), `bug`, `task`, `epic`, `subtask`, `improvement`,
   `feature`, `spike`.
 - **`status`:** free text, coloured by its words:
@@ -443,7 +459,8 @@ Builds run through <tooltip tip="Continuous integration: every push is tested">C
 Press <kbd>Ctrl</kbd> <kbd>K</kbd>. H<sub>2</sub>O, x<sup>2</sup>, <mark>new</mark>.
 ```
 - **tooltip:** the term gets a dotted underline. Hovering, focusing (Tab) or tapping it
-  shows `tip` in a small bubble. `tip` may hold inline Markdown. Keep the tag on one line.
+  shows `tip` in a small bubble. `tip` may hold inline Markdown. Keep the tag on one line,
+  with no other tag inside the term.
 - **Allowed inline HTML** (one line, no attributes except `abbr`'s `title`): `<kbd>`,
   `<sub>`, `<sup>`, `<mark>`, `<ins>`, `<del>`, `<s>`, `<u>`, `<small>`, `<abbr title="…">`.
   Any other HTML is still shown as text.
@@ -467,7 +484,8 @@ Hosting: 64
   - CSV: `Month, Bugs, Features` then one row per line (tab or `;` also work);
   - `label: value` lines, for one series.
 
-  A header row of years (`Q, 2025, 2026`) is read as series names.
+  A header row of years (`Q, 2025, 2026`) is read as series names. An empty cell or `-`
+  is a gap.
 - **Numbers** may carry `$ € £ ¥ ₹`, `%`, thousands commas, `k`/`M`/`B`, or
   `(accounting negatives)`. The data's `$` or `%` is shown on the chart.
 - **`type`:** `bar` (default), `hbar` (horizontal), `line`, `area`, `pie`, `donut`,
@@ -482,8 +500,8 @@ Hosting: 64
   - `legend="false"`;
   - `colors="accent, #e11d48, teal"`;
   - `x-title`, `y-title`;
-  - `height` (pixels);
-  - `curve="straight"`;
+  - `height` (pixels, default 280);
+  - `curve="straight"`, and `dots="true|false"` for the points (line and area);
   - `center` (a donut's middle text; default is the total).
 - **Behaviour:**
   - The chart is drawn at the page's width and redrawn on resize and theme change.
@@ -509,7 +527,8 @@ Hosting: 64
 - **`<stat>`:**
   - `value` and `label`.
   - `change` gives the arrow from its sign, or set `trend="up|down|flat"`.
-  - `good="down"` makes a fall green, for costs, latency and errors.
+  - `good="down"` makes a fall green, for costs, latency and errors. `good="none"` keeps
+    the change neutral.
   - `note` is small text (or use the tag's body).
   - `spark` is comma-separated values drawn as a trend line.
   - Also: `icon` (a Lucide name), `color`, `href`.
@@ -525,6 +544,7 @@ Hosting: 64
   - `show="percent|value|none"`, or `text="…"`.
   - `size="small|large"`.
   - `segments="label: value[: colour], …"` draws several parts with a key; max = their total.
+    Labels can't contain commas or colons.
 
 ### timeline: dated events along a line
 ```markdown
@@ -563,10 +583,12 @@ One or two lines of pitch.
 </features>
 ```
 - **In the hero body:**
-  - The first heading is the title; an *emphasised* word takes the accent colour.
-  - A paragraph of only links becomes buttons (first = primary).
-  - Other text is the pitch.
-  - `<features>`, `<stats>`, `<cards>`, `<chart>` or `<search-box>` inside sit below it.
+  - A heading at the very start is the title; an *emphasised* word takes the accent
+    colour. Put nothing before it (use `eyebrow` for a label), or it becomes an ordinary
+    heading.
+  - The first paragraph of only links becomes buttons (first = primary).
+  - `<features>`, `<stats>`, `<cards>` or `<chart>` inside sit below the text and buttons.
+  - Anything else, `<search-box>` included, is the pitch, above the buttons.
 - **The title is not a page heading:** it is left out of "On this page" and ids.
 - **`<hero>` attributes:**
   - `title` and `eyebrow` (a small label above the title).
@@ -598,7 +620,7 @@ Yes.
 - **Attributes:**
   - `open="first|all|none"`.
   - `single`: one open at a time.
-  - `toggle`: "Expand all", shown by default from 4 questions.
+  - `toggle`: "Expand all", shown by default from 4 questions (never with `single`).
   - `filter`: a box that narrows the list, shown by default from 8.
   - `numbered`.
 - **Links:** each question has the id `faq-<slug of the question>`, and a link to
@@ -614,7 +636,7 @@ Yes.
 - **Known `src` forms:**
   - YouTube (also `youtu.be`, Shorts), played from youtube-nocookie.com;
   - Vimeo, Loom, Figma, CodePen, Spotify;
-  - Google Docs/Sheets/Slides/Drive, shown with `/preview`;
+  - Google Docs/Sheets/Slides/Drive, shown with `/preview`, and Google Forms;
   - Google Maps addresses, or `map:<place>`;
   - video/audio files, which get the browser's player, and PDFs;
   - a `.md` file of your own site, shown through the viewer (a site page keeps its
@@ -623,8 +645,11 @@ Yes.
 - **Privacy:** other sites load only when the reader clicks the placeholder, so opening
   the page contacts nobody. Your own site's files load straight away. Use
   `load="auto"` to skip the click.
-- **Attributes:** `title`, `caption`, `ratio` (`16:9` default, `4:3`, `1:1`, `9:16`,
-  `21:9`, `3:2`, `A4`), or `height` in pixels; `start` (`90` or `1m30s`); `poster`; `autoplay`.
+- **Attributes:** `title`, `caption`, `ratio` (`16:9`, `4:3`, `1:1`, `9:16`, `21:9`,
+  `3:2`, `2:3`, `3:4`, `A4`) or `height` in pixels; `start` (`90` or `1m30s`, YouTube and
+  Vimeo); `poster`; `autoplay`.
+- **Default shape:** 16:9, except maps and CodePen 4:3, Google Docs/Sheets/Drive 3:4,
+  PDFs A4, and YouTube Shorts 9:16.
 - An "Open on …" link under each embed always works. That matters when a site refuses
   to be framed, or a Content-Security-Policy `frame-src` blocks it.
 
@@ -778,7 +803,8 @@ A sentence or two of intro.
     - `broadsheet` (Editorial): a newspaper front page. The title is a blackletter
       masthead (where Old English Text MT or a similar font is installed), pills the
       dateline, the tagline the headline, a picture in halftone, the paragraphs in ruled
-      columns with a drop cap (write 2–3 paragraphs), the features a row at the bottom.  - `spotlight`: always dark, with a light beam.
+      columns with a drop cap (write 2–3 paragraphs), the features a row at the bottom.
+  - `spotlight`: always dark, with a light beam.
   - `minimal`: page colours, dot grid.
   - `image`: a picture behind a dark veil. Set it with `image="..."`.
 - **Other attributes:**
@@ -948,9 +974,9 @@ Each string occurs exactly once:
 **Content-Security-Policy.** The page uses no `blob:` URLs. It needs:
 - `script-src 'unsafe-inline'` (the code is inline).
 - `style-src 'unsafe-inline'` (stylesheets go in as `<style>`). Without it, stylesheets
-  fall back to `data:` links, which need `style-src data:`. Some flowchart layout and a
-  splash's own `color=` / `![background](#hex)` colour are then refused. Splash
-  pictures still show.
+  fall back to `data:` links, which need `style-src data:`. These are then refused: some
+  flowchart layout, `<cards columns>`, a `<left-right ratio>`, table column alignment,
+  and a splash's own `color=` / `![background](#hex)` colour. Splash pictures still show.
 - `img-src data:` for embedded pictures (`--embed`).
 - The CDN host in `script-src`, `img-src` and `connect-src`, unless the libraries are
   local.
@@ -968,14 +994,26 @@ Each string occurs exactly once:
 | `python build.py --site docs/index.yaml` | a different website index |
 | `python build.py --file notes.md` | one document only, no website |
 | `python build.py --embed docs --site docs/index.yaml` | the site's `.md`, `.yaml` and images go **inside** the HTML. One file, works even from `file://`. |
-| `--theme`, `--accent`, `--icons-url`, `--mermaid-url`, `--out DIR`, `--gzip` | as named |
+| `python build.py --demo` | the viewer with its sample website (`samples/`) inside |
+| `--theme`, `--accent`, `--icons-url`, `--mermaid-url`, `--out DIR`, `--name FILE`, `--gzip` | as named |
 
-Content changes don't need a rebuild unless the content is embedded.
+`--embed` can be repeated, for several files or folders. Content changes don't need a
+rebuild unless the content is embedded.
+
+**The source folder.** Run `build.py` from its top level, where these sit side by side:
+
+| Path | Holds |
+|---|---|
+| `index.html` | the unbuilt page. Served over HTTP, it works as it is and opens the sample website. |
+| `js/`, `tags/`, `themes/` | the viewer's code: core scripts, custom tags, theme stylesheets |
+| `samples/` | the sample website, with a working page for almost every tag and splash flavor: `samples/index.yaml` lists them |
+| `build.py` | writes `dist/index.html`, and a copy of this guide beside it |
+| `README.md`, `tags/README.md` | notes for people changing the viewer: adding a theme or a tag |
 
 ## 11. Self-check before delivering (when you can't see the result)
 
 - [ ] Every block tag's open and close lines are on their own lines, none indented 4+
-      spaces. Every tag is closed.
+      spaces. Every opening tag is on a single line, one tag per line. Every tag is closed.
 - [ ] Attribute values are quoted. Colour, theme and accent names come from the lists
       above. Icon names exist on lucide.dev.
 - [ ] No raw HTML (except the inline `<kbd>`, `<sub>`, `<sup>`, `<mark>` … of §4).
