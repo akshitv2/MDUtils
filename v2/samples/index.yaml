@@ -16,4 +16,10 @@ nav:
     Flowcharts: pages/tags/flowcharts.md
     Splash pages: pages/tags/splash.md
     Mermaid diagrams: pages/tags/mermaid.md
+  Splash gallery:
+    Text and a picture: pages/splash/side.md
+    Half-page photo: pages/splash/photo.md
+    Calm cover picture: pages/splash/cover.md
+    Busy poster: pages/splash/poster.md
+    Solid colour: pages/splash/solid.md
   Feature tour: sample.md

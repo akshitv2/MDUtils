@@ -14,7 +14,7 @@ icon: sparkles
 A `<splash>` at the very start of a page spans the whole window, above the page and its
 headings: a big title, a tagline, buttons and a picture.
 
-- Five flavors
+- Nine flavors
 - Full or half height
 - Any accent
 
@@ -64,13 +64,20 @@ below.
 
 | Attribute | Values |
 |-----------|--------|
-| `flavor` | `aurora` (default), `split`, `spotlight`, `minimal`, `image` |
+| `flavor` | `aurora` (default), `split`, `photo`, `cover`, `poster`, `solid`, `spotlight`, `minimal`, `image` |
 | `height` | `half` (default: at least half the window), `full` (the whole window, with an arrow down to the page), `auto` (its content) |
-| `align` | `center` (default) or `left` (the default for `split`) |
+| `align` | `center` or `left` (the default for `split`, `photo` and `cover`) |
+| `side` | `right` (default) or `left`: where the picture goes in `split` and `photo` |
+| `text` | `cover` only: `auto` (default: measured from the picture), `light` or `dark` |
 | `color` | its own accent: a pill colour (`pink`, `teal`, ...) or a `#hex` colour |
-| `image` | the picture: the background of `image`, the side picture of `split` |
+| `image` | the picture: the background of `image`, `cover` and `poster`; the side picture of `split` and `photo` |
 
-A value can also be written alone: `<splash spotlight full>`.
+A flavor, height or align can also be written alone: `<splash spotlight full>`.
+
+The **Splash gallery** in the panel opens a page with each of the newer flavors at
+full height: [text and a picture](../splash/side.md), [a half-page photo](../splash/photo.md),
+[a calm cover picture](../splash/cover.md), [a busy poster](../splash/poster.md) and
+[a solid colour](../splash/solid.md).
 
 ## Flavors
 
@@ -103,7 +110,13 @@ accent's colours. The default.
 
 ### Split
 
-The text on the left and the picture on the right, glowing. This page opens with one.
+The text beside a picture, glowing; `side="left"` swaps them. This page opens with one.
+
+### Photo, cover, poster and solid
+
+A tall photo filling half the splash; a calm picture behind it all, with text that suits
+it; a busy picture under one huge word; a solid colour with a picture in the middle.
+Each has its own page in the **Splash gallery**.
 
 ### Spotlight
 

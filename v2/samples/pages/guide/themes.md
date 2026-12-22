@@ -9,13 +9,18 @@ remembered for every page of every website.
 
 ## Themes
 
-Two themes come with the viewer: **Default** and **Paper**, a placeholder. Each also has
-a dark version, switched with the moon button.
+Three themes come with the viewer:
+
+- **Default**: clean and crisp.
+- **Material**: soft and rounded, after Material You.
+- **Paper**: a placeholder.
+
+Each also has a dark version, switched with the moon button.
 
 ## Accents
 
-The default theme has eleven accents. Try one from the URL: `?accent=violet`, or with a
-theme, `?theme=paper&accent=ink`.
+The default theme has eleven accents, Material seven. Try one from the URL:
+`?accent=violet`, or with a theme, `?theme=material&accent=teal`.
 
 ## Per page
 

@@ -6,9 +6,10 @@ Everything the viewer needs (its scripts, the themes, the custom tags and their 
 goes inside that one page, minified. Copy it next to your Markdown files and open it,
 or serve the folder; nothing else is needed. Only Python 3.8+ is required, no packages.
 
-    python build.py                         the viewer; opens README.md next to it
-    python build.py --site index.yaml       ... opens the website described by index.yaml
-    python build.py --file notes.md         ... opens notes.md
+    python build.py                         the viewer; opens the website index.yaml next
+                                            to it (README.md when there is no index.yaml)
+    python build.py --site docs/index.yaml  ... opens the website described by docs/index.yaml
+    python build.py --file notes.md         ... opens notes.md (no website)
     python build.py --embed docs --site docs/index.yaml
                                             ... with docs/ inside the page too: one file
                                             holds the viewer and the whole website, and
@@ -18,8 +19,10 @@ or serve the folder; nothing else is needed. Only Python 3.8+ is required, no pa
 Options
     --out DIR        where to write (default: dist)
     --name FILE      the page's file name (default: index.html)
-    --site PATH      the website index the page opens by default (data-site)
-    --file PATH      the document it opens by default when there is no website (data-file)
+    --site PATH      the website index the page opens by default (data-site; default
+                     index.yaml)
+    --file PATH      the document it opens when there is no website (data-file; default
+                     README.md). Given without --site, the page opens this document only.
     --theme NAME     the default theme (data-theme); --accent NAME, the default accent
     --embed PATH     a file or folder to carry inside the page (repeat for more). Paths
                      inside the project keep their place (samples/x.md stays samples/x.md);
@@ -586,8 +589,11 @@ def main():
     tag = m.group(0)
     if args.demo:
         site, file = args.site or 'samples/index.yaml', args.file or 'samples/sample.md'
+    elif args.file and not args.site:
+        site, file = None, args.file             # one document only
     else:
-        site, file = args.site, args.file or 'README.md'
+        # the website index.yaml beside the page; README.md when there is none
+        site, file = args.site or 'index.yaml', args.file or 'README.md'
     tag = set_attr(tag, 'data-site', site)
     tag = set_attr(tag, 'data-file', file)
     if args.theme:
@@ -655,7 +661,7 @@ def main():
               + (f'  ({skipped} other files skipped)' if skipped else ''))
     print(f'  page         {size(len(data)):>21}   gzip: {size(len(packed))}' + ('  (written)' if args.gzip else ''))
     print(f'  {node_note}')
-    opens = f'the website {site}' if site else f'{file}'
+    opens = f'the website {site} ({file} when it is missing)' if site else f'{file}'
     print(f'Opens {opens} by default; ?site=, ?file=, ?page=, ?theme= and ?accent= work as before.')
     if not embedded:
         print('Put it next to your Markdown files and serve the folder (python -m http.server), or open it with ?site=https://...')

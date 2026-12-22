@@ -1,20 +1,23 @@
 /*
  * tags/splash.css: styles for the <splash> tag (tags/splash.js).
  *
- * .splash.splash-<flavor>.splash-<height>.splash-<align>   the block; also
- *   .splash-dark (light text: spotlight, image, a dark background colour),
- *   .splash-with-visual (split, with a picture), .splash-colored (its own accent)
- *   > .splash-decor (three spans: glows / beams; decoration only)
+ * .splash.splash-<flavor>.splash-<height>.splash-<align>.splash-side-<side>   the block;
+ *   also .splash-dark (light text: spotlight, image, poster, a dark cover or background
+ *   colour), .splash-on-light (dark text over a light cover), .splash-with-visual (split
+ *   or photo, with a picture), .splash-colored (its own accent)
+ *   > .splash-backdrop > img (image, cover, poster, or ![background](url): the picture
+ *                             behind everything)
+ *   > .splash-decor (three spans: glows / beams / rings; decoration only)
  *   > .splash-inner > .splash-main  (.splash-media, .splash-badge, .splash-title,
  *                                    .splash-tagline, .splash-text, .splash-features,
  *                                    .splash-actions > .splash-button(-primary|-secondary))
- *                   > .splash-visual (split: the picture)
+ *                   > .splash-visual (split, photo: the picture beside the text)
  *                   > .splash-extra  (cards)
  *   > .splash-scroll (full height: the arrow down)
  * .splash-host holds the splash that starts a page, above the page and its headings.
  *
  * Variables: --splash-accent (default: the theme's --accent), --splash-accent-2 (a
- * second hue for gradients), --splash-bg, --splash-image.
+ * second hue for gradients), --splash-on-accent, --splash-bg.
  */
 
 /* ------------------------------------------------------------------ the block */
@@ -347,14 +350,176 @@
 }
 .splash-minimal.splash-center .splash-title::before { margin-inline: auto; }
 
+/* a picture behind everything (image, cover, poster, ![background](url)): it fills the
+   splash, cropped to fit */
+.splash-backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.markdown-body .splash-backdrop img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  object-fit: cover;
+  box-shadow: none;
+}
+.splash-backdrop::after { content: ""; position: absolute; inset: 0; }
+
 /* image: a picture behind a dark veil */
 .splash-image,
-.splash-has-image {
+.splash-has-image { background: color-mix(in oklab, #05070d 88%, var(--splash-accent)); }
+.splash-image .splash-backdrop::after,
+.splash-has-image .splash-backdrop::after { background: linear-gradient(180deg, rgb(2 6 23 / .45), rgb(2 6 23 / .78)); }
+
+/* split, picture on the left (side="left") */
+.splash-split.splash-side-left.splash-with-visual .splash-inner { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.splash-side-left .splash-visual { order: -1; }
+.splash-split.splash-side-left .splash-decor > span:nth-child(1) {
   background:
-    linear-gradient(180deg, rgb(2 6 23 / .45), rgb(2 6 23 / .78)),
-    var(--splash-image, none) center / cover no-repeat,
-    color-mix(in oklab, #05070d 88%, var(--splash-accent));
+    radial-gradient(ellipse 50% 60% at 15% 50%, color-mix(in srgb, var(--splash-accent) 12%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 100% 0%, color-mix(in srgb, var(--splash-accent-2) 8%, transparent), transparent 70%);
 }
+
+/* photo: a tall picture fills one half, edge to edge; the text sits in the other */
+.splash-photo { padding: 0; }
+.splash-photo.splash-full { padding-bottom: 0; }
+.splash-photo .splash-inner {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  max-width: none;
+}
+.splash-photo .splash-main {
+  justify-content: center;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 40rem;
+  padding: clamp(3rem, 7vh, 5.5rem) clamp(1.5rem, 5vw, 4.5rem);
+}
+.splash-photo .splash-visual { display: block; min-height: 18rem; }
+.splash-photo .splash-visual::before { content: none; }
+.splash-photo .splash-visual .splash-media { position: absolute; inset: 0; }
+.markdown-body .splash-photo .splash-visual .splash-media img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  filter: none;
+}
+.splash-photo .splash-extra { grid-column: 1 / -1; margin: 0; padding: 0 clamp(1.5rem, 5vw, 4.5rem) 3rem; }
+.splash-photo .splash-scroll { left: 25%; }
+.splash-photo.splash-side-left .splash-scroll { left: 75%; }
+.content .splash-photo { padding: 0; }
+
+/* cover: a calm picture across the splash, shaded only behind the text. The shade is
+   dark under light text (.splash-dark) and pale under dark text (.splash-on-light). */
+.splash-cover { --scrim: 2 6 23; background: #0b1020; }
+.splash-cover.splash-on-light { --scrim: 255 255 255; background: #f8fafc; }
+.splash-cover .splash-inner { max-width: var(--page-width, 72rem); }
+.splash-cover .splash-main { max-width: 40rem; }
+.splash-cover.splash-center .splash-main { max-width: none; }
+.splash-cover .splash-backdrop::after {
+  background: linear-gradient(90deg, rgb(var(--scrim) / .74) 0%, rgb(var(--scrim) / .5) 35%, rgb(var(--scrim) / .08) 70%, transparent);
+}
+.splash-cover.splash-center .splash-backdrop::after {
+  background: radial-gradient(ellipse 65% 70% at 50% 50%, rgb(var(--scrim) / .62), rgb(var(--scrim) / .22) 65%, rgb(var(--scrim) / .05));
+}
+.splash-cover .splash-title,
+.splash-cover .splash-tagline { text-shadow: 0 2px 28px rgb(var(--scrim) / .45); }
+
+/* poster: a busy picture and a huge title in "difference": each letter shows the
+   opposite colours of what lies under it, so it stands out of any picture. A soft dim
+   in the middle, under the title, pushes the letters towards white where they sit. */
+.splash-poster { background: #000; }
+.splash-poster .splash-inner { z-index: auto; max-width: none; }   /* the title must blend with the picture */
+.splash-poster .splash-backdrop::after {
+  background: radial-gradient(ellipse 60% 42% at 50% 48%, rgb(0 0 0 / .42), rgb(0 0 0 / .12) 70%, transparent);
+}
+.markdown-body .splash-poster .splash-title {
+  margin-bottom: .1em;
+  color: #fff;
+  font-size: clamp(5rem, 1rem + 17vw, 18rem);
+  font-weight: 900;
+  letter-spacing: -.06em;
+  line-height: .85;
+  mix-blend-mode: difference;
+}
+/* the rest stays small and sits on dark frosted glass */
+.splash-poster .splash-tagline,
+.splash-poster .splash-text {
+  padding: .35rem 1rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / .55);
+  color: #fff;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.splash-poster .splash-tagline { font-size: clamp(1rem, .9rem + .5vw, 1.25rem); font-weight: 600; letter-spacing: 0; }
+.splash-poster .splash-text { border-radius: 18px; }
+.markdown-body .splash-poster.splash-dark a.splash-button-secondary,
+.splash-poster.splash-dark .splash-features > li,
+.splash-poster.splash-dark .splash-scroll {
+  border-color: rgb(255 255 255 / .25);
+  background: rgb(0 0 0 / .55);
+  color: #fff;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* solid: a solid colour, the picture large in the middle over faint rings, the text
+   under it. On the accent (the default) everything takes the colour that reads on it. */
+.splash-solid { --splash-bg: var(--splash-accent); }
+.splash-solid:not(.splash-custom-bg) {
+  --splash-title: var(--splash-on-accent);
+  --heading: var(--splash-on-accent);
+  --text: color-mix(in srgb, var(--splash-on-accent) 90%, transparent);
+  --lead: color-mix(in srgb, var(--splash-on-accent) 82%, transparent);
+  --muted: color-mix(in srgb, var(--splash-on-accent) 65%, transparent);
+  --border: color-mix(in srgb, var(--splash-on-accent) 30%, transparent);
+  --surface: color-mix(in srgb, var(--splash-on-accent) 12%, transparent);
+  --hover: color-mix(in srgb, var(--splash-on-accent) 18%, transparent);
+  --code-bg: color-mix(in srgb, var(--splash-on-accent) 15%, transparent);
+  --code-text: var(--splash-on-accent);
+  --accent-text: var(--splash-on-accent);
+  color: var(--lead);
+}
+.splash-solid .splash-media { margin-bottom: 2rem; }
+.markdown-body .splash-solid .splash-media img {
+  max-width: min(100%, 20rem);
+  max-height: clamp(7.5rem, 22vh, 13rem);
+  filter: drop-shadow(0 22px 34px rgb(0 0 0 / .25));
+  animation: splash-float 6s ease-in-out infinite;
+}
+@keyframes splash-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+.splash-solid .splash-decor > span:nth-child(1) {   /* rings around the picture */
+  inset: 0;
+  background: repeating-radial-gradient(circle at 50% 30%, transparent 0 58px, color-mix(in srgb, var(--splash-title) 10%, transparent) 58px 59.5px);
+  -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 10%, transparent 62%);
+  mask-image: radial-gradient(circle at 50% 30%, #000 10%, transparent 62%);
+}
+.splash-solid .splash-decor > span:nth-child(2) {   /* a soft light behind it */
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, #fff 22%, transparent), transparent 32%);
+}
+.markdown-body .splash-solid:not(.splash-custom-bg) a.splash-button-primary {
+  background: var(--splash-on-accent);
+  color: var(--splash-accent);
+  box-shadow: 0 10px 28px -12px rgb(0 0 0 / .45);
+}
+.markdown-body .splash-solid:not(.splash-custom-bg) a.splash-button-secondary {
+  border-color: color-mix(in srgb, var(--splash-on-accent) 45%, transparent);
+  background: transparent;
+  color: var(--splash-on-accent);
+}
+.markdown-body .splash-solid:not(.splash-custom-bg) .splash-features > li::before {   /* a tick in the text's colour */
+  border-radius: 0;
+  background: var(--splash-on-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.splash-host > .splash-solid { border-bottom-color: transparent; }
 
 /* ------------------------------------------------------------------ light text */
 
@@ -380,6 +545,25 @@
 .markdown-body .splash-dark a.splash-button-secondary:hover { background: rgb(255 255 255 / .14); }
 .splash-dark .splash-scroll { background: rgb(255 255 255 / .08); }
 .splash-host > .splash-dark { border-bottom-color: transparent; }
+
+/* dark text, whatever the mode: a cover over a light picture */
+.splash-on-light {
+  --splash-title: #0b1020;
+  --heading: #0b1020;
+  --text: rgb(11 16 32 / .86);
+  --lead: rgb(11 16 32 / .76);
+  --muted: rgb(11 16 32 / .6);
+  --border: rgb(11 16 32 / .16);
+  --surface: rgb(255 255 255 / .55);
+  --hover: rgb(255 255 255 / .75);
+  --code-bg: rgb(11 16 32 / .08);
+  --code-text: #1e293b;
+  --accent-text: color-mix(in srgb, var(--splash-accent) 70%, #000);
+  color: var(--lead);
+  color-scheme: light;
+}
+.markdown-body .splash-on-light a.splash-button-secondary { background: rgb(255 255 255 / .6); color: #0b1020; }
+.splash-host > .splash-on-light { border-bottom-color: transparent; }
 
 /* a background colour of the author's choice: no glows over it */
 .splash-custom-bg .splash-decor > span { opacity: .18; }
@@ -409,12 +593,24 @@ html[data-color-scheme="dark"] .markdown-body .splash-visual .splash-media img {
 /* ------------------------------------------------------------------ narrow screens */
 
 @media (max-width: 900px) {
-  .splash-split.splash-with-visual .splash-inner { grid-template-columns: minmax(0, 1fr); }
+  .splash-split.splash-with-visual .splash-inner,
+  .splash-split.splash-side-left.splash-with-visual .splash-inner { grid-template-columns: minmax(0, 1fr); }
   .splash-split .splash-visual { order: -1; min-height: 0; }
   .markdown-body .splash-visual .splash-media img { max-height: 9rem; }
+  /* photo: the picture across the top, the text under it */
+  .splash-photo .splash-inner { grid-template-columns: minmax(0, 1fr); }
+  .splash-photo .splash-visual { order: -1; min-height: clamp(14rem, 45vw, 22rem); }
+  .markdown-body .splash-photo .splash-visual .splash-media img { max-height: none; }
+  .splash-photo .splash-scroll { display: none; }
+  /* cover: the shade spreads, as the text takes the width */
+  .splash-cover .splash-backdrop::after {
+    background: linear-gradient(90deg, rgb(var(--scrim) / .72), rgb(var(--scrim) / .45));
+  }
 }
 @media (max-width: 600px) {
   .splash { padding: 2.75rem 1.25rem; }
+  .splash-photo { padding: 0; }
+  .splash-photo .splash-main { padding: 2.25rem 1.25rem 2.75rem; }
   .splash-half { min-height: 0; }
   .splash-full { padding-bottom: 4.5rem; }
   .splash-text { font-size: 1rem; }
@@ -432,8 +628,9 @@ html[data-color-scheme="dark"] .markdown-body .splash-visual .splash-media img {
 
 @media print {
   .splash { min-height: 0 !important; padding: 1.5rem 0; background: none !important; color: #000; }
+  .splash-backdrop,
   .splash-decor,
   .splash-scroll,
   .splash-actions { display: none; }
-  .splash-title { background: none !important; color: #000 !important; }
+  .splash-title { background: none !important; color: #000 !important; mix-blend-mode: normal !important; }
 }

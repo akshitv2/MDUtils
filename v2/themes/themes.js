@@ -36,6 +36,20 @@
         slate: 'Slate',
       },
     },
+    // soft, rounded and tonal, after Material You (themes/material.css)
+    material: {
+      label: 'Material',
+      accent: 'indigo',
+      accents: {
+        indigo: 'Indigo',
+        violet: 'Violet',
+        blue: 'Blue',
+        teal: 'Teal',
+        green: 'Green',
+        rose: 'Rose',
+        orange: 'Orange',
+      },
+    },
     // a placeholder theme, to try switching themes; to be replaced
     paper: {
       label: 'Paper',

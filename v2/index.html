@@ -77,6 +77,8 @@
       </div>
     </div>
     <div class="scroll-progress" aria-hidden="true"></div>
+    <!-- shown while a page is fetched (html.is-loading) -->
+    <div class="page-loader" aria-hidden="true"></div>
   </header>
 
   <!-- a <splash> that starts the document is moved here (js/app.js): across the whole
@@ -97,7 +99,14 @@
 
     <main class="content" id="content">
       <article class="markdown-body" id="doc" tabindex="-1">
-        <p class="loading">Loading…</p>
+        <!-- until the first document arrives: placeholder lines -->
+        <div class="loading" role="status">
+          <span class="loading-label">Loading…</span>
+          <span class="skeleton skeleton-title"></span>
+          <span class="skeleton"></span>
+          <span class="skeleton"></span>
+          <span class="skeleton skeleton-short"></span>
+        </div>
       </article>
     </main>
   </div>

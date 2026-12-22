@@ -33,7 +33,8 @@ this guide is the reference.
    Pages, S3, `python -m http.server 8000`).
    - Opened from disk (`file://`), browsers block reading the `.md` files.
    - The one exception is a page built with the content inside it (§10).
-3. Open `http://host/path/`. With no settings, it shows `README.md` from the same folder.
+3. Open `http://host/path/`. With no settings, it shows the website described by
+   `index.yaml` in the same folder (§5). If there is no `index.yaml`, it shows `README.md`.
 
 **Choosing what it opens.** Pick one way:
 
@@ -41,7 +42,7 @@ this guide is the reference.
 - **`<html>` attributes in `index.html`** (the deployment's default). This is the first
   tag after the comment on line 2. It's safe to edit with any text tool:
   ```html
-  <html lang="en" data-theme="default" data-toc="right" class="toc-right" data-file="README.md">
+  <html lang="en" data-theme="default" data-toc="right" class="toc-right" data-site="index.yaml" data-file="README.md">
   ```
 - **Rebuilding from source:** `python build.py --site docs/index.yaml` (§10).
 
@@ -52,7 +53,7 @@ this guide is the reference.
 | `?file=docs/guide.md` | show one document (relative to `index.html`, or a full URL) |
 | `?site=docs/index.yaml` | show a website (relative, or a full URL; the server must allow CORS) |
 | `?page=guide/install.md` | which page of the website, relative to the index file |
-| `?theme=default`, `?theme=paper` | theme; `default-dark`, `paper-dark` open it in dark mode |
+| `?theme=default`, `?theme=material`, `?theme=paper` | theme; `default-dark`, `material-dark`, `paper-dark` open it in dark mode |
 | `?accent=violet` | accent colour (one the theme has, see §3) |
 | `#section-id` | open scrolled to that heading (ids: §4) |
 
@@ -62,8 +63,8 @@ this guide is the reference.
 
 | Attribute | Meaning |
 |---|---|
+| `data-site="index.yaml"` | website opened by default (wins over `data-file`). If this file doesn't exist (404), `data-file` opens instead. Remove the attribute for a single-document deployment. |
 | `data-file="README.md"` | document opened when the URL names none and there's no site |
-| `data-site="docs/index.yaml"` | website opened by default (wins over `data-file`) |
 | `data-theme="default"`, `data-accent="sky"` | default theme and accent |
 | `data-toc="right"` + `class="toc-right"` | side of the headings column. For left, use `data-toc="left"` and remove the `toc-right` class. |
 | `data-icons-url`, `data-mermaid-url` | local copies of the libraries (§9) |
@@ -77,7 +78,9 @@ this guide is the reference.
   - A version tag, a palette button (theme/accent menu), and a moon/sun dark-mode
     toggle. Switching mode plays a circle-reveal animation.
   - **Open file** in single-document mode, or **Home** on a website.
-  - A thin accent progress bar along its bottom edge.
+  - A thin accent progress bar along its bottom edge. While a page is being fetched, a
+    short bar runs along that edge instead and the page being left fades (only when the
+    fetch takes longer than ~150ms). The first load shows shimmering placeholder lines.
 - **Body: three columns.**
   - Website page panel: 264px, far left, website mode only.
   - Content column: up to ~760px.
@@ -89,6 +92,13 @@ this guide is the reference.
   light grey page, sky-blue accent. Dark mode uses deep blue-grey.
   - Accents: `sky` (default), `blue`, `indigo`, `violet`, `pink`, `red`, `orange`,
     `amber`, `green`, `teal`, `slate`.
+- **`material` theme.** Soft and rounded, after Material You. Tonal pale fills instead
+  of borders, and pill-shaped buttons and links. The page panel marks the current page
+  with a tinted pill; "On this page" uses an outlined pill. Pictures, tables, quotes and
+  cards have 20-24px corners. Code blocks are dark navy in both modes, and headings are
+  lighter (weight 500). Font: Google Sans/Lexend/Outfit if installed, else the system
+  font; nothing is downloaded.
+  - Accents: `indigo` (default), `violet`, `blue`, `teal`, `green`, `rose`, `orange`.
 - **`paper` theme.** Serif font, warm cream paper.
   - Accents: `terracotta` (default), `forest`, `ink`, `plum`.
 - **Remembered choices.** The reader's own theme, accent and dark-mode picks are
@@ -135,7 +145,7 @@ toc: left
 | Key | Values | Effect |
 |---|---|---|
 | `icon` | a [Lucide](https://lucide.dev/icons) name: `book-open`, `rocket`, `chef-hat` (`Book Open`/`bookOpen` also work) | replaces the "M" in the header. An unknown name or no network keeps the "M". |
-| `theme` | `default`, `paper` | the theme for this document |
+| `theme` | `default`, `material`, `paper` | the theme for this document |
 | `accent` | an accent of that theme | the accent for this document |
 | `toc` | `right` (default), `left` | side of the "On this page" column |
 
@@ -328,7 +338,7 @@ A sentence or two of intro.
 
   | You write | It becomes |
   |---|---|
-  | an image alone in a paragraph | the logo |
+  | an image alone in a paragraph | the logo (`split`/`photo`: the side picture; `solid`: the big centre picture) |
   | pills before the heading | a badge |
   | the first heading | a huge title; `*emphasis*` in it gets the accent colour |
   | a blockquote | the tagline |
@@ -338,17 +348,33 @@ A sentence or two of intro.
   | `![background](img.jpg)` or `![background](#1e1b4b)` | the background picture or colour |
 
 - **`flavor`:**
-  - `aurora` (default): soft accent glows on a faint grid.
-  - `split`: text on the left, an image on the right.
+  - `aurora` (default): soft accent glows on a faint grid, gradient title.
+  - `split`: text beside a small picture (logo, drawing) in a soft glow. Picture on
+    the right; `side="left"` swaps.
+  - `photo`: a tall picture fills one half, edge to edge (cropped to fit); text on the
+    other half. `side="left"` puts the photo left. On phones the photo goes on top.
+  - `cover`: a calm, full-width picture from `![background](url)`, shaded behind the
+    text only. The text colour is picked from the picture's brightness (`text="auto"`,
+    the default); force it with `text="light"` or `text="dark"`. Left-aligned by
+    default.
+  - `poster`: a busy, full-width picture from `![background](url)` and a huge title
+    (one or two words, up to ~18rem). The title uses `mix-blend-mode: difference`, so it
+    inverts whatever is under it. The tagline and buttons sit on dark frosted glass.
+  - `solid`: a solid accent-colour fill (or `![background](#hex)`), the lone image
+    large and floating in the centre over faint rings, then centred text. Text and
+    buttons switch to the colour that reads on the fill.
   - `spotlight`: always dark, with a light beam.
   - `minimal`: page colours, dot grid.
   - `image`: a picture behind a dark veil. Set it with `image="..."`.
 - **Other attributes:**
   - `height`: `half` (default), `full` (whole window, with a scroll-down arrow) or
     `auto`.
-  - `align`: `center` or `left`.
+  - `align`: `center` or `left` (default `left` for split, photo, cover).
+  - `side`: `right` (default) or `left`, for split and photo.
+  - `text`: `auto`, `light` or `dark`, for cover.
   - `color`: a colour name or `#hex` for this splash's accent.
-  - Bare words work too: `<splash spotlight full>`.
+  - Bare words work for flavor, height and align: `<splash spotlight full>`. `side`
+    and `text` need the name.
 
 ### Mermaid diagrams
 ````markdown
@@ -401,8 +427,13 @@ sequenceDiagram
   Use 3–12 nodes. Go `horizontal` for linear pipelines and `vertical` for branching.
   Give every node an `icon` and colour phases consistently.
 - **Splash:** a title of 1–4 words, a one-sentence tagline, 2–4 feature bullets and at
-  most 2 buttons. Use `split` when you have a screenshot or illustration, `spotlight`
-  for a dramatic dark landing, `minimal` for internal docs.
+  most 2 buttons. Pick the flavor by the picture you have:
+  - a logo or drawing: `split`;
+  - a tall photo: `photo`;
+  - a calm wide photo with empty space (sky, water, blur): `cover`;
+  - a loud, busy image plus one word: `poster`;
+  - a single striking icon or illustration with a transparent background: `solid`;
+  - no picture: `aurora`, `spotlight` (dramatic) or `minimal` (internal docs).
 - Prefer tables for comparisons of more than 4 items, and cards for 2–4. Always give
   code blocks a language. Keep paragraphs short, because the column is ~760px.
 - Images: SVG or optimised PNG/JPG next to the `.md`, referenced relatively, with alt
@@ -439,7 +470,7 @@ vendor/mermaid/dist/chunks/...
 **3. Point `index.html` at them.** Add two attributes to the `<html>` tag (paths are
 relative to `index.html`, or absolute URLs):
 ```html
-<html lang="en" data-theme="default" data-toc="right" class="toc-right" data-file="README.md"
+<html lang="en" data-theme="default" data-toc="right" class="toc-right" data-site="index.yaml" data-file="README.md"
       data-icons-url="vendor/lucide/icons/" data-mermaid-url="vendor/mermaid/dist/mermaid.esm.min.mjs">
 ```
 Or build with them: `python build.py --icons-url vendor/lucide/icons/ --mermaid-url vendor/mermaid/dist/mermaid.esm.min.mjs`.
@@ -462,8 +493,9 @@ Each string occurs exactly once:
 **Content-Security-Policy.** The page uses no `blob:` URLs. It needs:
 - `script-src 'unsafe-inline'` (the code is inline).
 - `style-src 'unsafe-inline'` (stylesheets go in as `<style>`). Without it, stylesheets
-  fall back to `data:` links, which need `style-src data:`. Splash background pictures
-  and some flowchart layout are then refused.
+  fall back to `data:` links, which need `style-src data:`. Some flowchart layout and a
+  splash's own `color=` / `![background](#hex)` colour are then refused. Splash
+  pictures still show.
 - `img-src data:` for embedded pictures (`--embed`).
 - The CDN host in `script-src`, `img-src` and `connect-src`, unless the libraries are
   local.
@@ -472,8 +504,9 @@ Each string occurs exactly once:
 
 | Command | Result |
 |---|---|
-| `python build.py` | `dist/index.html`: opens `README.md` beside it |
-| `python build.py --site docs/index.yaml` / `--file notes.md` | a different default |
+| `python build.py` | `dist/index.html`: opens the website `index.yaml` beside it, or `README.md` if there is none |
+| `python build.py --site docs/index.yaml` | a different website index |
+| `python build.py --file notes.md` | one document only, no website |
 | `python build.py --embed docs --site docs/index.yaml` | the site's `.md`, `.yaml` and images go **inside** the HTML. One file, works even from `file://`. |
 | `--theme`, `--accent`, `--icons-url`, `--mermaid-url`, `--out DIR`, `--gzip` | as named |
 

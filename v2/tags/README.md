@@ -272,7 +272,7 @@ The body is ordinary Markdown, and each part is recognised by what it is:
 
 | You write | It becomes |
 |-----------|------------|
-| an image alone in a paragraph | the logo above the title (`split`: the picture beside the text) |
+| an image alone in a paragraph | the logo above the title (`split`, `photo`: the picture beside the text; `solid`: the large picture in the middle) |
 | `![background](picture.jpg)` or `![background](#1e1b4b)` | the background, a picture or a colour (`bg` and `color` work as the alt text too); on a dark colour the text turns light |
 | pills alone in a paragraph, before the title | a badge above the title |
 | the first heading, any level | the title, large; `*emphasis*` in it takes the accent colour |
@@ -284,17 +284,24 @@ The body is ordinary Markdown, and each part is recognised by what it is:
 
 | Attribute | |
 |-----------|-|
-| `flavor` | `aurora` (default: soft glows in the accent colour that drift slowly, over a faint grid), `split` (text on the left, picture on the right), `spotlight` (always dark: a beam of light and a grid), `minimal` (the page's colours, a dot grid, an accent rule over the title), `image` (a picture behind a dark veil). `style` and `variant` work too. |
+| `flavor` | `aurora` (default: soft glows in the accent colour that drift slowly, over a faint grid), `split` (the text beside a picture, a logo or drawing, in a soft glow), `photo` (a tall picture fills one half edge to edge, the text the other), `cover` (a calm picture across the splash, shaded behind the text only; light or dark text to suit the picture), `poster` (a busy picture and a huge title in `difference` blending: each letter shows the opposite colours of what is under it), `solid` (a solid colour, the accent by default; the picture large in the middle, the text under it), `spotlight` (always dark: a beam of light and a grid), `minimal` (the page's colours, a dot grid, an accent rule over the title), `image` (a picture behind a dark veil). `style` and `variant` work too. |
 | `height` | `half` (default: at least half the window), `full` (the whole window under the header, with an arrow down to the page), `auto` (as tall as its content) |
-| `align` | `center` (default) or `left` (the default for `split`) |
+| `align` | `center` or `left` (the default for `split`, `photo` and `cover`) |
+| `side` | `right` (default) or `left`: where the picture goes in `split` and `photo` |
+| `text` | `cover` only: `auto` (default: the picture's brightness behind the text is measured, and the text is light on a dark shade or dark on a pale one), `light` or `dark`. A picture from another site that does not allow reading it keeps light text. |
 | `color` | an accent for this splash only: a pill colour name or a `#hex` colour. Without it, the theme's accent. |
-| `image` | the picture: `image`'s background, `split`'s side picture. `image="..."` with no flavor means `image`. |
+| `image` | the picture: the background of `image`, `cover` and `poster`; the side picture of `split` and `photo`. `image="..."` with no flavor means `image`. |
 
-Values also work as bare words: `<splash spotlight full>`. The title is used for the
+Pictures behind the splash are `<img>` elements (not CSS backgrounds), so they also
+load under a Content-Security-Policy that forbids inline styles.
+
+Flavor, height and align values also work as bare words: `<splash spotlight full>`
+(`side` and `text` need their name). The title is used for the
 browser tab when the page has no other top-level heading first. The parts rise into
 place when the page opens (not with reduced motion), and the splash follows dark mode
-and the theme's accent. On phones the buttons fill the width and the `split` picture
-goes above the text.
+and the theme's accent. On phones the buttons fill the width and the `split` and `photo`
+pictures go above the text. The sample site's "Splash gallery" has a page for each of
+`split`, `photo`, `cover`, `poster` and `solid`.
 
 ## mermaid
 

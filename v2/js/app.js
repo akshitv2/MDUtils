@@ -6,7 +6,8 @@
  *   2. index.html?site=path/to/index.yaml    a website: its pages are listed in a panel
  *                                            at the left (see js/site.js for the format)
  *   3. the <html data-site="...">            attribute in index.html: a website
- *   4. the <html data-file="...">            attribute: one document
+ *   4. the <html data-file="...">            attribute: one document (also shown when
+ *                                            the data-site index does not exist)
  * On a website, ?page=path/to/page.md (relative to the index file) picks the page;
  * without it, the home page shows: the first page the index lists.
  * The header shows the site's name, and its Home button replaces "Open file". The index's
@@ -105,11 +106,22 @@
     document.title = siteName && text !== siteName ? `${text} · ${siteName}` : text;
   }
 
+  // While a document is fetched, html gets .is-loading and the content aria-busy: the
+  // theme shows a moving bar under the header and fades the page being left (after a
+  // short delay, so quick loads show nothing). Cleared once a document or error shows.
+  function setLoading(on) {
+    root.classList.toggle('is-loading', on);
+    if (on) document.getElementById('content').setAttribute('aria-busy', 'true');
+    else document.getElementById('content').removeAttribute('aria-busy');
+  }
+
   // file: relative to index.html, or absolute; name: what the header and messages call it
   let loadSeq = 0;
   async function loadFromUrl(file, name = file) {
     const seq = ++loadSeq;
     const url = new URL(file, location.href);
+    setLoading(true);
+    markPage(url.href);   // the panel follows the click straight away
     setSource(name);
     try {
       const res = await fetch(url);
@@ -183,6 +195,7 @@
     state.baseUrl = source.baseUrl;
     setTocSide(meta);
     els.doc.innerHTML = html;
+    setLoading(false);
     enhanceCodeBlocks();
     placeSplash();
     setSource(source.name);
@@ -280,6 +293,7 @@
     if (MDView.setDocumentTheme) MDView.setDocumentTheme(defaults.theme, null, defaults.accent);
     setTocSide(defaults);
     cancelScrollAnimation();
+    setLoading(false);
     const fromDisk = location.protocol === 'file:';
     const reason = fromDisk
       ? `<p>The page was opened straight from disk (<code>file://</code>), and browsers do not let such pages read other files.
@@ -669,16 +683,19 @@
     MDView.site.setActive(els.siteNav, url ? new URL(url, location.href).href : null);
   }
 
-  async function loadSite(value) {
+  // fallback: when the default index (data-site, not ?site=) does not exist, the default
+  // document (data-file) shows instead
+  async function loadSite(value, fallback = null) {
     const indexUrl = new URL(value, location.href).href;
     try {
       if (!MDView.site) throw new Error('js/site.js is not loaded');
       const res = await fetch(indexUrl);
-      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      if (!res.ok) throw Object.assign(new Error(`${res.status} ${res.statusText}`), { status: res.status });
       state.site = MDView.site.parse(await res.text(), indexUrl);
     } catch (err) {
       root.classList.remove('has-site');
-      showLoadError(value, err);
+      if (fallback && err.status === 404) loadFromUrl(fallback);
+      else showLoadError(value, err);
       return false;
     }
     MDView.site.renderNav(els.siteNav, state.site, (page) => pageHref(page.url));
@@ -754,7 +771,9 @@
   const siteValue = params.get('site') || (params.has('file') ? null : root.dataset.site) || null;
   if (siteValue) {
     root.classList.add('has-site');   // the layout makes room for the panel straight away
-    loadSite(siteValue).then((ok) => { if (ok) route(); });
+    setLoading(true);                 // the index comes first, then the page
+    const fallback = params.get('site') ? null : root.dataset.file || null;
+    loadSite(siteValue, fallback).then((ok) => { if (ok) route(); });
   } else {
     route();
   }

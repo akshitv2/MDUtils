@@ -26,9 +26,10 @@ Markdown and serve the folder; nothing else is needed. It needs Python 3.8 or la
 nothing else (no packages, no npm). Run it again after changing the viewer.
 
 ```
-python build.py                          # the viewer; opens README.md next to it
-python build.py --site index.yaml        # opens the website index.yaml by default
-python build.py --file notes.md          # opens notes.md by default
+python build.py                          # the viewer; opens the website index.yaml next to it
+                                         # (README.md when there is no index.yaml)
+python build.py --site docs/index.yaml   # opens the website docs/index.yaml by default
+python build.py --file notes.md          # opens notes.md by default (no website)
 python build.py --embed docs --site docs/index.yaml
                                          # docs/ goes inside the page too
 python build.py --demo                   # the viewer with its sample website inside
@@ -57,8 +58,9 @@ code works the same in both forms: stylesheets go in as `<style>` elements, embe
 pictures as `data:` URLs, and other files through `fetch()`. No `blob:` URLs are used,
 so a Content-Security-Policy that blocks them (`blocked:csp`) does not matter. The page
 needs `'unsafe-inline'` for scripts. With inline styles also allowed, everything works.
-Without them, stylesheets load as `data:` links (`style-src` needs `data:`), but splash
-background pictures and some flowchart layout are refused. Lucide icons and Mermaid
+Without them, stylesheets load as `data:` links (`style-src` needs `data:`), but some
+flowchart layout and a splash's own colour (`color=`, `![background](#hex)`) are refused;
+splash pictures still show. Lucide icons and Mermaid
 still come from their CDN and need a connection.
 
 ## Websites
@@ -141,6 +143,7 @@ the URL has them, so a refresh keeps it.
 | Theme | Accents |
 |-------|---------|
 | `default` | `sky` (default), `blue`, `indigo`, `violet`, `pink`, `red`, `orange`, `amber`, `green`, `teal`, `slate` |
+| `material` | `indigo` (default), `violet`, `blue`, `teal`, `green`, `rose`, `orange`. Soft and rounded, after Material You: tonal fills instead of borders, pill-shaped buttons and links, large rounded corners, dark navy code blocks |
 | `paper` | `terracotta` (default), `forest`, `ink`, `plum`. A placeholder theme for trying out theme switching: the default layout with a serif font and warm paper colours |
 
 Links from one Markdown file to another open in the viewer, and relative images resolve
