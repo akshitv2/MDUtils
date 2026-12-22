@@ -1,0 +1,148 @@
+/*
+ * tags/faq.css: styles for <faq> (tags/faq.js).
+ *
+ *   .faq(.faq-numbered) > .faq-intro, .faq-tools (.faq-filter input, .faq-toggle),
+ *     .faq-list > details.faq-item > summary.faq-q (.faq-num, .faq-q-text, .faq-chevron)
+ *     + .faq-a;  .faq-empty when a filter matches nothing
+ */
+
+.markdown-body .faq { margin: 1.5rem 0; }
+.markdown-body .faq-intro > :last-child { margin-bottom: .75rem; }
+.markdown-body .faq-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .75rem; }
+.markdown-body .faq-filter {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  gap: .5rem;
+  padding: 0 .75rem;
+  border: var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--box-bg);
+  color: var(--muted);
+}
+.markdown-body .faq-filter:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.markdown-body .faq-filter svg { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.markdown-body .faq-filter input { flex: 1; min-width: 0; padding: .55rem 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; font-size: .9rem; }
+.markdown-body .faq-toggle {
+  margin-left: auto;
+  padding: .35rem .7rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.markdown-body .faq-toggle:hover { background: var(--box-fill); }
+.markdown-body .faq-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.markdown-body .faq-list {
+  overflow: hidden;
+  border: var(--box-border);
+  border-radius: var(--box-radius);
+  background: var(--box-bg);
+  box-shadow: var(--box-shadow);
+  -webkit-backdrop-filter: var(--box-blur);
+  backdrop-filter: var(--box-blur);
+}
+.markdown-body .faq-item + .faq-item { border-top: 1px solid var(--border); }
+.markdown-body .faq-item[hidden] { display: none; }
+.markdown-body .faq-q {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .95rem 1.1rem;
+  color: var(--heading);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background-color .12s ease;
+}
+.markdown-body .faq-q::-webkit-details-marker { display: none; }
+.markdown-body .faq-q:hover { background: color-mix(in srgb, var(--box-fill) 60%, transparent); }
+.markdown-body .faq-q:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.markdown-body .faq-q-text { flex: 1; min-width: 0; }
+.markdown-body .faq-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: .78rem;
+  font-weight: 700;
+}
+.markdown-body .faq-chevron { flex: none; width: 1.15rem; height: 1.15rem; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.markdown-body .faq-item[open] > .faq-q .faq-chevron { transform: rotate(180deg); stroke: var(--accent-text); }
+.markdown-body .faq-item[open] > .faq-q { color: var(--accent-text); }
+.markdown-body .faq-a { padding: 0 1.1rem 1rem; color: var(--text); }
+.markdown-body .faq-numbered .faq-a { padding-left: 3.45rem; }
+.markdown-body .faq-a > :first-child { margin-top: 0; }
+.markdown-body .faq-a > :last-child { margin-bottom: 0; }
+.markdown-body .faq-item[open] > .faq-a { animation: faq-open .22s ease; }
+@keyframes faq-open { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .markdown-body .faq-item[open] > .faq-a { animation: none; } .markdown-body .faq-chevron { transition: none; } }
+.markdown-body .faq-empty { margin: .75rem 0 0; color: var(--muted); font-style: italic; }
+
+/* ------------------------------------------------------------------ per theme */
+
+html[data-theme="material"] .markdown-body .faq-list { overflow: visible; border: 0; background: none; box-shadow: none; }
+html[data-theme="material"] .markdown-body .faq-item { margin-bottom: .5rem; border-radius: 16px; background: var(--tonal); }
+html[data-theme="material"] .markdown-body .faq-item + .faq-item { border-top: 0; }
+html[data-theme="material"] .markdown-body .faq-q { border-radius: 16px; }
+html[data-theme="material"] .markdown-body .faq-filter { border-radius: 999px; background: var(--tonal); }
+
+html[data-theme="neumorphic"] .markdown-body .faq-list { overflow: visible; border: 0; background: none; box-shadow: none; }
+html[data-theme="neumorphic"] .markdown-body .faq-item { margin-bottom: 1rem; border-radius: var(--radius-lg); background: var(--bg); box-shadow: var(--neu-out-sm); }
+html[data-theme="neumorphic"] .markdown-body .faq-item + .faq-item { border-top: 0; }
+html[data-theme="neumorphic"] .markdown-body .faq-item[open] { box-shadow: var(--neu-in-sm); }
+html[data-theme="neumorphic"] .markdown-body .faq-q:hover { background: none; }
+html[data-theme="neumorphic"] .markdown-body .faq-filter { border: 0; background: var(--bg); box-shadow: var(--neu-in-sm); }
+
+html[data-theme="neobrutalist"] .markdown-body .faq-list { overflow: visible; border: 0; background: none; box-shadow: none; }
+html[data-theme="neobrutalist"] .markdown-body .faq-item { margin-bottom: .85rem; border: var(--nb-line) solid var(--ink); border-radius: 12px; background: var(--surface); box-shadow: var(--nb-shadow-sm); }
+html[data-theme="neobrutalist"] .markdown-body .faq-item + .faq-item { border-top: var(--nb-line) solid var(--ink); }
+html[data-theme="neobrutalist"] .markdown-body .faq-item[open] { box-shadow: var(--nb-shadow); }
+html[data-theme="neobrutalist"] .markdown-body .faq-item[open] > .faq-q { border-bottom: var(--nb-line) solid var(--ink); border-radius: 9px 9px 0 0; background: var(--nb-1); color: var(--on-nb); }
+html[data-theme="neobrutalist"] .markdown-body .faq-item[open] > .faq-q .faq-chevron { stroke: var(--on-nb); }
+html[data-theme="neobrutalist"] .markdown-body .faq-a { padding-top: .85rem; }
+html[data-theme="neobrutalist"] .markdown-body .faq-q { font-weight: 800; }
+html[data-theme="neobrutalist"] .markdown-body .faq-chevron { stroke: var(--ink); stroke-width: 3; }
+html[data-theme="neobrutalist"] .markdown-body .faq-num { border: 2px solid var(--ink); border-radius: 6px; background: var(--nb-3); color: var(--on-nb); }
+html[data-theme="neobrutalist"] .markdown-body .faq-filter { border: var(--nb-line) solid var(--ink); box-shadow: var(--nb-shadow-sm); }
+html[data-theme="neobrutalist"] .markdown-body .faq-toggle { border: 2px solid var(--ink); background: var(--nb-4); color: var(--on-nb); font-weight: 800; }
+
+html[data-theme="retro"] .markdown-body .faq-item[open] > .faq-q { background: var(--title-bar, var(--accent)); color: #ffffff; }
+html[data-theme="retro"] .markdown-body .faq-item[open] > .faq-q .faq-chevron { stroke: #ffffff; }
+html[data-theme="retro"] .markdown-body .faq-item + .faq-item { border-top: 1px solid var(--bevel-lo, var(--border)); }
+html[data-theme="retro"] .markdown-body .faq-filter { border: 0; border-radius: 0; background: var(--surface); box-shadow: var(--bevel-in); }
+html[data-theme="retro"] .markdown-body .faq-num { border-radius: 0; }
+
+html[data-theme="editorial"] .markdown-body .faq-list { border: 0; border-top: 3px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0; background: none; }
+html[data-theme="editorial"] .markdown-body .faq-q { padding-inline: 0; font-family: var(--font-display, var(--font-body)); font-size: 1.12rem; font-weight: 700; }
+html[data-theme="editorial"] .markdown-body .faq-a { padding-inline: 0; }
+html[data-theme="editorial"] .markdown-body .faq-item[open] > .faq-q { color: var(--heading); }
+html[data-theme="editorial"] .markdown-body .faq-q:hover { background: none; color: var(--accent); }
+html[data-theme="editorial"] .markdown-body .faq-num { border-radius: 0; background: none; color: var(--accent); font-family: var(--font-sans, var(--font-body)); }
+html[data-theme="editorial"] .markdown-body .faq-filter { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; padding-inline: 0; }
+html[data-theme="editorial"] .markdown-body .faq-toggle { border-radius: 0; font-family: var(--font-sans, var(--font-body)); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+
+html[data-theme="paper"] .markdown-body .faq-list { border-radius: 3px; }
+html[data-theme="paper"] .markdown-body .faq-item + .faq-item { border-top: 1px dashed var(--pencil); }
+html[data-theme="paper"] .markdown-body .faq-q { font-family: var(--font-display, var(--font-body)); font-size: 1.05rem; }
+html[data-theme="paper"] .markdown-body .faq-q-text { flex: 0 1 auto; margin-right: auto; }
+html[data-theme="paper"] .markdown-body .faq-item[open] > .faq-q .faq-q-text { background: linear-gradient(transparent 55%, var(--highlight, var(--accent-soft)) 55%); }
+
+html[data-theme="report"] .markdown-body .faq-list { border-radius: 3px; }
+html[data-theme="report"] .markdown-body .faq-q { padding: .7rem .9rem; font-size: .95rem; }
+html[data-theme="report"] .markdown-body .faq-a { padding: 0 .9rem .85rem 2.4rem; }
+html[data-theme="report"] .markdown-body .faq-q { flex-direction: row-reverse; justify-content: flex-end; }
+html[data-theme="report"] .markdown-body .faq-chevron { transform: rotate(-90deg); width: 1rem; height: 1rem; }
+html[data-theme="report"] .markdown-body .faq-item[open] > .faq-q .faq-chevron { transform: none; }
+html[data-theme="report"] .markdown-body .faq-item[open] > .faq-q { color: var(--heading); }
+html[data-theme="report"] .markdown-body .faq-filter, html[data-theme="report"] .markdown-body .faq-toggle { border-radius: 3px; }

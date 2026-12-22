@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="400" viewBox="0 0 480 400">
+  <!-- a simple drawing for the split splash: an open notebook, a pencil and sparkles -->
+  <defs>
+    <linearGradient id="page-l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e8ecfb"/>
+    </linearGradient>
+    <linearGradient id="page-r" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef1fc"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="pencil" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="240" cy="352" rx="170" ry="16" fill="#1e1b4b" opacity=".12"/>
+  <!-- the cover behind the pages -->
+  <path d="M60 96 L240 120 L420 96 L420 318 L240 342 L60 318 Z" fill="url(#cover)"/>
+  <!-- left and right pages -->
+  <path d="M74 84 Q160 74 240 104 L240 326 Q160 298 74 306 Z" fill="url(#page-l)"/>
+  <path d="M406 84 Q320 74 240 104 L240 326 Q320 298 406 306 Z" fill="url(#page-r)"/>
+  <path d="M240 104 L240 326" stroke="#c7cdf3" stroke-width="2"/>
+  <!-- lines of writing -->
+  <g stroke="#a5b0ee" stroke-width="6" stroke-linecap="round">
+    <path d="M100 128 Q150 122 206 136"/>
+    <path d="M100 156 Q140 151 180 160"/>
+    <path d="M100 184 Q150 179 210 190"/>
+    <path d="M100 212 Q130 208 168 214"/>
+  </g>
+  <!-- a heading and a small chart on the right page -->
+  <path d="M272 132 Q320 122 376 128" stroke="#6366f1" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <g fill="#c4b5fd">
+    <rect x="280" y="210" width="20" height="56" rx="5"/>
+    <rect x="310" y="186" width="20" height="80" rx="5" fill="#a78bfa"/>
+    <rect x="340" y="226" width="20" height="40" rx="5"/>
+    <rect x="370" y="170" width="20" height="96" rx="5" fill="#8b5cf6"/>
+  </g>
+  <!-- the pencil -->
+  <g transform="rotate(-38 330 300)">
+    <rect x="250" y="286" width="150" height="26" rx="4" fill="url(#pencil)"/>
+    <rect x="390" y="286" width="22" height="26" rx="4" fill="#f472b6"/>
+    <rect x="384" y="286" width="8" height="26" fill="#cbd5e1"/>
+    <path d="M250 286 L222 299 L250 312 Z" fill="#fde68a"/>
+    <path d="M230 295.3 L222 299 L230 302.7 Z" fill="#1e1b4b"/>
+  </g>
+  <!-- sparkles -->
+  <g fill="#f472b6">
+    <path d="M70 40 L76 58 L94 64 L76 70 L70 88 L64 70 L46 64 L64 58 Z"/>
+  </g>
+  <g fill="#38bdf8">
+    <path d="M420 30 L424 42 L436 46 L424 50 L420 62 L416 50 L404 46 L416 42 Z"/>
+    <circle cx="448" cy="150" r="7"/>
+  </g>
+  <circle cx="34" cy="190" r="6" fill="#a78bfa"/>
+  <circle cx="452" cy="250" r="4" fill="#f59e0b"/>
+</svg>

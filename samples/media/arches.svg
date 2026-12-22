@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1100" viewBox="0 0 800 1100" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Terracotta arches against the sea">
+  <!-- a tall picture for the magazine splash: a terracotta wall with two arches, the sea
+       and a low sun behind it. Swap in a real photo. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4bf9c"/>
+      <stop offset=".55" stop-color="#f6dcc0"/>
+      <stop offset="1" stop-color="#f3e6d0"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c4f9e"/>
+      <stop offset="1" stop-color="#5d89d6"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dc7a4f"/>
+      <stop offset="1" stop-color="#b44f2c"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2c79c"/>
+      <stop offset="1" stop-color="#c7a676"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1100" fill="url(#sky)"/>
+  <circle cx="575" cy="270" r="118" fill="#fbe7c2"/>
+  <circle cx="575" cy="270" r="118" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="10"/>
+  <g fill="none" stroke="#7a3b22" stroke-width="5" stroke-linecap="round">
+    <path d="M150 170l18 12 18-12M196 140l12 8 12-8"/>
+  </g>
+  <!-- the sea, seen through the arches -->
+  <rect y="600" width="800" height="400" fill="url(#sea)"/>
+  <rect y="600" width="800" height="6" fill="#ffffff" fill-opacity=".45"/>
+  <g stroke="#ffffff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round">
+    <path d="M140 700h70M480 690h90M560 760h60M180 820h50"/>
+  </g>
+  <!-- the wall, with the arches cut out -->
+  <path fill="url(#wall)" fill-rule="evenodd" d="M0 430H800V1100H0z M90 1000V690a110 110 0 0 1 220 0V1000z M490 1000V690a110 110 0 0 1 220 0V1000z"/>
+  <rect y="414" width="800" height="26" fill="#a9462a"/>
+  <!-- the depth of each arch, in shadow on its left side -->
+  <path fill="#8e3a1f" fill-rule="evenodd" d="M90 1000V690a110 110 0 0 1 220 0V1000z M116 1000V694a97 97 0 0 1 194 0V1000z"/>
+  <path fill="#8e3a1f" fill-rule="evenodd" d="M490 1000V690a110 110 0 0 1 220 0V1000z M516 1000V694a97 97 0 0 1 194 0V1000z"/>
+  <!-- the floor -->
+  <rect y="1000" width="800" height="100" fill="url(#floor)"/>
+  <path d="M0 1000H800" stroke="#9c6b3c" stroke-width="6"/>
+  <path d="M0 1040H800M0 1074H800" stroke="#b78d5f" stroke-width="3"/>
+  <!-- a cypress in a pot -->
+  <path d="M398 990c-30-60-30-200 0-300c30 100 30 240 0 300z" fill="#2f5a3a"/>
+  <path d="M398 990c-14-60-14-200 0-300" fill="none" stroke="#244a2e" stroke-width="6"/>
+  <path d="M366 960h64l-10 42h-44z" fill="#c2603c"/>
+</svg>

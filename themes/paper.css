@@ -1,0 +1,678 @@
+/*
+ * Paper theme, light: a well-made book page on a writing desk. Its dark counterpart is
+ * paper-dark.css (the same page by lamplight).
+ *
+ * It builds on the default theme (imported below: the layout and every rule) and sets:
+ *   - the page as a sheet of grained paper lying on a warmer desk, with the edges of the
+ *     sheets under it showing (on phones the whole screen is the page);
+ *   - book typography: an old-style serif with old-style figures, a brush-stroke under
+ *     the title, an italic standfirst, a drop cap and a small-capital first line, section
+ *     marks (§) hanging in the margin, italic third-level headings, small-capital labels;
+ *   - ink and pencil: hairline rules, highlighter marks for the current section and for
+ *     hovered links, an asterism (⁂) for breaks, a hanging quotation mark;
+ *   - the header as a running head with a wax seal for the logo;
+ *   - the tags as stationery: index cards (the highlighted one taped down), rubber-stamp
+ *     pills, inked step numbers, folder tabs, graph paper under flowcharts, code on a
+ *     notepad sheet with a red margin line;
+ *   - ink colours for accents: terracotta (default), ink (blue-black), forest, plum,
+ *     ochre and graphite.
+ * Fonts: Iowan Old Style / Palatino / Book Antiqua / Georgia; nothing is downloaded.
+ *
+ * Variables (besides the default theme's): --desk (the desk under the sheet), --paper
+ * (the sheet), --grain (the paper's grain, an image), --pencil (hairlines), --highlight
+ * (the highlighter), --margin-red (the notepad's margin line), --font-display.
+ */
+
+@import url("default.css");
+
+:root {
+  --font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", "Georgia", serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Georgia", serif;
+  --font-mono: "Cascadia Mono", "SF Mono", ui-monospace, Consolas, "Liberation Mono", Menlo, monospace;
+
+  --header-height: 60px;
+  --content-width: 840px;           /* the sheet; the text inside it is ~710px */
+  --sidebar-width: 230px;
+  --column-gap: 2.75rem;
+  --radius: 3px;
+  --radius-lg: 4px;
+  --sheet-pad-x: 4.25rem;
+  --sheet-pad-y: 3.75rem;
+
+  --desk: #e9e0cf;
+  --paper: #fcf8f0;
+  --bg: var(--desk);
+  --surface: var(--paper);
+  --hover: #f1e9da;
+  --text: #2f2923;
+  --heading: #1d1813;
+  --lead: #574c41;
+  --muted: #84776a;
+  --border: #ddd1bd;
+  --pencil: #c9bca7;
+  --margin-red: rgb(203 92 92 / .55);
+  --code-bg: #f0e7d6;
+  --code-text: #4a3b2e;
+  --success: #3f7a45;
+  --error: #b03a2e;
+
+  --code-block-bg: #fffdf8;
+  --code-block-text: #2f2923;
+  --code-header-bg: transparent;
+  --tok-comment: #9a8b78;
+  --tok-keyword: #8f3f6f;
+  --tok-string: #4d7a3a;
+  --tok-number: #b0612a;
+  --tok-function: #2c5a8c;
+  --tok-type: #7a5a1e;
+  --tok-meta: #6c6058;
+  --tok-property: #a2452f;
+  --tok-tag: #a2452f;
+  --tok-operator: #6c6058;
+  --tok-punctuation: #8a7d70;
+  --tok-inserted: #3f7a45;
+  --tok-inserted-bg: rgb(63 122 69 / .1);
+  --tok-deleted: #b03a2e;
+  --tok-deleted-bg: rgb(176 58 46 / .08);
+
+  --shadow: 0 1px 2px rgb(74 52 24 / .12);
+  --sheet-shadow:
+    0 1px 1px rgb(74 52 24 / .14),
+    0 2px 0 -1px #f8f3e9, 0 3px 1px -1px rgb(74 52 24 / .16),
+    0 5px 0 -2px #f5efe3, 0 6px 2px -2px rgb(74 52 24 / .14),
+    0 18px 36px -14px rgb(74 52 24 / .32);
+  --drawer-shadow: 0 16px 40px rgb(74 52 24 / .25);
+  --backdrop: rgb(46 34 20 / .3);
+
+  /* the paper's grain: fine fibres, and a coarser mottling for the desk */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .22 .11 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0111111 .0888889' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .26 0 0 0 0 .15 .1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9.6C40 5.2 72 4.4 106 6.3s72 3.8 131-1.9' fill='none' stroke='%23000' stroke-width='4.4' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* terracotta, the default ink */
+  --accent: #b5532f;
+  --accent-hover: #9a4424;
+  --accent-text: #9a4424;
+  --accent-strong: #9a4424;
+  --accent-soft: #f3e0d4;
+  --on-accent: #fffaf2;
+  --highlight: rgb(232 156 108 / .34);
+}
+
+/* ------------------------------------------------------------------ inks */
+
+[data-accent="terracotta"] { --accent: #b5532f; --accent-hover: #9a4424; --accent-text: #9a4424; --accent-strong: #9a4424; --accent-soft: #f3e0d4; --on-accent: #fffaf2; --highlight: rgb(232 156 108 / .34); }
+[data-accent="ink"]        { --accent: #2a4a80; --accent-hover: #1f3a66; --accent-text: #1f3a66; --accent-strong: #1f3a66; --accent-soft: #dfe5f0; --on-accent: #fbf8f2; --highlight: rgb(120 160 222 / .3); }
+[data-accent="forest"]     { --accent: #2f6e48; --accent-hover: #255a3a; --accent-text: #255a3a; --accent-strong: #255a3a; --accent-soft: #dcebdf; --on-accent: #fbf8f2; --highlight: rgb(126 196 140 / .32); }
+[data-accent="plum"]       { --accent: #81386c; --accent-hover: #6a2c58; --accent-text: #6a2c58; --accent-strong: #6a2c58; --accent-soft: #f0dfea; --on-accent: #fbf8f2; --highlight: rgb(206 140 190 / .3); }
+[data-accent="ochre"]      { --accent: #b9821f; --accent-hover: #9a6a12; --accent-text: #7f560c; --accent-strong: #7f560c; --accent-soft: #f4e6c6; --on-accent: #22170a; --highlight: rgb(246 204 84 / .42); }
+[data-accent="graphite"]   { --accent: #4b4741; --accent-hover: #35322d; --accent-text: #35322d; --accent-strong: #35322d; --accent-soft: #e6e1d8; --on-accent: #fbf8f2; --highlight: rgb(150 144 134 / .28); }
+
+.accent-option { border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
+.accent-option:has(input:checked) { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--accent); }
+
+/* ------------------------------------------------------------------ the desk */
+
+body {
+  font-size: 18px;
+  line-height: 1.68;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  font-kerning: normal;
+  font-feature-settings: "kern", "liga", "onum";
+  background: var(--desk-grain), radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--paper) 40%, var(--desk)) 0%, var(--desk) 70%) fixed, var(--desk);
+}
+::selection { background: var(--highlight); color: var(--heading); }
+:focus-visible { outline: 2px dotted var(--accent); outline-offset: 3px; }
+
+/* ------------------------------------------------------------------ the running head */
+
+.topbar {
+  border-bottom: 0;
+  background: var(--grain), color-mix(in srgb, var(--paper) 94%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 0 var(--pencil), 0 3px 0 -1px color-mix(in srgb, var(--paper) 94%, transparent), 0 4px 0 -1px var(--pencil);
+}
+.brand {
+  gap: .7rem;
+  color: var(--heading);
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  font-variant: small-caps;
+  font-variant-numeric: lining-nums;
+}
+.brand:hover { color: var(--accent-text); }
+/* the logo: a wax seal */
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 70%, #fff) 0, var(--accent) 45%, color-mix(in srgb, var(--accent) 78%, #000) 100%);
+  box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--accent) 80%, #000), inset 0 0 0 4px color-mix(in srgb, var(--accent) 60%, #fff), 0 1px 2px rgb(74 52 24 / .35);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-style: italic;
+  font-variant: normal;
+}
+.brand-mark.has-icon::before { width: 16px; height: 16px; }
+.doc-source,
+.app-version {
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: .82rem;
+  font-style: italic;
+  letter-spacing: 0;
+}
+.doc-source { padding: 0 0 0 .75rem; border-left: 1px solid var(--pencil); }
+.app-version { font-variant-numeric: oldstyle-nums; }
+.scroll-progress { height: 2px; background: var(--accent); }
+.page-loader::before { border-radius: 2px; }
+
+/* ------------------------------------------------------------------ buttons: drawn in ink */
+
+.button {
+  height: 34px;
+  padding: 0 1rem;
+  border: 1.5px solid var(--heading);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  background: transparent;
+  color: var(--heading);
+  font-family: var(--font-body);
+  font-size: .9rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.button:hover { border-color: var(--accent); background: var(--highlight); color: var(--heading); }
+.button-primary,
+.home-button {
+  border-color: color-mix(in srgb, var(--accent) 80%, #000);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 1px 2px 0 color-mix(in srgb, var(--accent) 55%, #000);
+}
+.button-primary:hover,
+.home-button:hover { border-color: color-mix(in srgb, var(--accent) 80%, #000); background: var(--accent-hover); color: var(--on-accent); }
+.icon-button { border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%; color: var(--lead); }
+.icon-button:hover { background: var(--highlight); color: var(--heading); }
+.icon { stroke-width: 1.7; }
+
+/* ------------------------------------------------------------------ theme menu: a note card */
+
+.theme-menu {
+  padding: 1rem;
+  border: 1px solid var(--pencil);
+  border-radius: 3px;
+  background: var(--grain), var(--paper);
+  box-shadow: var(--sheet-shadow);
+  font-variant-numeric: lining-nums;
+}
+.menu-label { color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .1em; font-variant: all-small-caps; text-transform: none; }
+.menu-value { color: var(--accent-text); font-style: italic; font-variant: normal; letter-spacing: 0; }
+.menu-section + .menu-section { border-top: 1px dashed var(--pencil); }
+.theme-option { border-radius: 2px; font-size: .98rem; }
+.theme-option:hover { background: var(--hover); }
+.theme-option:has(input:checked) { background: linear-gradient(100deg, transparent .2em, var(--highlight) .35em, var(--highlight) calc(100% - .4em), transparent); color: var(--heading); }
+
+/* ------------------------------------------------------------------ the margins: contents */
+
+.sidebar { padding-top: 3.25rem; }
+.toc-link {
+  margin: 1px 0;
+  padding: .2rem .55rem;
+  border-radius: 2px;
+  color: var(--lead);
+  font-size: .9rem;
+  line-height: 1.4;
+}
+.toc-link:hover { background: none; color: var(--heading); text-decoration: underline; text-decoration-color: var(--pencil); text-underline-offset: 3px; }
+/* the section being read is marked with a highlighter */
+.toc-link.active,
+.toc-link.active:hover,
+.toc-item > .toc-link.active {
+  background: linear-gradient(100deg, transparent .15em, var(--highlight) .3em, var(--highlight) calc(100% - .35em), transparent);
+  color: var(--heading);
+  text-decoration: none;
+}
+.toc-level-1 > .toc-link {
+  color: var(--heading);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  font-variant: all-small-caps;
+  text-transform: none;
+}
+.toc-level-1 > .toc-link.active { color: var(--heading); }
+.toc-level-3 > .toc-link { padding-left: 1.4rem; color: var(--muted); font-style: italic; }
+.toc-level-4 > .toc-link { padding-left: 2.1rem; color: var(--muted); font-style: italic; }
+.has-site .toc-heading {
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  font-variant: all-small-caps;
+  text-transform: none;
+}
+
+/* the page panel: a list of chapters */
+.has-site .site-nav { border-right: 1px solid color-mix(in srgb, var(--pencil) 70%, transparent); background: transparent; }
+.nav-list { font-size: .95rem; }
+.nav-link,
+.nav-section-title { border-radius: 2px; color: var(--lead); }
+.nav-link:hover,
+.nav-section-title:hover { background: none; color: var(--heading); }
+.nav-link.active,
+.nav-link.active:hover {
+  background: linear-gradient(100deg, transparent .15em, var(--highlight) .3em, var(--highlight) calc(100% - .35em), transparent);
+  color: var(--heading);
+  font-weight: 600;
+}
+.nav-section-title {
+  color: var(--heading);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  font-variant: all-small-caps;
+}
+.nav-section > .nav-list { border-left: 1px dotted var(--pencil); }
+.nav-section[data-depth]:not([data-depth="0"]) > .nav-section-title { color: var(--lead); font-style: italic; font-variant: normal; letter-spacing: 0; font-size: .95rem; }
+
+/* ------------------------------------------------------------------ the sheet */
+
+.content { padding: 2.25rem 0 5rem; }
+.content > .markdown-body {
+  position: relative;
+  padding: var(--sheet-pad-y) var(--sheet-pad-x) calc(var(--sheet-pad-y) + .5rem);
+  border-radius: 2px;
+  background: var(--grain), linear-gradient(180deg, color-mix(in srgb, var(--paper) 100%, #fff) 0%, var(--paper) 30%), var(--paper);
+  box-shadow: var(--sheet-shadow);
+}
+.has-site.toc-right .markdown-body { margin: 0 auto; }
+.markdown-body { counter-reset: paper-section; }
+
+/* ------------------------------------------------------------------ type */
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 { font-family: var(--font-display); color: var(--heading); }
+
+/* the title, with a brush-stroke of ink under it */
+.markdown-body h1 {
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.05rem;
+  font-size: clamp(2.35rem, 1.9rem + 1.7vw, 3.15rem);
+  font-weight: 600;
+  letter-spacing: -.012em;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+  position: relative;
+}
+.markdown-body h1::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 7.5rem;
+  height: .6rem;
+  background: var(--accent);
+  -webkit-mask: var(--brush) center / 100% 100% no-repeat;
+  mask: var(--brush) center / 100% 100% no-repeat;
+}
+.markdown-body h1 em { color: var(--accent-text); font-style: italic; font-weight: 500; }
+.markdown-body .splash h1.splash-title::after { content: none; }
+
+/* the standfirst, then a drop cap and a first line in small capitals */
+.markdown-body > h1:first-child + p {
+  margin: 0 0 2rem;
+  color: var(--lead);
+  font-size: 1.22rem;
+  font-style: italic;
+  line-height: 1.55;
+}
+.markdown-body > h1:first-child + p + p::first-letter {
+  float: left;
+  margin: .06em .09em 0 0;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 3.55em;
+  font-weight: 600;
+  line-height: .82;
+}
+.markdown-body > h1:first-child + p + p::first-line { font-variant: small-caps; letter-spacing: .04em; }
+
+/* sections: a § hanging in the margin */
+.markdown-body h2 {
+  position: relative;
+  margin-top: 2.9rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-size: 1.68rem;
+  font-weight: 600;
+  letter-spacing: -.006em;
+}
+.markdown-body > h2::before {
+  content: "\00A7";
+  position: absolute;
+  margin-left: -1.35em;
+  color: var(--accent);
+  font-size: .82em;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.55;
+  opacity: .85;
+}
+.markdown-body h3 { font-size: 1.26rem; font-style: italic; font-weight: 600; letter-spacing: 0; }
+.markdown-body h4 { font-size: 1.06rem; font-weight: 600; letter-spacing: .07em; font-variant: all-small-caps; }
+.markdown-body h5 { font-size: 1rem; font-style: italic; }
+.markdown-body h6 { color: var(--muted); font-size: .92rem; letter-spacing: .08em; font-variant: all-small-caps; text-transform: none; }
+
+.markdown-body p { hyphens: auto; text-wrap: pretty; }
+.markdown-body strong { color: var(--heading); font-weight: 700; }
+.markdown-body a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-decoration-thickness: .07em;
+  text-underline-offset: .18em;
+  transition: background-color var(--speed);
+}
+.markdown-body a:hover { background: var(--highlight); color: var(--heading); text-decoration-color: currentColor; }
+
+.markdown-body ul:not(.contains-task-list) { padding-left: 1.35rem; }
+.markdown-body ul:not(.contains-task-list) > li::marker { content: "\2013\2002"; color: var(--accent); }
+.markdown-body ol > li::marker { color: var(--accent-text); font-style: italic; }
+.markdown-body li { line-height: 1.6; }
+.markdown-body .task-list-item > input { accent-color: var(--accent); }
+
+/* a break: an asterism */
+.markdown-body hr { height: auto; margin: 2.75rem 0; border: 0; background: none; text-align: center; line-height: 1; }
+.markdown-body hr::after { content: "\2042"; color: var(--accent); font-size: 1.35rem; }
+
+/* a quotation, with its mark hanging in the margin */
+.markdown-body blockquote {
+  position: relative;
+  margin: 1.75rem 0;
+  padding: .1rem 0 .1rem 1.4rem;
+  border-left: 0;
+  background: none;
+  color: var(--lead);
+  font-size: 1.08rem;
+  font-style: italic;
+}
+.markdown-body blockquote::before {
+  content: "\201C";
+  position: absolute;
+  top: -.28em;
+  left: -.42em;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 3.6rem;
+  font-style: normal;
+  line-height: 1;
+  opacity: .75;
+}
+.markdown-body blockquote :is(strong) { color: var(--heading); }
+.markdown-body blockquote :is(ul, ol, pre, .code-block, table) { font-style: normal; }
+
+.markdown-body code {
+  padding: .06em .32em;
+  border-radius: 2px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-size: .8em;
+  font-variant-numeric: normal;
+}
+
+/* code: a sheet from a notepad, with its red margin line */
+.markdown-body .code-block,
+.markdown-body > pre {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent 2.15rem, var(--margin-red) 2.15rem, var(--margin-red) calc(2.15rem + 1px), transparent calc(2.15rem + 1px), transparent calc(2.15rem + 3px), var(--margin-red) calc(2.15rem + 3px), var(--margin-red) calc(2.15rem + 4px), transparent calc(2.15rem + 4px)), var(--code-block-bg);
+  box-shadow: 0 1px 0 #fff inset, 0 1px 2px rgb(74 52 24 / .1), 0 6px 14px -10px rgb(74 52 24 / .35);
+}
+.markdown-body .code-block pre { padding: .85rem 1.2rem 1rem 3rem; background: transparent; }
+.markdown-body > pre { padding: .85rem 1.2rem 1rem 3rem; }
+.code-header { min-height: 34px; padding-left: 3rem; border-bottom: 1px solid color-mix(in srgb, var(--pencil) 60%, transparent); }
+.code-lang { color: var(--muted); font-family: var(--font-body); font-size: .85rem; font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.code-copy { border-radius: 2px; color: var(--muted); font-family: var(--font-body); font-size: .82rem; font-style: italic; }
+.code-copy:hover { background: var(--highlight); color: var(--heading); }
+
+/* tables: as in a book, between rules */
+.markdown-body .table-wrapper { border: 0; border-radius: 0; background: transparent; }
+.markdown-body table { border-top: 1.5px solid var(--heading); border-bottom: 1.5px solid var(--heading); font-size: .95rem; font-variant-numeric: lining-nums tabular-nums; }
+.markdown-body th {
+  padding: .55rem .9rem .45rem 0;
+  border-bottom: 1px solid var(--heading);
+  background: transparent;
+  color: var(--heading);
+  font-size: .98rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  font-variant: all-small-caps;
+  text-transform: none;
+}
+.markdown-body td { padding: .5rem .9rem .5rem 0; border-bottom: 1px dotted var(--pencil); }
+
+/* pictures: a print with a white border */
+.markdown-body img { border-radius: 1px; }
+.markdown-body p > img:only-child,
+.markdown-body p > a:only-child > img {
+  padding: 6px;
+  background: #fffefb;
+  box-shadow: 0 1px 2px rgb(74 52 24 / .2), 0 8px 18px -10px rgb(74 52 24 / .45);
+}
+
+.notice { border: 1px solid var(--pencil); border-radius: 2px; background: var(--paper); }
+.notice-error { border-left: 3px solid var(--error); }
+.skeleton { border-radius: 2px; background: color-mix(in srgb, var(--pencil) 35%, transparent); }
+
+/* ------------------------------------------------------------------ the tags, as stationery */
+
+/* cards: index cards, each set down a little crooked; the highlighted one taped */
+.card {
+  border: 1px solid color-mix(in srgb, var(--pencil) 75%, transparent);
+  border-radius: 2px;
+  background: #fffefa;
+  box-shadow: 0 1px 2px rgb(74 52 24 / .14), 0 10px 18px -14px rgb(74 52 24 / .45);
+  rotate: -.35deg;
+}
+.cards-grid > .card:nth-child(2n) { rotate: .4deg; }
+.cards-grid > .card:nth-child(3n) { rotate: -.15deg; }
+.card-title {
+  margin: 0 -1.1rem .7rem;
+  padding: 0 1.1rem .5rem;
+  border-bottom: 1px solid var(--margin-red);
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+.card-highlight { border-color: color-mix(in srgb, var(--accent) 45%, var(--pencil)); background: #fffefa; box-shadow: 0 1px 2px rgb(74 52 24 / .14), 0 12px 22px -14px rgb(74 52 24 / .5); }
+.card-highlight::before {
+  content: "";
+  position: absolute;
+  top: -.6rem;
+  left: 50%;
+  width: 5.5rem;
+  height: 1.25rem;
+  background: color-mix(in srgb, var(--accent) 28%, rgb(255 250 235 / .75));
+  box-shadow: 0 1px 1px rgb(74 52 24 / .12);
+  translate: -50% 0;
+  rotate: -2.5deg;
+  -webkit-mask: linear-gradient(90deg, transparent 0 2px, #000 2px calc(100% - 2px), transparent calc(100% - 2px));
+}
+.card { position: relative; }
+.markdown-body .card-body ul:not(.contains-task-list) > li::before { background: var(--accent); }
+
+/* pills: rubber stamps */
+.pill {
+  border: 1.5px solid color-mix(in srgb, var(--pill-fg) 70%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--pill-bg) 55%, transparent);
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: .08em;
+  rotate: -1deg;
+}
+
+/* steps: numerals inked in a hand-drawn ring */
+.step::before {
+  border: 1.6px solid var(--accent);
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+  background: var(--paper);
+  color: var(--accent-text);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  box-shadow: none;
+}
+.step:not(:last-child)::after { width: 0; border-left: 1.5px dotted var(--pencil); background: none; }
+.step-title { font-family: var(--font-display); }
+
+/* choices: folder tabs */
+.choices-tabs { gap: .25rem; border-bottom: 1px solid var(--pencil); }
+.choices-tab {
+  margin-bottom: -1px;
+  padding: .4rem 1rem .35rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: .95rem;
+  font-style: italic;
+}
+.choices-tab:hover { border-bottom-color: transparent; color: var(--heading); }
+.choices-tab[aria-selected="true"] {
+  border-color: var(--pencil);
+  background: var(--code-block-bg);
+  color: var(--heading);
+  font-style: normal;
+  font-weight: 600;
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+/* reveal: a note folded over */
+.reveal-summary {
+  border: 1px dashed var(--pencil);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--heading);
+  font-style: italic;
+}
+.reveal-summary:hover { border-color: var(--accent); background: var(--highlight); }
+.reveal[open] > .reveal-summary { border-style: solid; }
+.reveal-body { border-left: 1.5px dotted var(--pencil); }
+
+/* flowcharts: on graph paper */
+.fc-scroll {
+  border: 1px solid var(--pencil);
+  border-radius: 2px;
+  background-color: #fffdf7;
+  background-image:
+    linear-gradient(rgb(96 140 196 / .16) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(96 140 196 / .16) 1px, transparent 1px),
+    linear-gradient(rgb(96 140 196 / .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(96 140 196 / .07) 1px, transparent 1px);
+  background-size: 60px 60px, 60px 60px, 12px 12px, 12px 12px;
+}
+.fc-node { border: 1.4px solid var(--heading); border-radius: 3px; background: #fffefa; box-shadow: 2px 3px 0 rgb(74 52 24 / .14); }
+.mermaid-diagram { border: 1px solid var(--pencil); border-radius: 2px; background: #fffdf7; }
+.mermaid-toggle { border-radius: 2px; font-family: var(--font-body); font-style: italic; }
+
+/* splash pages: the default flavors keep their colour; text in the book face */
+.markdown-body .splash a.splash-button { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; font-family: var(--font-body); }
+.content .splash { border-radius: 3px; }
+
+/* ------------------------------------------------------------------ narrow screens */
+
+@media (max-width: 1280px) {
+  :root { --sheet-pad-x: 3.25rem; --sheet-pad-y: 3rem; }
+}
+@media (max-width: 900px) {
+  .sidebar { background: var(--grain), var(--paper); }
+  .content { padding-top: 1.5rem; }
+  :root { --sheet-pad-x: 2.25rem; --sheet-pad-y: 2.25rem; }
+}
+@media (max-width: 1100px) {
+  .has-site .sidebar { background: var(--grain), var(--paper); }
+}
+/* phones: the screen is the page */
+@media (max-width: 600px) {
+  body { font-size: 17px; background: var(--grain), var(--paper); }
+  .content { padding-top: 1.25rem; }
+  .content > .markdown-body { padding: 0; background: none; box-shadow: none; }
+  .markdown-body > h2::before { position: static; margin: 0 .35em 0 0; }
+  .markdown-body h1 { font-size: clamp(2rem, 1.5rem + 3vw, 2.4rem); }
+  .markdown-body > h1:first-child + p { font-size: 1.1rem; }
+  .markdown-body h2 { font-size: 1.45rem; }
+  .card, .cards-grid > .card:nth-child(n) { rotate: none; }
+}
+
+@media print {
+  body { background: #fff; }
+  .content > .markdown-body { padding: 0; background: none; box-shadow: none; }
+  .card { rotate: none; box-shadow: none; }
+}
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* Front matter `beautiful-mermaid: true` (tags/mermaid.css lists the variables): sketched
+   in ink (Mermaid's hand-drawn look) with washes of the inks, square corners and no
+   shadows, like a diagram drawn in a notebook. */
+html[data-color-scheme] {
+  --mmd-step: var(--accent);
+  --mmd-decision: #b9821f;
+  --mmd-terminal: #2f6e48;
+  --mmd-data: #81386c;
+  --mmd-io: #2a4a80;
+  --mmd-note: #c99a2e;
+  --mmd-crit: #b03a2e;
+  --mmd-c1: var(--accent);
+  --mmd-c2: #2a4a80;
+  --mmd-c3: #2f6e48;
+  --mmd-c4: #b9821f;
+  --mmd-c5: #81386c;
+  --mmd-c6: #5f7a2f;
+  --mmd-c7: #b5532f;
+  --mmd-c8: #6b5a45;
+  --mmd-tint: 15%;
+  --mmd-stroke-mix: 85%;
+  --mmd-stroke-width: 1.3px;
+  --mmd-radius: 4px;
+  --mmd-shadow: none;
+  --mmd-node-text: var(--heading);
+  --mmd-node-weight: 600;
+  --mmd-edge: color-mix(in srgb, var(--text) 72%, var(--surface));
+  --mmd-edge-width: 1.4px;
+  --mmd-label-bg: var(--surface);
+  --mmd-label-border: color-mix(in srgb, var(--text) 30%, var(--surface));
+  --mmd-label-text: var(--text);
+  --mmd-label-radius: 3px;
+  --mmd-cluster-bg: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  --mmd-cluster-border: color-mix(in srgb, var(--text) 45%, var(--surface));
+  --mmd-cluster-dash: 4 4;
+  --mmd-cluster-radius: 4px;
+  --mmd-canvas: #fffdf7;
+  --mmd-canvas-border: var(--pencil);
+  --mmd-canvas-radius: 2px;
+  --mmd-dots: transparent;
+  --mermaid-look: handDrawn;
+  --mermaid-curve: basis;
+}
+
+/* ------------------------------------------------------------------ boxes */
+/* How the content tags (callout, chart, stat, progress, timeline, hero, faq, embed,
+   search) draw a box in this theme; see themes/default.css. */
+:root {
+  --box-bg: var(--paper);
+  --box-border: 1px solid var(--pencil);
+  --box-radius: 4px;
+  --box-shadow: 0 1px 0 rgb(80 60 30 / .06), 0 6px 14px -8px rgb(80 60 30 / .25);
+  --box-fill: color-mix(in srgb, var(--pencil) 35%, transparent);
+}

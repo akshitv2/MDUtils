@@ -1,0 +1,78 @@
+/*
+ * Material theme, dark. Its light counterpart is material.css.
+ *
+ * It builds on the light file (imported below: the shapes and every rule) and swaps the
+ * palette for Material's dark tones: near-black tinted surfaces, lighter accents, and
+ * tonal containers that glow faintly in the accent's colour.
+ */
+
+@import url("material.css");
+
+:root {
+  color-scheme: dark;
+
+  --bg: #111218;
+  --surface: #17181f;
+  --tonal: #20212b;
+  --hover: #272934;
+  --text: #dfe0ea;
+  --heading: #f3f3fa;
+  --lead: #b4b6c5;
+  --muted: #9396a6;
+  --border: #2b2d39;
+  --code-bg: #262835;
+  --code-text: #e2e3ee;
+  --success: #7ddc97;
+  --error: #ff8a80;
+
+  --code-block-bg: #0c0e16;
+  --code-header-bg: #0c0e16;
+
+  --drawer-shadow: 0 16px 40px rgb(0 0 0 / .55);
+  --backdrop: rgb(0 0 0 / .55);
+
+  --accent: #bcc0ff;
+  --accent-hover: #d6d8ff;
+  --accent-text: #bcc0ff;
+  --accent-strong: #c6c9ff;
+  --accent-soft: #30336e;
+  --on-accent: #1a1d5c;
+}
+
+/* the accents in Material's dark tones: a light primary, a deep container behind it */
+[data-accent="indigo"] { --accent: #bcc0ff; --accent-hover: #d6d8ff; --accent-text: #bcc0ff; --accent-strong: #c6c9ff; --accent-soft: #30336e; --on-accent: #1a1d5c; }
+[data-accent="violet"] { --accent: #d0bcff; --accent-hover: #e4d8ff; --accent-text: #d0bcff; --accent-strong: #d8c7ff; --accent-soft: #4a3880; --on-accent: #381e72; }
+[data-accent="blue"]   { --accent: #a8c7fa; --accent-hover: #c6dafc; --accent-text: #a8c7fa; --accent-strong: #b6d0fb; --accent-soft: #0b3d8c; --on-accent: #062e6f; }
+[data-accent="teal"]   { --accent: #80d5d4; --accent-hover: #a2e4e3; --accent-text: #80d5d4; --accent-strong: #8fdcdb; --accent-soft: #004f4f; --on-accent: #003737; }
+[data-accent="green"]  { --accent: #a0d585; --accent-hover: #bce5a6; --accent-text: #a0d585; --accent-strong: #ade092; --accent-soft: #24501a; --on-accent: #0e3a03; }
+[data-accent="rose"]   { --accent: #ffb0c8; --accent-hover: #ffcadb; --accent-text: #ffb0c8; --accent-strong: #ffbdd1; --accent-soft: #7b2349; --on-accent: #5e1133; }
+[data-accent="orange"] { --accent: #ffb77c; --accent-hover: #ffcda5; --accent-text: #ffb77c; --accent-strong: #ffc191; --accent-soft: #713700; --on-accent: #4f2500; }
+
+/* dark theme: the button offers light mode */
+.icon-sun { display: block; }
+.icon-moon { display: none; }
+
+/* code blocks: a faint edge, so the near-black block stands off the page */
+.markdown-body .code-block,
+.markdown-body pre { box-shadow: inset 0 0 0 1px var(--border); }
+.markdown-body .code-block pre { box-shadow: none; }
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* tonal containers in the dark scheme's lighter tones */
+html[data-color-scheme] {
+  --mmd-decision: #ffb951;
+  --mmd-terminal: #a0d585;
+  --mmd-data: #d0bcff;
+  --mmd-io: #80d5d4;
+  --mmd-note: #f2c14e;
+  --mmd-crit: #f2b8b5;
+  --mmd-c2: #d0bcff;
+  --mmd-c3: #80d5d4;
+  --mmd-c4: #ffb951;
+  --mmd-c5: #ffb0c8;
+  --mmd-c6: #a0d585;
+  --mmd-c7: #a8c7fa;
+  --mmd-c8: #ffb59a;
+  --mmd-tint: 22%;
+  --mmd-edge: color-mix(in srgb, var(--accent) 45%, var(--muted));
+}

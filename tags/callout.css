@@ -1,0 +1,237 @@
+/*
+ * tags/callout.css: styles for <callout> and > [!NOTE] alerts (tags/callout.js).
+ *
+ *   .callout.callout-<type>      aside (or details.callout-fold) with --co, the type's colour
+ *   .callout-head                .callout-icon + .callout-title (+ .callout-chevron)
+ *   .callout-body                the Markdown
+ *   .callout-bare                no heading: the icon sits beside the text
+ */
+
+.markdown-body .callout {
+  --co: #2563eb;
+  --co-bg: color-mix(in srgb, var(--co) 8%, transparent);
+  --co-title: color-mix(in srgb, var(--co) 72%, var(--heading));
+  margin: 1.25rem 0;
+  padding: .8rem 1.05rem .85rem 1.1rem;
+  border: 0;
+  border-left: 4px solid var(--co);
+  border-radius: var(--radius);
+  background: var(--co-bg);
+  color: var(--text);
+}
+.markdown-body .callout-note      { --co: #2563eb; }
+.markdown-body .callout-info      { --co: #0891b2; }
+.markdown-body .callout-tip       { --co: #16a34a; }
+.markdown-body .callout-success   { --co: #059669; }
+.markdown-body .callout-important { --co: #7c3aed; }
+.markdown-body .callout-warning   { --co: #d97706; }
+.markdown-body .callout-danger    { --co: #dc2626; }
+.markdown-body .callout-question  { --co: #0d9488; }
+.markdown-body .callout-example,
+.markdown-body .callout-quote     { --co: #64748b; }
+html[data-color-scheme="dark"] .markdown-body .callout-note      { --co: #60a5fa; }
+html[data-color-scheme="dark"] .markdown-body .callout-info      { --co: #22d3ee; }
+html[data-color-scheme="dark"] .markdown-body .callout-tip       { --co: #4ade80; }
+html[data-color-scheme="dark"] .markdown-body .callout-success   { --co: #34d399; }
+html[data-color-scheme="dark"] .markdown-body .callout-important { --co: #a78bfa; }
+html[data-color-scheme="dark"] .markdown-body .callout-warning   { --co: #fbbf24; }
+html[data-color-scheme="dark"] .markdown-body .callout-danger    { --co: #f87171; }
+html[data-color-scheme="dark"] .markdown-body .callout-question  { --co: #2dd4bf; }
+html[data-color-scheme="dark"] .markdown-body .callout-example,
+html[data-color-scheme="dark"] .markdown-body .callout-quote     { --co: #94a3b8; }
+html[data-color-scheme="dark"] .markdown-body .callout { --co-bg: color-mix(in srgb, var(--co) 11%, transparent); --co-title: color-mix(in srgb, var(--co) 80%, var(--heading)); }
+
+.markdown-body .callout-head {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--co-title);
+  font-weight: 650;
+  line-height: 1.4;
+}
+.markdown-body .callout-icon {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: var(--co);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.markdown-body .callout-body { margin-top: .35rem; min-width: 0; }
+.markdown-body .callout-body > :first-child { margin-top: 0; }
+.markdown-body .callout-body > :last-child { margin-bottom: 0; }
+.markdown-body .callout-body > p { margin-bottom: .55rem; }
+.markdown-body .callout-quote .callout-body { font-style: italic; }
+
+/* no heading: the icon beside the text */
+.markdown-body .callout-bare { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7rem; align-items: start; }
+.markdown-body .callout-bare.callout-no-icon { display: block; }
+.markdown-body .callout-bare > .callout-icon { margin-top: .2em; }
+.markdown-body .callout-bare > .callout-body { margin-top: 0; }
+
+/* folded */
+.markdown-body .callout-fold > summary { cursor: pointer; list-style: none; user-select: none; }
+.markdown-body .callout-fold > summary::-webkit-details-marker { display: none; }
+.markdown-body .callout-chevron {
+  width: 1rem;
+  height: 1rem;
+  margin-left: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .15s ease;
+}
+.markdown-body .callout-fold[open] .callout-chevron { transform: rotate(90deg); }
+.markdown-body .callout-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* ------------------------------------------------------------------ per theme */
+
+html[data-theme="material"] .markdown-body .callout {
+  padding: 1rem 1.25rem;
+  border-left: 0;
+  border-radius: var(--box-radius);
+  background: color-mix(in srgb, var(--co) 12%, var(--surface));
+}
+html[data-theme="material"] .markdown-body .callout-title { font-weight: 600; }
+
+html[data-theme="glass"] .markdown-body .callout,
+html[data-theme="superglass"] .markdown-body .callout {
+  border: 1px solid var(--glass-border);
+  border-left: 4px solid var(--co);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--co) 14%, var(--glass));
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+html[data-theme="neumorphic"] .markdown-body .callout {
+  padding: 1rem 1.2rem;
+  border-left: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  box-shadow: var(--neu-out-sm);
+}
+html[data-theme="neumorphic"] .markdown-body .callout-icon {
+  width: 2rem;
+  height: 2rem;
+  padding: .42rem;
+  border-radius: 50%;
+  box-shadow: var(--neu-in-sm);
+}
+
+html[data-theme="neobrutalist"] .markdown-body .callout {
+  --co-bg: var(--surface);
+  padding: .9rem 1.1rem 1rem;
+  border: var(--nb-line) solid var(--ink);
+  border-radius: 12px;
+  background: var(--co-bg);
+  box-shadow: var(--nb-shadow);
+  color: var(--on-nb);
+}
+html[data-theme="neobrutalist"] .markdown-body .callout-note,
+html[data-theme="neobrutalist"] .markdown-body .callout-info      { --co-bg: var(--nb-3); }
+html[data-theme="neobrutalist"] .markdown-body .callout-tip,
+html[data-theme="neobrutalist"] .markdown-body .callout-success,
+html[data-theme="neobrutalist"] .markdown-body .callout-question  { --co-bg: var(--nb-4); }
+html[data-theme="neobrutalist"] .markdown-body .callout-warning   { --co-bg: var(--nb-1); }
+html[data-theme="neobrutalist"] .markdown-body .callout-danger    { --co-bg: var(--nb-2); }
+html[data-theme="neobrutalist"] .markdown-body .callout-important { --co-bg: var(--nb-5); }
+html[data-theme="neobrutalist"] .markdown-body .callout-example,
+html[data-theme="neobrutalist"] .markdown-body .callout-quote     { color: var(--text); }
+html[data-theme="neobrutalist"] .markdown-body .callout-head {
+  color: inherit;
+  font-family: var(--font-label, var(--font-body));
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+html[data-theme="neobrutalist"] .markdown-body .callout-icon { stroke: currentColor; stroke-width: 2.4; }
+html[data-theme="neobrutalist"] .markdown-body .callout a { color: inherit; text-decoration-thickness: 2px; }
+html[data-theme="neobrutalist"] .markdown-body .callout code { border: 2px solid var(--ink); background: rgb(255 255 255 / .6); color: #111111; }
+
+html[data-theme="retro"] .markdown-body .callout {
+  padding: 0 1rem .85rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--chrome);
+  box-shadow: var(--bevel-out), 4px 4px 0 rgb(0 0 0 / .2);
+}
+html[data-theme="retro"] .markdown-body .callout-head {
+  margin: 0 -1rem .7rem;
+  padding: .3rem .55rem;
+  border: 2px solid var(--chrome);
+  border-bottom: 0;
+  background: linear-gradient(90deg, var(--co), color-mix(in srgb, var(--co) 45%, #ffffff));
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow: 1px 1px 0 rgb(0 0 0 / .35);
+}
+html[data-theme="retro"] .markdown-body .callout-icon { stroke: #ffffff; }
+html[data-theme="retro"] .markdown-body .callout-bare { padding-top: .85rem; }
+
+html[data-theme="editorial"] .markdown-body .callout {
+  padding: .75rem 0 .85rem;
+  border: 0;
+  border-top: 3px solid var(--co);
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+}
+html[data-theme="editorial"] .markdown-body .callout-head {
+  color: var(--co);
+  font-family: var(--font-sans, var(--font-body));
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+html[data-theme="editorial"] .markdown-body .callout-icon { width: 1rem; height: 1rem; }
+
+html[data-theme="paper"] .markdown-body .callout {
+  padding: .9rem 1.15rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--co) 30%, var(--pencil));
+  border-left: 3px solid var(--co);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--co) 7%, var(--paper));
+  box-shadow: 0 1px 0 rgb(80 60 30 / .05);
+}
+html[data-theme="paper"] .markdown-body .callout-head {
+  font-family: var(--font-display, var(--font-body));
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.05em;
+}
+
+html[data-theme="report"] .markdown-body .callout {
+  --co-bg: #e9f2ff;
+  padding: .75rem 1rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--co-bg);
+}
+html[data-theme="report"] .markdown-body .callout-note,
+html[data-theme="report"] .markdown-body .callout-info      { --co: #0c66e4; --co-bg: #e9f2ff; }
+html[data-theme="report"] .markdown-body .callout-tip,
+html[data-theme="report"] .markdown-body .callout-success   { --co: #22a06b; --co-bg: #dcfff1; }
+html[data-theme="report"] .markdown-body .callout-warning   { --co: #b38600; --co-bg: #fff7d6; }
+html[data-theme="report"] .markdown-body .callout-danger    { --co: #c9372c; --co-bg: #ffeceb; }
+html[data-theme="report"] .markdown-body .callout-important { --co: #6e5dc6; --co-bg: #f3f0ff; }
+html[data-theme="report"] .markdown-body .callout-question  { --co: #1d7f8c; --co-bg: #e7f9ff; }
+html[data-theme="report"] .markdown-body .callout-example,
+html[data-theme="report"] .markdown-body .callout-quote     { --co: #626f86; --co-bg: #f1f2f4; }
+html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-note,
+html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-info      { --co: #579dff; --co-bg: #1c2b41; }
+html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-tip,
+html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-success   { --co: #4bce97; --co-bg: #1c3329; }
+html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-warning   { --co: #f5cd47; --co-bg: #332e1b; }
+html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-danger    { --co: #f87168; --co-bg: #42221f; }
+html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-important { --co: #9f8fef; --co-bg: #2b273f; }
+html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-question  { --co: #6cc3e0; --co-bg: #1e3137; }
+html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-example,
+html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-quote     { --co: #8c9bab; --co-bg: #2c333a; }
+html[data-theme="report"] .markdown-body .callout-head { color: var(--heading); font-weight: 600; }

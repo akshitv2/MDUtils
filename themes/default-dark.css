@@ -1,0 +1,97 @@
+/*
+ * Default theme, dark. Its light counterpart is default.css.
+ *
+ * This file builds on the light theme: it imports default.css for the layout and the
+ * rules, then replaces the palette and the few rules that differ in the dark. A dark
+ * theme can also be a complete stylesheet of its own; nothing requires the import.
+ */
+
+@import url("default.css");
+
+:root {
+  color-scheme: dark;
+
+  --bg: #0e1319;
+  --surface: #151b23;
+  --hover: #1e2630;
+  --text: #d5dde7;
+  --heading: #f1f5f9;
+  --lead: #a9b5c4;
+  --muted: #8794a6;
+  --border: #262f3a;
+  --accent: #38bdf8;
+  --accent-hover: #7dd3fc;
+  --accent-text: #38bdf8;
+  --accent-strong: #38bdf8;
+  --accent-soft: rgb(56 189 248 / .14);
+  --on-accent: #04253a;
+  --code-bg: #1f2731;
+  --code-text: #d5dde7;
+  --success: #4ade80;
+
+  --code-block-bg: #111720;
+  --code-block-text: #d5dde7;
+  --code-header-bg: #161d27;
+  --tok-comment: #7d8799;
+  --tok-keyword: #c4a7ff;
+  --tok-string: #8ddb9f;
+  --tok-number: #f5b974;
+  --tok-function: #6cc8ff;
+  --tok-type: #5eead4;
+  --tok-meta: #a5b4fc;
+  --tok-property: #f49ac1;
+  --tok-tag: #ff8fa3;
+  --tok-operator: #a9b5c4;
+  --tok-punctuation: #8794a6;
+  --tok-inserted: #8ddb9f;
+  --tok-inserted-bg: rgb(46 160 67 / .15);
+  --tok-deleted: #ffa198;
+  --tok-deleted-bg: rgb(248 81 73 / .15);
+  --error: #f87171;
+  --shadow: 0 1px 2px rgb(0 0 0 / .4);
+  --drawer-shadow: 0 12px 32px rgb(0 0 0 / .5);
+  --backdrop: rgb(0 0 0 / .55);
+}
+
+/* the accents (see default.css), in lighter shades that read well on the dark page */
+[data-accent="sky"]    { --accent: #38bdf8; --accent-hover: #7dd3fc; --accent-text: #38bdf8; --accent-strong: #38bdf8; --accent-soft: rgb(56 189 248 / .14);  --on-accent: #04253a; }
+[data-accent="blue"]   { --accent: #60a5fa; --accent-hover: #93c5fd; --accent-text: #60a5fa; --accent-strong: #60a5fa; --accent-soft: rgb(96 165 250 / .15);  --on-accent: #172554; }
+[data-accent="indigo"] { --accent: #818cf8; --accent-hover: #a5b4fc; --accent-text: #818cf8; --accent-strong: #818cf8; --accent-soft: rgb(129 140 248 / .16); --on-accent: #1e1b4b; }
+[data-accent="violet"] { --accent: #a78bfa; --accent-hover: #c4b5fd; --accent-text: #a78bfa; --accent-strong: #a78bfa; --accent-soft: rgb(167 139 250 / .16); --on-accent: #2e1065; }
+[data-accent="pink"]   { --accent: #f472b6; --accent-hover: #f9a8d4; --accent-text: #f472b6; --accent-strong: #f472b6; --accent-soft: rgb(244 114 182 / .14); --on-accent: #500724; }
+[data-accent="red"]    { --accent: #f87171; --accent-hover: #fca5a5; --accent-text: #f87171; --accent-strong: #f87171; --accent-soft: rgb(248 113 113 / .14); --on-accent: #450a0a; }
+[data-accent="orange"] { --accent: #fb923c; --accent-hover: #fdba74; --accent-text: #fb923c; --accent-strong: #fb923c; --accent-soft: rgb(251 146 60 / .14);  --on-accent: #431407; }
+[data-accent="amber"]  { --accent: #fbbf24; --accent-hover: #fcd34d; --accent-text: #fbbf24; --accent-strong: #fbbf24; --accent-soft: rgb(251 191 36 / .14);  --on-accent: #451a03; }
+[data-accent="green"]  { --accent: #4ade80; --accent-hover: #86efac; --accent-text: #4ade80; --accent-strong: #4ade80; --accent-soft: rgb(74 222 128 / .14);  --on-accent: #052e16; }
+[data-accent="teal"]   { --accent: #2dd4bf; --accent-hover: #5eead4; --accent-text: #2dd4bf; --accent-strong: #2dd4bf; --accent-soft: rgb(45 212 191 / .14);  --on-accent: #042f2e; }
+[data-accent="slate"]  { --accent: #94a3b8; --accent-hover: #cbd5e1; --accent-text: #cbd5e1; --accent-strong: #cbd5e1; --accent-soft: rgb(148 163 184 / .16); --on-accent: #0f172a; }
+
+/* dark theme: the button offers light mode */
+.icon-sun { display: block; }
+.icon-moon { display: none; }
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* the light theme's cards, glowing a little on the dark canvas */
+html[data-color-scheme] {
+  --mmd-decision: #fbbf24;
+  --mmd-terminal: #4ade80;
+  --mmd-data: #a78bfa;
+  --mmd-io: #2dd4bf;
+  --mmd-note: #facc15;
+  --mmd-crit: #f87171;
+  --mmd-c2: #a78bfa;
+  --mmd-c3: #2dd4bf;
+  --mmd-c4: #fbbf24;
+  --mmd-c5: #f472b6;
+  --mmd-c6: #4ade80;
+  --mmd-c7: #818cf8;
+  --mmd-c8: #fb923c;
+  --mmd-tint: 18%;
+  --mmd-stroke-mix: 55%;
+  --mmd-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / .4)) drop-shadow(0 6px 12px rgb(0 0 0 / .35));
+  --mmd-edge: #64748b;
+  --mmd-cluster-bg: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  --mmd-cluster-border: color-mix(in srgb, var(--accent) 40%, var(--border));
+  --mmd-canvas: color-mix(in srgb, var(--surface) 60%, var(--bg));
+  --mmd-dots: color-mix(in srgb, var(--muted) 22%, transparent);
+}

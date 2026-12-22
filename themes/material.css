@@ -1,0 +1,405 @@
+/*
+ * Material theme, light: soft and rounded, after Material You. Its dark counterpart is
+ * material-dark.css.
+ *
+ * It builds on the default theme (imported below: the layout and every rule) and
+ * restyles it:
+ *   - tonal surfaces: pale tinted fills in place of borders;
+ *   - pill shapes: buttons, page links and headings links are fully rounded; cards,
+ *     pictures, tables and code blocks have large 20-24px corners;
+ *   - the page panel marks the current page with a tinted pill, "On this page" marks
+ *     the current section with an outlined pill;
+ *   - code blocks are dark navy, even in light mode; <choices> tabs sit in a tonal bar;
+ *   - lighter headings (weight 500) in a rounded geometric font when one is installed
+ *     (Google Sans, Product Sans, Lexend, Outfit), else the system font. Nothing is
+ *     downloaded.
+ * Its accents are listed in themes/themes.js; each gives the primary colour, a soft
+ * tonal container (--accent-soft) and the text on top of them.
+ */
+
+@import url("default.css");
+
+:root {
+  --font-body: "Google Sans Text", "Google Sans", "Product Sans", "Lexend", "Outfit", "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Google Sans Display", "Google Sans", "Product Sans", "Lexend", "Outfit", var(--font-body);
+  --font-mono: "Roboto Mono", ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
+
+  --header-height: 60px;
+  --radius: 12px;
+  --radius-lg: 24px;
+  --pill: 999px;
+  --speed: .15s;
+
+  --bg: #fbfbfe;
+  --surface: #ffffff;
+  --tonal: #f1f2f8;                /* filled areas: search-box grey with a hint of blue */
+  --hover: #eceef6;
+  --text: #2a2c37;
+  --heading: #15161d;
+  --lead: #50535f;
+  --muted: #6c6f7d;
+  --border: #e4e5ee;
+  --code-bg: #eceef6;
+  --code-text: #383b4a;
+  --success: #15803d;
+
+  /* code blocks: dark navy in both modes */
+  --code-block-bg: #1f2336;
+  --code-block-text: #e2e5f3;
+  --code-header-bg: #1f2336;
+  --code-block-muted: #9aa0bb;
+  --tok-comment: #7f87a6;
+  --tok-keyword: #c3a6ff;
+  --tok-string: #9ddfb0;
+  --tok-number: #f6be7f;
+  --tok-function: #8ec5ff;
+  --tok-type: #7ee6d6;
+  --tok-meta: #b3bcff;
+  --tok-property: #f5a3c7;
+  --tok-tag: #ff9fb0;
+  --tok-operator: #b6bcd4;
+  --tok-punctuation: #9aa0bb;
+  --tok-inserted: #9ddfb0;
+  --tok-inserted-bg: rgb(46 160 67 / .18);
+  --tok-deleted: #ffa9a1;
+  --tok-deleted-bg: rgb(248 81 73 / .18);
+
+  --shadow: none;
+  --drawer-shadow: 0 16px 40px rgb(22 24 40 / .14), 0 2px 6px rgb(22 24 40 / .06);
+  --backdrop: rgb(20 22 34 / .32);
+
+  /* the default accent (indigo; see below) */
+  --accent: #4a4fc6;
+  --accent-hover: #3c40ab;
+  --accent-text: #3f43b4;
+  --accent-strong: #3f43b4;
+  --accent-soft: #e3e4fb;
+  --on-accent: #ffffff;
+}
+
+/* ------------------------------------------------------------------ accents */
+
+/* primary colour, its hover, readable text shade, tonal container, text on the colour */
+[data-accent="indigo"] { --accent: #4a4fc6; --accent-hover: #3c40ab; --accent-text: #3f43b4; --accent-strong: #3f43b4; --accent-soft: #e3e4fb; --on-accent: #ffffff; }
+[data-accent="violet"] { --accent: #6750a4; --accent-hover: #563f91; --accent-text: #5b4499; --accent-strong: #5b4499; --accent-soft: #ebe2fc; --on-accent: #ffffff; }
+[data-accent="blue"]   { --accent: #0b57d0; --accent-hover: #0842a0; --accent-text: #0b57d0; --accent-strong: #0b57d0; --accent-soft: #dde8fc; --on-accent: #ffffff; }
+[data-accent="teal"]   { --accent: #006a6a; --accent-hover: #005151; --accent-text: #006262; --accent-strong: #006262; --accent-soft: #d4f0ee; --on-accent: #ffffff; }
+[data-accent="green"]  { --accent: #3b6b25; --accent-hover: #2c5419; --accent-text: #356220; --accent-strong: #356220; --accent-soft: #dcefcf; --on-accent: #ffffff; }
+[data-accent="rose"]   { --accent: #a23d63; --accent-hover: #852c4f; --accent-text: #962f58; --accent-strong: #962f58; --accent-soft: #fbe0e9; --on-accent: #ffffff; }
+[data-accent="orange"] { --accent: #9a4f00; --accent-hover: #7b3e00; --accent-text: #8f4900; --accent-strong: #8f4900; --accent-soft: #fde5cf; --on-accent: #ffffff; }
+
+/* ------------------------------------------------------------------ page and header */
+
+body { line-height: 1.7; }
+
+.topbar {
+  border-bottom-color: var(--border);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+}
+
+.brand { gap: .65rem; font-size: 1rem; font-weight: 700; letter-spacing: -.015em; }
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: .85rem;
+}
+.brand-mark.has-icon::before { width: 18px; height: 18px; }
+
+.doc-source,
+.app-version {
+  padding: .15rem .6rem;
+  border-radius: var(--pill);
+  background: var(--tonal);
+  color: var(--muted);
+}
+.doc-source { color: var(--accent-text); background: var(--accent-soft); }
+
+/* ------------------------------------------------------------------ buttons */
+
+.button {
+  height: 38px;
+  padding: 0 1.1rem;
+  border-color: transparent;
+  border-radius: var(--pill);
+  background: var(--tonal);
+  font-weight: 500;
+}
+.button:hover { border-color: transparent; background: var(--hover); }
+
+/* filled-tonal, like Material's "Sign up": the accent's container with its text */
+.button-primary,
+.home-button {
+  padding: 0 1.15rem;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  box-shadow: none;
+}
+.button-primary:hover,
+.home-button:hover {
+  background: color-mix(in srgb, var(--accent-soft) 82%, var(--accent));
+  color: var(--accent-text);
+}
+
+.icon-button { width: 38px; height: 38px; border-radius: 50%; }
+.icon { stroke-width: 1.75; }
+
+/* ------------------------------------------------------------------ theme menu */
+
+.theme-menu {
+  padding: .9rem;
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+}
+.menu-label { font-size: .75rem; letter-spacing: .02em; text-transform: none; font-weight: 600; color: var(--heading); }
+.theme-option { padding: .45rem .7rem; border-radius: var(--pill); }
+.theme-option:has(input:checked) { background: var(--accent-soft); color: var(--accent-text); }
+.menu-section + .menu-section { border-top-color: var(--border); }
+
+/* ------------------------------------------------------------------ headings column */
+
+.sidebar { margin-left: -.85rem; }
+
+.toc-link {
+  margin: 2px 0;
+  padding: .32rem .85rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--pill);
+  font-size: .82rem;
+  font-weight: 500;
+}
+.toc-link:hover { background: var(--tonal); }
+/* the section being read: an outlined pill */
+.toc-link.active,
+.toc-link.active:hover {
+  border-color: var(--accent);
+  background: transparent;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+/* level-1 headings: plain, bolder labels instead of small capitals */
+.toc-level-1 > .toc-link {
+  color: var(--heading);
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.toc-level-3 > .toc-link { padding-left: 1.6rem; }
+.toc-level-4 > .toc-link { padding-left: 2.35rem; }
+.toc-level-5 > .toc-link { padding-left: 3.1rem; }
+.toc-level-6 > .toc-link { padding-left: 3.85rem; }
+
+.has-site .toc-panel { margin-left: -.85rem; }
+.has-site .toc-heading {
+  margin-bottom: .6rem;
+  padding: 0 .85rem;
+  color: var(--heading);
+  font-size: .9rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ------------------------------------------------------------------ page panel */
+
+.has-site .site-nav {
+  padding: 1.25rem 1rem 2.5rem;
+  border-right: 0;
+  background: var(--surface);
+  box-shadow: inset -1px 0 0 var(--border);
+}
+
+.nav-list { font-size: .9rem; }
+.nav-link,
+.nav-section-title {
+  margin: 2px 0;
+  padding: .5rem .95rem;
+  border-radius: var(--pill);
+  font-weight: 500;
+}
+.nav-link:hover,
+.nav-section-title:hover { background: var(--tonal); }
+/* the page shown: a tinted pill */
+.nav-link.active,
+.nav-link.active:hover { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+
+.nav-section-title { margin-top: .35rem; font-weight: 600; }
+.nav-section-title::after { border-width: 0 1.75px 1.75px 0; }
+/* a section's pages: indented, smaller, no guide line */
+.nav-section > .nav-list {
+  margin: 0 0 .5rem;
+  padding-left: .5rem;
+  border-left: 0;
+  font-size: .84rem;
+}
+.nav-section > .nav-list .nav-link { padding-top: .42rem; padding-bottom: .42rem; }
+
+/* ------------------------------------------------------------------ content */
+
+.content { padding-top: 2.25rem; }
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 { font-family: var(--font-heading); font-weight: 500; }
+
+.markdown-body h1 { font-weight: 500; letter-spacing: -.02em; }
+.markdown-body h2 {
+  margin-top: 2.6rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-size: 1.6rem;
+  letter-spacing: -.015em;
+}
+.markdown-body h3 { font-size: 1.25rem; }
+.markdown-body strong { font-weight: 600; }
+
+.markdown-body a { font-weight: 500; }
+
+.markdown-body img { border-radius: 20px; }
+
+.markdown-body blockquote {
+  padding: .9rem 1.25rem;
+  border-left: 0;
+  border-radius: 20px;
+  background: var(--tonal);
+  color: var(--text);
+}
+
+.markdown-body code { padding: .15em .45em; border-radius: 7px; }
+
+/* code blocks: dark navy pills of code */
+.markdown-body pre {
+  border: 0;
+  border-radius: var(--radius-lg);
+  padding: 1.05rem 1.5rem;
+  scrollbar-color: rgb(255 255 255 / .2) transparent;
+}
+.markdown-body .code-block {
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+.markdown-body .code-block pre { padding: .35rem 1.5rem 1.15rem; }
+.code-header {
+  min-height: 40px;
+  padding: .2rem .55rem 0 1.5rem;
+  border-bottom: 0;
+  background: transparent;         /* one surface with the code (and its edge, in dark) */
+}
+.code-lang { color: var(--code-block-muted); letter-spacing: .08em; }
+.code-copy { height: 28px; padding: 0 .7rem; border-radius: var(--pill); color: var(--code-block-muted); }
+.code-copy:hover { background: rgb(255 255 255 / .1); color: #ffffff; }
+.code-copy.copied,
+.code-copy.copied:hover { color: var(--tok-string); }
+
+.markdown-body .table-wrapper {
+  border-color: var(--border);
+  border-radius: 20px;
+}
+.markdown-body th {
+  background: var(--tonal);
+  color: var(--heading);
+  font-size: .8rem;
+  letter-spacing: .01em;
+  text-transform: none;
+}
+.markdown-body th,
+.markdown-body td { padding: .7rem 1rem; }
+
+.markdown-body hr { border-top-color: var(--border); }
+
+.notice { border-color: transparent; border-radius: 20px; background: var(--tonal); }
+.notice-error { border-left: 0; box-shadow: inset 4px 0 0 var(--error); }
+
+.skeleton { border-radius: var(--pill); }
+.page-loader::before { border-radius: var(--pill); }
+
+/* <choices> tabs: a tonal bar, the chosen tab underlined (tags/choices.css) */
+.choices-tabs {
+  gap: .15rem;
+  padding: .3rem .5rem 0;
+  border-bottom: 0;
+  border-radius: 20px;
+  background: var(--tonal);
+}
+.choices-tab { padding: .55rem .9rem .6rem; }
+.choices-tab:hover { border-bottom-color: transparent; }
+.choices-tab[aria-selected="true"] { border-bottom-color: var(--accent); }
+
+/* ------------------------------------------------------------------ narrow screens */
+
+@media (max-width: 900px) {
+  .sidebar { border-right: 0; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+  .toc-link { padding: .5rem .85rem; }
+}
+@media (max-width: 1100px) {
+  .has-site .sidebar { border-right: 0; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; padding: 1rem 1rem 2rem; }
+  .has-site .site-nav { box-shadow: none; }
+  .has-site .toc-panel { margin-left: 0; }
+}
+@media (max-width: 600px) {
+  .icon-button { width: 36px; height: 36px; }
+  .home-button,
+  .open-button { width: 36px; height: 36px; padding: 0; }
+  .markdown-body .code-block pre { padding: .3rem 1.1rem 1rem; }
+  .code-header { padding-left: 1.1rem; }
+}
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* Front matter `beautiful-mermaid: true` (tags/mermaid.css lists the variables): tonal
+   containers with no borders or shadows, rounded almost to pills, on a tonal panel;
+   labels are filled-tonal chips. */
+html[data-color-scheme] {
+  --mmd-step: var(--accent);
+  --mmd-decision: #8b5000;
+  --mmd-terminal: #386a20;
+  --mmd-data: #6750a4;
+  --mmd-io: #006a6a;
+  --mmd-note: #7d5700;
+  --mmd-crit: #b3261e;
+  --mmd-c1: var(--accent);
+  --mmd-c2: #6750a4;
+  --mmd-c3: #006a6a;
+  --mmd-c4: #b26a00;
+  --mmd-c5: #a23d63;
+  --mmd-c6: #386a20;
+  --mmd-c7: #0b57d0;
+  --mmd-c8: #c4501c;
+  --mmd-tint: 17%;
+  --mmd-stroke-mix: 0%;
+  --mmd-stroke-width: 0px;
+  --mmd-radius: 20px;
+  --mmd-shadow: none;
+  --mmd-node-text: var(--heading);
+  --mmd-node-weight: 500;
+  --mmd-edge: color-mix(in srgb, var(--accent) 45%, var(--muted));
+  --mmd-edge-width: 2px;
+  --mmd-label-bg: var(--accent-soft);
+  --mmd-label-border: transparent;
+  --mmd-label-text: var(--accent-text);
+  --mmd-label-radius: 8px;
+  --mmd-cluster-bg: var(--surface);
+  --mmd-cluster-border: transparent;
+  --mmd-cluster-dash: none;
+  --mmd-cluster-radius: 24px;
+  --mmd-canvas: var(--tonal);
+  --mmd-canvas-border: transparent;
+  --mmd-canvas-radius: var(--radius-lg, 24px);
+  --mmd-dots: transparent;
+  --mermaid-look: classic;
+  --mermaid-curve: basis;
+}
+
+/* ------------------------------------------------------------------ boxes */
+/* How the content tags (callout, chart, stat, progress, timeline, hero, faq, embed,
+   search) draw a box in this theme; see themes/default.css. */
+:root {
+  --box-bg: var(--tonal);
+  --box-border: 0;
+  --box-radius: 20px;
+  --box-shadow: none;
+  --box-fill: color-mix(in srgb, var(--text) 9%, transparent);
+}

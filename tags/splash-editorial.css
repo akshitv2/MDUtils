@@ -1,0 +1,542 @@
+/*
+ * tags/splash-editorial.css: the <splash> flavors made for the Editorial theme. They work
+ * in every theme (tags/splash.js; the parts are described in tags/splash.css).
+ *
+ *   magazine    a magazine cover: the title as the masthead across the top over a double
+ *               rule, the cover lines (tagline, text, features as numbered lines) in one
+ *               column and the picture beside them with a roundel on its corner. Without
+ *               a picture, a large outlined numeral takes its place.
+ *   swiss       an International Style poster: a huge grotesk title, a disc of the accent
+ *               printed over it, black bars, the column grid showing, a diagonal arrow;
+ *               the picture beside, in black and white.
+ *   broadsheet  a newspaper's front page: the title as a blackletter masthead, the pills
+ *               as the dateline between rules, the tagline as the headline, the picture in
+ *               halftone, the text in ruled columns with a drop cap.
+ *
+ * All three are printed matter: ink on paper in light mode, a "night edition" in dark
+ * mode. The accent (--splash-accent) is the spot colour.
+ */
+
+.splash-magazine,
+.splash-swiss,
+.splash-broadsheet {
+  --ed-paper: #f5f0e6;
+  --ed-ink: #111111;
+  --ed-soft: #4a463f;
+  --ed-rule: #111111;
+  --ed-spot: var(--splash-accent);
+  --ed-display: "Playfair Display", "Bodoni Moda", "Bodoni 72", "Didot", "Libre Caslon Display", "Georgia", "Times New Roman", serif;
+  --ed-serif: "Newsreader", "Source Serif 4", "Charter", "Bitstream Charter", "Iowan Old Style", "Georgia", serif;
+  --ed-sans: "Helvetica Neue", "Neue Haas Grotesk Text", "Inter", Helvetica, Arial, sans-serif;
+  --splash-bg: var(--ed-paper);
+  --splash-title: var(--ed-ink);
+  --heading: var(--ed-ink);
+  --text: var(--ed-ink);
+  --lead: var(--ed-soft);
+  --muted: color-mix(in srgb, var(--ed-soft) 80%, var(--ed-paper));
+  --border: var(--ed-rule);
+  color: var(--ed-soft);
+}
+html[data-color-scheme="dark"] :is(.splash-magazine, .splash-swiss, .splash-broadsheet) {
+  --ed-paper: #151412;
+  --ed-ink: #f1ebde;
+  --ed-soft: #c9c1b2;
+  --ed-rule: #f1ebde;
+  --ed-spot: color-mix(in srgb, var(--splash-accent) 85%, #fff);
+}
+.splash-host > :is(.splash-magazine, .splash-swiss, .splash-broadsheet) { border-bottom: 1px solid var(--ed-rule); }
+
+/* printed buttons: square, ink; the primary filled */
+.markdown-body .splash:is(.splash-magazine, .splash-swiss, .splash-broadsheet) a.splash-button {
+  border: 1.5px solid var(--ed-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--ed-sans);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+.markdown-body .splash:is(.splash-magazine, .splash-swiss, .splash-broadsheet) a.splash-button:hover { transform: none; background: var(--ed-ink); color: var(--ed-paper); }
+.markdown-body .splash:is(.splash-magazine, .splash-swiss, .splash-broadsheet) a.splash-button-primary { background: var(--ed-ink); color: var(--ed-paper); }
+.markdown-body .splash:is(.splash-magazine, .splash-swiss, .splash-broadsheet) a.splash-button-primary:hover { border-color: var(--ed-spot); background: var(--ed-spot); color: #ffffff; box-shadow: none; }
+.markdown-body .splash:is(.splash-magazine, .splash-swiss, .splash-broadsheet) .splash-extra .card {
+  border: 0;
+  border-top: 2px solid var(--ed-ink);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.markdown-body .splash:is(.splash-magazine, .splash-swiss, .splash-broadsheet) .splash-extra .card:hover { transform: none; border-color: var(--ed-spot); }
+:is(.splash-magazine, .splash-swiss, .splash-broadsheet) .splash-badge .pill { box-shadow: none; }
+:is(.splash-magazine, .splash-swiss, .splash-broadsheet) .splash-scroll { border-radius: 0; border-color: var(--ed-ink); background: var(--ed-paper); color: var(--ed-ink); }
+
+/* their own type: no heading effects from the theme (gradients, glows, stickers) */
+.markdown-body .splash:is(.splash-magazine, .splash-swiss, .splash-broadsheet) .splash-title {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  filter: none;
+  font-style: normal;
+  text-shadow: none;
+}
+.markdown-body .splash:is(.splash-magazine, .splash-swiss, .splash-broadsheet) .splash-title em {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  rotate: none;
+}
+
+/* features as numbered lines between rules (magazine, swiss) */
+.markdown-body .splash:is(.splash-magazine, .splash-swiss) .splash-features {
+  display: block;
+  counter-reset: ed-line;
+  width: 100%;
+  max-width: 30rem;
+  margin: 1.25rem 0 .5rem;
+}
+.markdown-body .splash:is(.splash-magazine, .splash-swiss) .splash-features > li {
+  display: flex;
+  align-items: baseline;
+  gap: .9rem;
+  padding: .7rem 0;
+  border: 0;
+  border-top: 1px solid var(--ed-rule);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ed-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.markdown-body .splash:is(.splash-magazine, .splash-swiss) .splash-features > li:last-child { border-bottom: 1px solid var(--ed-rule); }
+.markdown-body .splash:is(.splash-magazine, .splash-swiss) .splash-features > li::before {
+  counter-increment: ed-line;
+  content: counter(ed-line, decimal-leading-zero);
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ed-spot);
+  font-family: var(--ed-sans);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+/* ------------------------------------------------------------------ magazine */
+
+.splash-magazine .splash-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  max-width: var(--page-width, 72rem);
+}
+.splash-magazine .splash-main { display: contents; }
+.splash-magazine .splash-main > * { grid-column: 1; max-width: 32rem; margin-inline: 0; }
+.markdown-body .splash.splash-magazine .splash-title {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  max-width: none;
+  margin: 0;
+  color: var(--ed-ink);
+  font-family: var(--ed-display);
+  font-size: clamp(3.4rem, .8rem + 8.6vw, 10rem);
+  font-weight: 900;
+  letter-spacing: -.035em;
+  line-height: .84;
+  text-align: center;
+  text-transform: uppercase;
+}
+.markdown-body .splash.splash-magazine .splash-title em { color: var(--ed-spot); font-style: italic; text-transform: none; }
+.splash-magazine .splash-inner::before {    /* the double rule under the masthead */
+  content: "";
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 3px;
+  margin: 1rem 0 1.6rem;
+  border-top: 1px solid var(--ed-rule);
+  border-bottom: 3px solid var(--ed-rule);
+}
+.splash-magazine .splash-badge { margin-bottom: 1rem; }
+.splash-magazine .splash-badge .pill { border-radius: 0; background: var(--ed-spot); color: #fff; font-family: var(--ed-sans); letter-spacing: .1em; text-transform: uppercase; }
+.splash-magazine .splash-tagline {
+  margin-bottom: 1rem;
+  color: var(--ed-ink);
+  font-family: var(--ed-display);
+  font-size: clamp(1.6rem, 1rem + 1.8vw, 2.5rem);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.08;
+}
+.splash-magazine .splash-tagline::before {   /* a red kicker */
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 5px;
+  margin-bottom: .9rem;
+  background: var(--ed-spot);
+}
+.splash-magazine .splash-text { color: var(--ed-soft); font-family: var(--ed-serif); font-size: 1.12rem; }
+.markdown-body .splash.splash-magazine .splash-features > li { font-family: var(--ed-display); font-size: 1.18rem; font-weight: 700; line-height: 1.2; }
+.splash-magazine .splash-actions { margin-top: 1.5rem; }
+.splash-magazine .splash-visual {
+  position: relative;
+  grid-column: 2;
+  grid-row: 3 / span 8;
+  display: block;
+  min-height: 22rem;
+  animation-delay: .1s;
+}
+.splash-magazine .splash-visual .splash-media { position: absolute; inset: 0; }
+.markdown-body .splash.splash-magazine .splash-visual .splash-media img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  filter: none;
+}
+.splash.splash-magazine .splash-visual::before {   /* a roundel on the picture's corner */
+  content: "N\00BA 1" / "";
+  position: absolute;
+  top: -1.4rem;
+  right: -1.2rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 5.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ed-spot);
+  color: #ffffff;
+  font: italic 700 1.35rem/1 var(--ed-display);
+  filter: none;
+  opacity: 1;
+  rotate: 12deg;
+  box-shadow: 0 6px 18px rgb(0 0 0 / .18);
+}
+.splash-magazine:not(.splash-with-visual) .splash-inner::after {   /* no picture: a big numeral */
+  content: "01" / "";
+  grid-column: 2;
+  grid-row: 3 / span 8;
+  align-self: center;
+  justify-self: center;
+  color: transparent;
+  font: italic 900 clamp(9rem, 22vw, 20rem)/.8 var(--ed-display);
+  -webkit-text-stroke: 2px var(--ed-ink);
+  text-shadow: .06em .05em 0 var(--ed-spot);
+}
+.splash-magazine .splash-extra { grid-column: 1 / -1; }
+
+/* ------------------------------------------------------------------ swiss */
+
+.splash-swiss {
+  --ed-paper: #f1eee6;
+  --sw-font: "Helvetica Neue", "Neue Haas Grotesk Display", "Neue Haas Unica", "Inter Display", "Inter", Helvetica, Arial, sans-serif;
+  font-family: var(--sw-font);
+}
+html[data-color-scheme="dark"] .splash-swiss { --ed-paper: #111111; }
+.splash-swiss .splash-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  max-width: var(--page-width, 72rem);
+}
+.splash-swiss .splash-main { display: contents; }
+.splash-swiss .splash-main > * { grid-column: 1; margin-inline: 0; }
+.markdown-body .splash.splash-swiss .splash-title {
+  grid-column: 1 / -1;
+  max-width: 14ch;
+  margin: 0 0 2.2rem;
+  color: var(--ed-ink);
+  font-family: var(--sw-font);
+  font-size: clamp(3.4rem, .8rem + 9vw, 10.5rem);
+  font-weight: 700;
+  letter-spacing: -.06em;
+  line-height: .84;
+  text-wrap: balance;
+}
+.markdown-body .splash.splash-swiss .splash-title em { color: var(--ed-spot); font-style: normal; }
+.splash-swiss .splash-badge .pill { border-radius: 0; font-family: var(--sw-font); }
+.splash-swiss .splash-tagline {
+  max-width: 26rem;
+  padding-top: .8rem;
+  border-top: 6px solid var(--ed-ink);
+  color: var(--ed-ink);
+  font-family: var(--sw-font);
+  font-size: clamp(1.15rem, 1rem + .6vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.18;
+}
+.splash-swiss .splash-text { max-width: 30rem; color: var(--ed-soft); font-size: 1rem; }
+.markdown-body .splash.splash-swiss .splash-features > li { font-size: .98rem; font-weight: 700; letter-spacing: -.01em; }
+.markdown-body .splash.splash-swiss .splash-features > li::before { min-width: 1.6rem; font-family: var(--sw-font); font-size: .78rem; }
+.markdown-body .splash.splash-swiss a.splash-button { font-family: var(--sw-font); letter-spacing: .04em; text-transform: none; font-size: .92rem; }
+.splash-swiss .splash-visual {
+  grid-column: 2;
+  grid-row: 2 / span 8;
+  align-self: start;
+  place-items: start;
+  min-height: 0;
+}
+.splash-swiss .splash-visual::before { content: none; }
+.markdown-body .splash.splash-swiss .splash-visual .splash-media img {
+  width: 100%;
+  max-width: none;
+  max-height: 24rem;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
+}
+html[data-color-scheme="dark"] .markdown-body .splash.splash-swiss .splash-visual .splash-media img { mix-blend-mode: normal; filter: grayscale(1) contrast(1.1) brightness(.92); }
+.splash-swiss .splash-extra { grid-column: 1 / -1; }
+
+/* the poster: the column grid, a disc, two bars, an arrow */
+.splash-swiss .splash-decor > span { display: block; }
+.splash-swiss .splash-decor > span:nth-child(4) {   /* the grid, faint */
+  inset: 0;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ed-ink) 9%, transparent) 0 1px, transparent 1px calc(100% / 12));
+}
+.splash-swiss .splash-decor > span:nth-child(1) {   /* the disc, printed over the title */
+  top: -14%;
+  right: -7%;
+  width: clamp(16rem, 38vw, 34rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ed-spot);
+  mix-blend-mode: multiply;
+  animation: swiss-roll 14s ease-in-out infinite alternate;
+}
+html[data-color-scheme="dark"] .splash-swiss .splash-decor > span:nth-child(1) { mix-blend-mode: normal; opacity: .9; }
+.splash-swiss .splash-decor > span:nth-child(2) {   /* an upright bar */
+  right: 31%;
+  bottom: 0;
+  width: clamp(.8rem, 1.4vw, 1.3rem);
+  height: 42%;
+  background: var(--ed-ink);
+}
+.splash-swiss .splash-decor > span:nth-child(3) {   /* a level bar */
+  bottom: 12%;
+  left: 0;
+  width: 22%;
+  height: clamp(.6rem, 1vw, .9rem);
+  background: var(--ed-ink);
+}
+.splash-swiss .splash-decor > span:nth-child(5) {   /* an arrow, down and right */
+  right: 7%;
+  bottom: 9%;
+  width: clamp(4.5rem, 8vw, 7rem);
+  aspect-ratio: 1;
+  background: var(--ed-ink);
+  clip-path: polygon(14% 0, 82% 68%, 82% 26%, 100% 26%, 100% 100%, 26% 100%, 26% 82%, 68% 82%, 0 14%);
+}
+.splash-swiss .splash-decor > span:nth-child(6) {   /* a small square of the spot colour */
+  top: 2.2rem;
+  left: 2.2rem;
+  width: .9rem;
+  aspect-ratio: 1;
+  background: var(--ed-spot);
+}
+.splash-swiss.splash-with-visual .splash-decor > span:nth-child(5) { display: none; }
+@keyframes swiss-roll { to { translate: -2.5rem 1.5rem; } }
+
+/* ------------------------------------------------------------------ broadsheet */
+
+.splash-broadsheet {
+  --ed-paper: #efe7d6;
+  --ed-ink: #1b1813;
+  --ed-soft: #2f2a22;
+  --ed-rule: #1b1813;
+  --bs-black: "Old English Text MT", "UnifrakturMaguntia", "UnifrakturCook", "Engravers Old English", "Cloister Black", "Goudy Text MT", "Blackletter", "Times New Roman", serif;
+  --bs-head: "Times New Roman", "Times", "Liberation Serif", "Georgia", serif;
+  --splash-bg:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgb(70 50 20 / .1)),
+    radial-gradient(circle, rgb(60 45 20 / .05) 1px, transparent 1.2px) 0 0 / 3px 3px,
+    var(--ed-paper);
+}
+html[data-color-scheme="dark"] .splash-broadsheet {
+  --ed-paper: #1b1a16;
+  --ed-ink: #ece4d2;
+  --ed-soft: #d6cdb9;
+  --ed-rule: #ece4d2;
+  --splash-bg:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgb(0 0 0 / .3)),
+    radial-gradient(circle, rgb(255 255 255 / .03) 1px, transparent 1.2px) 0 0 / 3px 3px,
+    var(--ed-paper);
+}
+.splash-broadsheet .splash-inner { max-width: min(var(--page-width, 72rem), 66rem); }
+.splash-broadsheet .splash-main { align-items: stretch; text-align: center; }
+.splash-broadsheet .splash-main > * { margin-inline: 0; }
+.markdown-body .splash.splash-broadsheet .splash-title {
+  order: 1;
+  margin: 0;
+  padding: 0 0 .12em;
+  border-bottom: 1px solid var(--ed-rule);
+  color: var(--ed-ink);
+  font-family: var(--bs-black);
+  font-size: clamp(2.8rem, 1rem + 6.6vw, 7.4rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.05;
+  text-align: center;
+}
+.markdown-body .splash.splash-broadsheet .splash-title em { color: inherit; font-style: normal; }
+/* the dateline: the pills between rules (or just the rules) */
+.splash-broadsheet .splash-badge,
+.splash-broadsheet .splash-main:not(:has(> .splash-badge))::before {
+  order: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: .4rem;
+  margin: 3px 0 1.4rem;
+  padding: .35rem 0;
+  border-top: 3px solid var(--ed-rule);
+  border-bottom: 1px solid var(--ed-rule);
+}
+.splash-broadsheet .splash-main:not(:has(> .splash-badge))::before { content: ""; padding: 0; }
+.splash-broadsheet .splash-badge .pill {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ed-ink);
+  font-family: var(--ed-sans);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.splash-broadsheet .splash-badge .pill::before { display: none; }
+.splash-broadsheet .splash-tagline {     /* the headline */
+  order: 3;
+  max-width: none;
+  margin: 0 0 1.1rem;
+  color: var(--ed-ink);
+  font-family: var(--bs-head);
+  font-size: clamp(1.9rem, 1rem + 2.8vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.splash-broadsheet .splash-media {      /* the picture, in halftone */
+  order: 4;
+  position: relative;
+  margin: 0 0 1.25rem;
+  border-block: 1px solid var(--ed-rule);
+  padding: .5rem 0;
+}
+.markdown-body .splash.splash-broadsheet .splash-media img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: clamp(10rem, 26vw, 17rem);
+  max-height: none;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.25) brightness(1.05) sepia(.18);
+}
+.splash-broadsheet .splash-media::after {
+  content: "";
+  position: absolute;
+  inset: .5rem 0;
+  background: radial-gradient(circle, rgb(20 15 8 / .5) .9px, transparent 1.3px) 0 0 / 4px 4px;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+html[data-color-scheme="dark"] .splash-broadsheet .splash-media::after { background-image: radial-gradient(circle, rgb(0 0 0 / .6) .9px, transparent 1.3px); }
+.splash-broadsheet .splash-text {       /* the story, in ruled columns */
+  order: 5;
+  max-width: none;
+  columns: 3 15rem;
+  column-gap: 2rem;
+  column-rule: 1px solid color-mix(in srgb, var(--ed-rule) 45%, transparent);
+  color: var(--ed-soft);
+  font-family: var(--ed-serif);
+  font-size: 1rem;
+  line-height: 1.55;
+  text-align: justify;
+  hyphens: auto;
+}
+.markdown-body .splash.splash-broadsheet .splash-text p { margin: 0 0 .7rem; }
+.markdown-body .splash.splash-broadsheet .splash-text > p:first-child::first-letter {
+  float: left;
+  margin: .06em .1em 0 0;
+  color: var(--ed-ink);
+  font-family: var(--bs-head);
+  font-size: 3.6em;
+  font-weight: 700;
+  line-height: .78;
+}
+.markdown-body .splash.splash-broadsheet .splash-features {   /* "in this issue": a row between rules */
+  order: 6;
+  justify-content: center;
+  gap: .4rem 1.4rem;
+  max-width: none;
+  margin: .9rem 0 0;
+  padding: .6rem 0;
+  border-block: 1px solid var(--ed-rule);
+}
+.markdown-body .splash.splash-broadsheet .splash-features > li {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ed-ink);
+  font-family: var(--ed-sans);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.markdown-body .splash.splash-broadsheet .splash-features > li::before {
+  content: "\25C6";
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ed-spot);
+  font-size: .7rem;
+}
+.splash-broadsheet .splash-actions { order: 7; justify-content: center; margin-top: 1.4rem; }
+.splash-broadsheet .splash-main > :is(pre, .code-block) { order: 6; }
+.splash-broadsheet .splash-decor > span:nth-child(1) {   /* the fold */
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 2.4rem;
+  background: linear-gradient(180deg, transparent, rgb(0 0 0 / .045) 48%, rgb(255 255 255 / .1) 52%, transparent);
+}
+
+/* ------------------------------------------------------------------ narrow screens */
+
+@media (max-width: 900px) {
+  .splash-magazine .splash-inner,
+  .splash-swiss .splash-inner { grid-template-columns: minmax(0, 1fr); }
+  .splash-magazine .splash-main > *,
+  .splash-swiss .splash-main > * { max-width: none; }
+  .splash-magazine .splash-visual { grid-column: 1; grid-row: 3; min-height: clamp(14rem, 55vw, 22rem); margin-bottom: 1.75rem; }
+  .splash-magazine:not(.splash-with-visual) .splash-inner::after { display: none; }
+  .splash-swiss .splash-visual { grid-column: 1; grid-row: auto; order: 9; margin-top: 1.5rem; }
+  .splash-swiss .splash-decor > span:is(:nth-child(2), :nth-child(5)) { display: none; }
+  .splash-swiss .splash-decor > span:nth-child(1) { top: -6rem; right: -6rem; }
+  .splash-swiss .splash-decor > span:nth-child(4) { background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ed-ink) 9%, transparent) 0 1px, transparent 1px calc(100% / 6)); }
+  .splash.splash-magazine .splash-visual::before { right: -.4rem; width: 4.4rem; font-size: 1.1rem; }
+}
+@media (max-width: 600px) {
+  .splash-broadsheet .splash-text { columns: 1; text-align: left; }
+  .splash-swiss .splash-decor > span:nth-child(3) { display: none; }
+}
