@@ -35,6 +35,10 @@
   const MDView = window.MDView;
   const { markdown, escapeHtml } = MDView;
   MDView.version = VERSION;
+  // For custom code such as tags/search.js: the website shown (js/site.js's parse result,
+  // or null for a single document), and the address that opens one of its pages here.
+  MDView.getSite = () => state.site;
+  MDView.pageHref = (url) => (state.site ? pageHref(url) : null);
   const root = document.documentElement;
   const params = new URLSearchParams(location.search);
 
@@ -171,6 +175,29 @@
     root.classList.toggle('toc-right', (side || DEFAULT_TOC_SIDE) === 'right');
   }
 
+  // Front matter `change-theme: true` shows the header's theme button (the palette);
+  // without it, or with false, the button is hidden and readers keep the page's theme.
+  // On a website the index can set it for every page. ?theme= and ?accent= still work.
+  const themeButton = document.getElementById('theme-button');
+  const themeMenu = document.getElementById('theme-menu');
+  const CHANGE_THEME_KEYS = ['change-theme', 'change_theme', 'changetheme', 'theme-menu', 'theme_menu'];
+  function setThemeButton(meta) {
+    if (!themeButton) return;
+    const key = CHANGE_THEME_KEYS.find((k) => meta[k] != null && String(meta[k]).trim() !== '');
+    const value = key ? String(meta[key]).trim().toLowerCase() : 'false';
+    const show = ['true', 'yes', 'on', '1', 'show'].includes(value);
+    if (key && !show && !['false', 'no', 'off', '0', 'hide'].includes(value)) {
+      console.warn(`[mdview] front matter: ${key}: "${meta[key]}" is not true or false; hiding the theme button.`);
+    }
+    themeButton.hidden = !show;
+    themeButton.style.display = show ? '' : 'none';   // a theme's display rule would beat [hidden]
+    root.classList.toggle('theme-change-off', !show);
+    if (!show && themeMenu) {
+      try { if (themeMenu.matches(':popover-open')) themeMenu.hidePopover(); } catch { themeMenu.hidden = true; }
+    }
+  }
+  setThemeButton(Object.create(null));
+
   let showSeq = 0;
 
   async function show(text, source) {
@@ -194,6 +221,7 @@
     state.syncHash = false;
     state.baseUrl = source.baseUrl;
     setTocSide(meta);
+    setThemeButton(meta);
     els.doc.innerHTML = html;
     setLoading(false);
     enhanceCodeBlocks();

@@ -53,7 +53,7 @@ this guide is the reference.
 | `?file=docs/guide.md` | show one document (relative to `index.html`, or a full URL) |
 | `?site=docs/index.yaml` | show a website (relative, or a full URL; the server must allow CORS) |
 | `?page=guide/install.md` | which page of the website, relative to the index file |
-| `?theme=default` (or `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `paper`) | theme; `<name>-dark`, e.g. `retro-dark`, opens it in dark mode |
+| `?theme=default` (or `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`) | theme; `<name>-dark`, e.g. `retro-dark`, opens it in dark mode |
 | `?accent=violet` | accent colour (one the theme has, see §3) |
 | `#section-id` | open scrolled to that heading (ids: §4) |
 
@@ -75,8 +75,9 @@ this guide is the reference.
   - An icon square (the letter "M", or the front matter's `icon`).
   - The title: the document's first `# heading`, or the website's `site_name`.
   - The file name, in a small code chip.
-  - A version tag, a palette button (theme/accent menu), and a moon/sun dark-mode
-    toggle. Switching mode plays a circle-reveal animation.
+  - A version tag, a palette button (theme/accent menu; only with front matter
+    `change-theme: true`), and a moon/sun dark-mode toggle. Switching mode plays a
+    circle-reveal animation; a theme picked from the menu sweeps in diagonally.
   - **Open file** in single-document mode, or **Home** on a website.
   - A thin accent progress bar along its bottom edge. While a page is being fetched, a
     short bar runs along that edge instead and the page being left fades (only when the
@@ -153,7 +154,24 @@ this guide is the reference.
   - Accents (the spot colour): `red` (default), `cobalt`, `forest`, `ochre`,
     `magenta`, `ink` (black and white only).
   - Its splash flavors: `magazine`, `swiss`, `broadsheet`.
-- **`paper` theme.** Serif font, warm cream paper.  - Accents: `terracotta` (default), `forest`, `ink`, `plum`.
+- **`report` theme.** Styled after a Confluence page; the plainest theme, for status
+  reports and documentation that people skim. System sans-serif at 16px, navy text,
+  a grey page tree, a white page without a lead paragraph.
+  - Tables are full grids with grey header cells; pills are status lozenges (small
+    bold capitals: use them for statuses in tables); cards are raised white boxes;
+    `<reveal>` is an expand section; `<choices>` a tab strip; `<jira>` cards fit right in.
+  - Accents: `blue` (default), `teal`, `purple`, `green`, `orange`, `slate`.
+  - Prints cleanly: no navigation, no shadows.
+- **`paper` theme.** A book page on a writing desk, for long reading: journals, essays,
+  guides. A grained sheet with a stacked-paper shadow, a book serif at 18px.
+  - The title gets a brush stroke (an `*italic*` word in it takes the accent), the
+    first paragraph is an italic standfirst, and the next one opens with a drop cap.
+    So write a one-sentence summary straight after the title.
+  - `##` sections hang a § in the margin; quotes hang their mark; `---` is an asterism.
+  - Cards are index cards (a `highlight` card is taped on), pills rubber stamps,
+    steps inked rings, code a notepad with a margin line.
+  - Dark mode: lamplight on a dark sheet.
+  - Accents (inks): `terracotta` (default), `ink`, `forest`, `plum`, `ochre`, `graphite`.
 - **Remembered choices.** The reader's own theme, accent and dark-mode picks are
   remembered in their browser. A page never forces dark mode.
 
@@ -168,7 +186,9 @@ backslash escapes, HTML entities.
 Rules that differ from GitHub. Get these right:
 
 - **Raw HTML is not rendered.** `<div>`, `<br>`, `<img>`, `<details>` and the like show
-  as literal text. Only the custom tags in §6 are recognised. Use Markdown or a tag.
+  as literal text. Only the custom tags in §6 are recognised, plus a few inline ones:
+  `<kbd>`, `<sub>`, `<sup>`, `<mark>`, `<ins>`, `<del>`, `<s>`, `<u>`, `<small>`,
+  `<abbr title>`. Use Markdown or a tag.
 - **Heading ids** come from the heading text: lowercased, punctuation dropped, spaces
   become `-` (`## Install & Run` gets the id `install-run`). Repeated headings get
   `-1`, `-2`, and so on. A pill inside a heading is left out of the id.
@@ -198,10 +218,12 @@ toc: left
 | Key | Values | Effect |
 |---|---|---|
 | `icon` | a [Lucide](https://lucide.dev/icons) name: `book-open`, `rocket`, `chef-hat` (`Book Open`/`bookOpen` also work) | replaces the "M" in the header. An unknown name or no network keeps the "M". |
-| `theme` | `default`, `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `paper` | the theme for this document |
+| `theme` | `default`, `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper` | the theme for this document |
 | `accent` | an accent of that theme | the accent for this document |
 | `toc` | `right` (default), `left` | side of the "On this page" column |
+| `change-theme` | `true`, `false` (default) | shows the header's palette button so readers can change the theme and accent; set it once in `index.yaml` for a site |
 | `beautiful-mermaid` | `true`, `false` (default) | draws the page's Mermaid diagrams in the theme's polished style (§6, Mermaid) |
+| `search` | `true` (whole website), `page` (this page only), `false` (default) | a Search button in the header plus Ctrl K / `/`; results are sections, opened at the heading. Pages are only fetched the first time a reader opens search, never on load. Set it once in `index.yaml` |
 
 ## 5. Websites (`index.yaml`)
 
@@ -314,6 +336,302 @@ Loads in under a second.
   pick is remembered.
 - **`selected`:** the tab shown first (default: the first).
 - **Accessibility:** follows the standard tabs pattern, including arrow keys.
+
+### terminal: commands and output in a terminal window
+```markdown
+<terminal title="~/site">
+$ npm install
+added 120 packages in 3s
+$ python build.py
+✓ dist/index.html written
+$
+</terminal>
+```
+- **Looks like:** a dark terminal window in every theme, with a title bar (three
+  coloured dots, or `os="windows"` buttons on the right) and a copy button.
+- **Body:** shown exactly as written, no Markdown. A code fence around it is dropped.
+- **Commands:** lines starting with `$`, `%`, `#`, `❯`, `➜`, `PS>`, `PS C:\path>`,
+  `C:\path>`, or the `prompt="..."` attribute's (e.g. `>>>`). Highlighted as shell
+  (PowerShell after a PS prompt; `lang` overrides).
+- **Output:** every other line, grey. It's red if it starts with error/fatal/failed/✗,
+  yellow for warning/⚠, and green for ✓/done/ok/success/passed.
+- A prompt alone on the last line shows a blinking cursor. Copy copies the commands
+  only. `copy="false"` hides the button.
+- Use it instead of a ` ```bash ` block when the output matters or for a tutorial
+  transcript; use a code block for a script to copy as a whole.
+
+### jira: a Jira ticket card
+```markdown
+<jira key="WEB-142" type="story" status="In progress" title="Add a dark mode" priority="medium" assignee="Priya Raman" points="5">
+Optional description, in **Markdown**.
+</jira>
+<jira key="WEB-97" type="bug" status="Blocked" title="Menu closes on scroll" />
+```
+- **Looks like:** a small card (max ~600px wide) with Jira's blue bar on the left. It
+  shows the type icon, key, status lozenge, title, the description (the body), and a
+  footer with priority, points and an assignee avatar.
+- **The opening tag must stay on one line.** Without a body, close it with `/>`.
+- **`type`:** `story` (default), `bug`, `task`, `epic`, `subtask`, `improvement`,
+  `feature`, `spike`.
+- **`status`:** free text, coloured by its words:
+  - to do, backlog: grey;
+  - in progress, review, testing: blue;
+  - done, closed, resolved: green;
+  - blocked, rejected: red;
+  - on hold, waiting: yellow.
+
+  `status-color` forces one of these, or purple.
+- **`priority`:** `highest`, `high`, `medium`, `low`, `lowest`.
+- **Other attributes:** `assignee`, `points`, and `url` (makes the key a link).
+- Consecutive cards stack. For two columns of tickets, wrap them in `<left-right>`.
+- Neumorphic shows no bar, and Editorial shows the card as a brief between rules.
+
+### left-right: two things side by side
+```markdown
+<left-right ratio="2:1" align="center" divider>
+<left>
+
+Text, code, a terminal, cards...
+
+</left>
+<right>
+
+![Diagram](diagram.png)
+
+</right>
+</left-right>
+```
+- **Blank lines** inside `<left>` / `<right>` are needed for their Markdown.
+- **Without the inner tags,** a `---` line (with a blank line above it) splits the
+  body; the part before it goes left.
+- **`ratio`:** `1:1` (default), `2:1`, `1:2`, `3:2`, `60/40`...
+- **`align`:** `top` (default), `center`, `bottom`.
+- **`gap`:** `none`, `small`, `normal`, `large`.
+- **`divider`:** a vertical rule between the two.
+- **Phones (under 640px):** one above the other, left first. `reverse` puts the right
+  side first; `stack="never"` keeps them side by side, and `stack="always"` always
+  stacks.
+- **Good uses:** text beside a picture, code beside its output, before/after, two
+  ticket lists.
+
+### callout: a note, tip or warning set apart
+```markdown
+<callout type="warning" title="Back up first">
+The migration rewrites every page. **Copy the folder** first.
+</callout>
+<callout tip>One line is fine too.</callout>
+
+> [!NOTE]
+> GitHub's alert syntax works as it is.
+
+> [!WARNING]- Folded
+> `-` after the type folds it, `+` folds it open. A title may follow the type.
+```
+- **Looks like:** a tinted box with a coloured left edge, an icon and a bold title.
+  Each theme draws it in its own way (Report: Confluence-like panels; Neobrutalist:
+  bright blocks; Editorial: a rule above).
+- **`type`** (or a bare word): `note` (default), `info`, `tip`, `success`, `important`,
+  `warning`, `danger`, `question`, `example`, `quote`. Aliases: `caution`/`error` →
+  danger, `hint` → tip, `check`/`done` → success.
+- **`title`:** default is the type's name; `title="none"` drops the heading line.
+- **`collapse`:** folds the body under the title; `collapse="open"` starts open.
+- `icon="false"` hides the icon.
+
+### tooltip, kbd and other inline HTML
+```markdown
+Builds run through <tooltip tip="Continuous integration: every push is tested">CI</tooltip>.
+Press <kbd>Ctrl</kbd> <kbd>K</kbd>. H<sub>2</sub>O, x<sup>2</sup>, <mark>new</mark>.
+```
+- **tooltip:** the term gets a dotted underline. Hovering, focusing (Tab) or tapping it
+  shows `tip` in a small bubble. `tip` may hold inline Markdown. Keep the tag on one line.
+- **Allowed inline HTML** (one line, no attributes except `abbr`'s `title`): `<kbd>`,
+  `<sub>`, `<sup>`, `<mark>`, `<ins>`, `<del>`, `<s>`, `<u>`, `<small>`, `<abbr title="…">`.
+  Any other HTML is still shown as text.
+
+### chart: bar, line, area, pie and donut charts
+```markdown
+<chart type="bar" title="Visitors by quarter" suffix="k">
+| Quarter | 2025 | 2026 |
+|---------|------|------|
+| Q1      | 120  | 150  |
+| Q2      | 135  | 182  |
+</chart>
+
+<chart type="donut" title="Budget" prefix="$" suffix="k">
+Salaries: 420
+Hosting: 64
+</chart>
+```
+- **Data,** inside the tag, one of:
+  - a Markdown table: the first column labels the points, each other column is a series;
+  - CSV: `Month, Bugs, Features` then one row per line (tab or `;` also work);
+  - `label: value` lines, for one series.
+
+  A header row of years (`Q, 2025, 2026`) is read as series names.
+- **Numbers** may carry `$ € £ ¥ ₹`, `%`, thousands commas, `k`/`M`/`B`, or
+  `(accounting negatives)`. The data's `$` or `%` is shown on the chart.
+- **`type`:** `bar` (default), `hbar` (horizontal), `line`, `area`, `pie`, `donut`,
+  `spark` (a small line with no axes).
+- **Other attributes:**
+  - `title`, `caption`;
+  - `stacked`;
+  - `prefix`, `suffix`;
+  - `decimals`, `min`, `max`;
+  - `goal` with `goal-label` (a dashed target line);
+  - `values="false"`, to leave values off bars and slices;
+  - `legend="false"`;
+  - `colors="accent, #e11d48, teal"`;
+  - `x-title`, `y-title`;
+  - `height` (pixels);
+  - `curve="straight"`;
+  - `center` (a donut's middle text; default is the total).
+- **Behaviour:**
+  - The chart is drawn at the page's width and redrawn on resize and theme change.
+  - Hovering shows the values.
+  - Clicking a legend entry hides that series.
+  - Colours come from the theme's palette (series 1 = accent).
+  - The data also sits in a hidden table, for screen readers and search.
+- **Keep it readable:** at most ~6 series and ~12 categories. Use `hbar` for long labels,
+  and pie/donut for at most ~6 parts of a whole.
+
+### stats and progress: headline numbers and how far along
+```markdown
+<stats>
+<stat value="$1.24M" label="Revenue" change="+12.4%" note="vs last quarter" icon="banknote" spark="0.8, 0.9, 1.1, 1.24" />
+<stat value="214 ms" label="p95 latency" change="-18%" good="down" />
+</stats>
+
+<progress value="72" label="Migration" />
+<progress value="3" max="8" show="value">Tickets closed</progress>
+<progress type="ring" value="86" label="Coverage" color="auto" />
+<progress segments="Done: 12: green, In review: 5: blue, To do: 8" label="Sprint 14" />
+```
+- **`<stat>`:**
+  - `value` and `label`.
+  - `change` gives the arrow from its sign, or set `trend="up|down|flat"`.
+  - `good="down"` makes a fall green, for costs, latency and errors.
+  - `note` is small text (or use the tag's body).
+  - `spark` is comma-separated values drawn as a trend line.
+  - Also: `icon` (a Lucide name), `color`, `href`.
+  - A lone `<stat>` is a single card; values count up when first seen.
+- **`<stats>`:**
+  - `columns` sets the count; by default 2–4 stats share one row, 5–6 use three columns.
+  - Rows fold to 2 or 1 columns when narrow.
+  - `style="plain"` (no boxes, rules between) or `style="tinted"`.
+- **`<progress>`:**
+  - `value`, `max` (default 100) and `label` (or the body).
+  - `type="ring"`; consecutive rings sit side by side.
+  - `color` takes a colour name, or `auto` (red < 34% ≤ yellow < 67% ≤ green).
+  - `show="percent|value|none"`, or `text="…"`.
+  - `size="small|large"`.
+  - `segments="label: value[: colour], …"` draws several parts with a key; max = their total.
+
+### timeline: dated events along a line
+```markdown
+<timeline>
+<event date="Jan 2026" title="Kick-off" status="done">
+Scope agreed with **three teams**.
+</event>
+<event date="Mar 2026" title="Public beta" status="current" />
+<event date="Jun 2026" title="Launch" status="planned" icon="rocket" />
+</timeline>
+```
+- **`<timeline>`:** `layout` is `vertical` (default), `alternate` (events on both sides,
+  wide screens) or `horizontal` (a row that scrolls). `cards` puts each event in a box;
+  `compact` tightens it.
+- **`<event>`** (or `<milestone>`):
+  - `date` is any text; `title`; the body is Markdown.
+  - `status` is `done` (a tick), `current` (pulses, plus an "In progress" label),
+    `planned` (hollow), or `blocked` (a cross, red).
+  - The line is solid up to the last done/current event.
+  - Also: `icon` (Lucide), `color`.
+- **Good uses:** roadmaps, project history, release notes, incident timelines.
+
+### hero and features: landing-page bands
+```markdown
+<hero eyebrow="New: dashboards" image="media/art.svg">
+# Docs your team will *actually* read
+
+One or two lines of pitch.
+
+[Get started](start.md) [See examples](examples.md)
+</hero>
+
+<features columns="3">
+<feature icon="zap" title="Fast">Plain files, nothing to build.</feature>
+<feature icon="search" title="Searchable" href="search.md">Find any page.</feature>
+</features>
+```
+- **In the hero body:**
+  - The first heading is the title; an *emphasised* word takes the accent colour.
+  - A paragraph of only links becomes buttons (first = primary).
+  - Other text is the pitch.
+  - `<features>`, `<stats>`, `<cards>`, `<chart>` or `<search-box>` inside sit below it.
+- **The title is not a page heading:** it is left out of "On this page" and ids.
+- **`<hero>` attributes:**
+  - `title` and `eyebrow` (a small label above the title).
+  - `image` + `alt`, with `side="left|right"`.
+  - `background="pic.jpg"`: behind the band, darkened, light text.
+  - `layout="center|split|left"`.
+  - `tone="soft"` (default), `plain`, `accent`, `dark`, `outline`.
+  - `size="compact|large"`, and `wide`.
+- **Hero or splash?** `<splash>` is the full-window opening of a page. `<hero>` is a
+  band that can go anywhere, and several can be used per page (a call to action at
+  the end, for one).
+- **`<features>`:** `columns` and `style="cards|plain"`. **`<feature>`:** `icon`
+  (Lucide), `title`, `href` (the whole box links), and a short body.
+
+### faq: questions that open to their answers
+```markdown
+<faq open="first">
+Optional intro text before the first question.
+
+### How do I add a page?
+List it in `index.yaml`.
+
+### Can I use my own theme?
+Yes.
+</faq>
+```
+- **Questions:** each heading inside is one, and the text up to the next heading is its
+  answer. `<question q="…">answer</question>` also works.
+- **Attributes:**
+  - `open="first|all|none"`.
+  - `single`: one open at a time.
+  - `toggle`: "Expand all", shown by default from 4 questions.
+  - `filter`: a box that narrows the list, shown by default from 8.
+  - `numbered`.
+- **Links:** each question has the id `faq-<slug of the question>`, and a link to
+  `#faq-…` opens it. FAQ questions don't appear in "On this page".
+
+### embed: videos, maps, Figma, slides, any page
+```markdown
+<embed src="https://www.youtube.com/watch?v=aqz-KE-bpKQ" title="Product tour" />
+<embed src="map:Eiffel Tower, Paris" ratio="21:9" />
+<embed src="https://www.figma.com/design/abc123/Onboarding" />
+<embed src="media/demo.mp4" caption="The editor in action" />
+```
+- **Known `src` forms:**
+  - YouTube (also `youtu.be`, Shorts), played from youtube-nocookie.com;
+  - Vimeo, Loom, Figma, CodePen, Spotify;
+  - Google Docs/Sheets/Slides/Drive, shown with `/preview`;
+  - Google Maps addresses, or `map:<place>`;
+  - video/audio files, which get the browser's player, and PDFs;
+  - a `.md` file of your own site, shown through the viewer (a site page keeps its
+    `?page=` link), to preview one page inside another;
+  - anything else, shown as an iframe.
+- **Privacy:** other sites load only when the reader clicks the placeholder, so opening
+  the page contacts nobody. Your own site's files load straight away. Use
+  `load="auto"` to skip the click.
+- **Attributes:** `title`, `caption`, `ratio` (`16:9` default, `4:3`, `1:1`, `9:16`,
+  `21:9`, `3:2`, `A4`), or `height` in pixels; `start` (`90` or `1m30s`); `poster`; `autoplay`.
+- An "Open on …" link under each embed always works. That matters when a site refuses
+  to be framed, or a Content-Security-Policy `frame-src` blocks it.
+
+### search-box: search field in the page
+`<search-box placeholder="Search the docs" />` draws a large field that opens search
+(Ctrl K). It works even when front matter leaves the header's Search button off. Put it
+on a docs home page or inside a `<hero>`. See `search` in §4's front matter table.
 
 ### flowchart: auto-laid-out node diagram
 ```markdown
@@ -499,6 +817,7 @@ sequenceDiagram
   - Neobrutalist: blocks of the palette's colours, ink outlines, straight arrows.
   - Retro: bevelled boxes in the accent colours, stepped arrows.
   - Editorial: thin ink outlines and rules, barely tinted, straight arrows.
+  - Report: white boxes, softly raised, tinted by kind; grey arrows.
   - Paper: sketched by hand.
 
   Boxes are coloured by flowchart shape, so pick shapes by meaning: `[..]` a step,
@@ -526,9 +845,20 @@ sequenceDiagram
   using the same sync name everywhere, e.g. `os` or `lang`. Optional detail, answers or
   long logs: `<reveal>`. Statuses (in tables, headings or lists): `<pill>`. Overviews or
   comparisons of 2–4 things: `<cards>`. Processes and architecture: `<flowchart>` or
-  Mermaid.
+  Mermaid. Shell sessions with output: `<terminal>`. Tickets in release notes, status
+  pages or plans: `<jira>`. Two things to compare or pair up: `<left-right>`. Notes,
+  tips and warnings: `<callout>`. Jargon: `<tooltip>`. Videos, designs, maps:
+  `<embed>`. Questions: `<faq>`.
+- **Reports and dashboards** (Report theme suits them): open with a `<stats>` row of 3–4
+  headline numbers. Then use `<chart>` for trends and breakdowns, `<progress>` for
+  goals and sprints, `<timeline>` for what happened and what's next, `<callout>` for
+  risks and decisions, and a table for details.
+- **Landing pages:** `<splash>` or a first `<hero>`, then `<features>`, a `<stats>`
+  row, more `<hero>` bands (one `tone="accent"` call to action near the end), and a `<faq>`.
+- **Large sites:** `search: true` in `index.yaml`, and a `<search-box>` on the home page.
 - **Website:** put the landing page first in `nav`, group pages into sections of 3–8,
-  set `icon`, `theme` and `accent` once at the top of `index.yaml`, and link between
+  set `icon`, `theme`, `accent` (and `change-theme: true` if readers may switch themes)
+  once at the top of `index.yaml`, and link between
   pages with relative `.md` links.
 
 ## 8. Tips for the best-looking result
@@ -571,7 +901,7 @@ Only two things are fetched from outside, both from `cdn.jsdelivr.net`:
 
 | Library | Used for | Without it |
 |---|---|---|
-| Lucide icons `lucide-static@1` | header `icon:`, flowchart `icon=` | the "M" letter stays; nodes show no icon |
+| Lucide icons `lucide-static@1` | header `icon:`; `icon=` on flowchart nodes, stats, timeline events and features | the "M" letter stays; the others show no icon |
 | Mermaid `mermaid@11` | ` ```mermaid ` blocks | each diagram shows its source and "could not be loaded" |
 
 Everything else (themes, tags, highlighting, the site panel) is inside `index.html`.
@@ -624,6 +954,11 @@ Each string occurs exactly once:
 - `img-src data:` for embedded pictures (`--embed`).
 - The CDN host in `script-src`, `img-src` and `connect-src`, unless the libraries are
   local.
+- `frame-src` for the sites `<embed>` shows (e.g. `https://www.youtube-nocookie.com
+  https://www.figma.com`). An embed that is refused still has its "Open on …" link.
+  Charts, stats, progress, timelines and search need nothing extra: they draw with SVG
+  attributes and classes, and search fetches only the site's own pages
+  (`connect-src 'self'`).
 
 ## 10. Building and embedding (optional, needs Python 3.8+ and the source folder)
 
@@ -643,7 +978,10 @@ Content changes don't need a rebuild unless the content is embedded.
       spaces. Every tag is closed.
 - [ ] Attribute values are quoted. Colour, theme and accent names come from the lists
       above. Icon names exist on lucide.dev.
-- [ ] No raw HTML. Every code fence names its language. Mermaid blocks use ` ```mermaid `.
+- [ ] No raw HTML (except the inline `<kbd>`, `<sub>`, `<sup>`, `<mark>` … of §4).
+      Every code fence names its language. Mermaid blocks use ` ```mermaid `.
+- [ ] Chart data has the label in the first column and numbers in the others. One-line
+      tags (`<stat … />`, `<progress … />`, `<embed … />`, `<tooltip>`) stay on one line.
 - [ ] In flowcharts, there's a blank line before a node's footer `---`, and every arrow
       names existing nodes.
 - [ ] Each page has one `#` title. Links between pages are relative `.md` paths that

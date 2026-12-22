@@ -6,6 +6,11 @@
  * The menu is a popover (opened by the button's popovertarget, closed by Esc or a click
  * outside); this script fills it and places it under the button. Where a browser has no
  * popovers, the button toggles it instead.
+ *
+ * A picked theme sweeps in diagonally from the palette button's corner, over the old one
+ * (a view transition, html.theme-transition meanwhile). Accents change at once: they are
+ * often clicked in quick succession, and the page takes no clicks while a transition runs.
+ * Without view transitions, or with reduced motion, a theme changes at once too.
  */
 (function () {
   'use strict';
@@ -55,9 +60,43 @@
     accentValue.textContent = ((MDView.getThemes()[MDView.getTheme()] || {}).accents || {})[accent] || '';
   }
 
+  const root = document.documentElement;
+  let running = null;
+  function animated(change) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || reduce || document.visibilityState !== 'visible') { change(); return; }
+    if (running) running.skipTransition();
+    root.classList.add('theme-transition');
+    const transition = document.startViewTransition(() => {
+      change();
+      // the picture of the new page is taken once its stylesheet is in
+      return Promise.race([MDView.themeReady ? MDView.themeReady() : null, new Promise((r) => setTimeout(r, 1200))]);
+    });
+    running = transition;
+    transition.ready.then(() => {
+      const easing = 'cubic-bezier(.65, 0, .25, 1)';
+      // a diagonal edge from the top right (where the palette button sits) to the bottom left
+      root.animate(
+        { clipPath: ['polygon(100% 0, 100% 0, 100% 0)', 'polygon(-110% 0, 100% 0, 100% 210%)'] },
+        { duration: 600, easing, pseudoElement: '::view-transition-new(root)' },
+      );
+      root.animate(
+        { opacity: [1, 0.55], transform: ['scale(1)', 'scale(.985)'], filter: ['blur(0)', 'blur(2px)'] },
+        { duration: 600, easing, pseudoElement: '::view-transition-old(root)' },
+      );
+    }).catch(() => {});
+    const skip = () => transition.skipTransition();
+    window.addEventListener('resize', skip, { once: true });
+    transition.finished.finally(() => {
+      if (running === transition) running = null;
+      root.classList.remove('theme-transition');
+      window.removeEventListener('resize', skip);
+    });
+  }
+
   menu.addEventListener('change', (e) => {
     const input = e.target;
-    if (input.name === 'mdview-theme') MDView.setTheme(input.value);
+    if (input.name === 'mdview-theme') animated(() => MDView.setTheme(input.value));
     else if (input.name === 'mdview-accent') MDView.setAccent(input.value);
   });
   document.addEventListener('mdview:themechange', () => {

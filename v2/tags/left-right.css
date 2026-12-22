@@ -1,0 +1,54 @@
+/*
+ * tags/left-right.css: the <left-right> tag (see left-right.js).
+ *
+ *   .left-right (.lr-align-* .lr-gap-* .lr-divider .lr-reverse .lr-stack-*)
+ *     > .lr-side.lr-left, .lr-side.lr-right
+ *
+ * Column widths come from --lr-left and --lr-right (1fr each by default).
+ */
+.markdown-body .left-right {
+  display: grid;
+  grid-template-columns: minmax(0, var(--lr-left, 1fr)) minmax(0, var(--lr-right, 1fr));
+  gap: var(--lr-gap, 2rem);
+  align-items: start;
+  margin: 1.5rem 0;
+}
+.markdown-body .lr-gap-none { --lr-gap: 0; }
+.markdown-body .lr-gap-small { --lr-gap: 1rem; }
+.markdown-body .lr-gap-large { --lr-gap: 3.5rem; }
+.markdown-body .lr-align-center { align-items: center; }
+.markdown-body .lr-align-bottom { align-items: end; }
+
+.markdown-body .lr-side { min-width: 0; }
+.markdown-body .lr-side > :first-child { margin-top: 0; }
+.markdown-body .lr-side > :last-child { margin-bottom: 0; }
+.markdown-body .lr-side > p > img:only-child { display: block; width: 100%; height: auto; }
+.markdown-body .lr-side > .code-block,
+.markdown-body .lr-side > .terminal,
+.markdown-body .lr-side > .jira { max-width: none; }
+
+/* a thin line between the two, in the middle of the gap */
+.markdown-body .lr-divider { position: relative; }
+.markdown-body .lr-divider > .lr-right { position: relative; }
+.markdown-body .lr-divider > .lr-right::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--lr-gap, 2rem) / -2);
+  border-left: 1px solid var(--border, #e1e6ec);
+}
+
+.markdown-body .lr-stack-always { grid-template-columns: minmax(0, 1fr); }
+.markdown-body .lr-stack-always.lr-divider > .lr-right::before { display: none; }
+
+@media (max-width: 640px) {
+  .markdown-body .left-right:not(.lr-stack-never) { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .markdown-body .left-right.lr-reverse:not(.lr-stack-never) > .lr-right { order: -1; }
+  .markdown-body .left-right:not(.lr-stack-never).lr-divider > .lr-right::before { display: none; }
+  .markdown-body .left-right:not(.lr-stack-never).lr-divider > .lr-right { padding-top: 1.25rem; border-top: 1px solid var(--border, #e1e6ec); }
+}
+
+/* themes with heavier lines */
+html[data-theme="neobrutalist"] .markdown-body .lr-divider > .lr-right::before { border-left: 3px solid var(--ink, #111); }
+html[data-theme="editorial"] .markdown-body .lr-divider > .lr-right::before { border-left-color: var(--text, #111); }

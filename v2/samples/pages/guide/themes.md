@@ -5,11 +5,14 @@ icon: palette
 # Themes and accents
 
 The palette button in the header picks the theme and its accent colour. Your pick is
-remembered for every page of every website.
+remembered for every page of every website. A new theme sweeps in from the button's corner.
+
+The button only shows when the front matter asks for it, with `change-theme: true`. This
+site sets it once, at the top of its `index.yaml`. Without it, readers keep the theme you chose.
 
 ## Themes
 
-Nine themes come with the viewer:
+Ten themes come with the viewer:
 
 - **Default**: clean and crisp.
 - **Material**: soft and rounded, after Material You.
@@ -19,12 +22,14 @@ Nine themes come with the viewer:
 - **Neobrutalist**: thick ink outlines, hard shadows and a palette of loud colours.
 - **Retro**: vaporwave and Y2K, with bevelled windows over a sunset grid.
 - **Editorial**: a Swiss magazine, with serif type, rules and one spot colour.
-- **Paper**: a placeholder.
+- **Report**: a plain team-wiki page, styled after Confluence, for reports.
+- **Paper**: a book page on a writing desk, in a book face with ink accents.
 
 The **Theme gallery** in the panel opens splash pages made for each of the newer themes:
 [SuperGlass](../themes/superglass/fluted.md), [Neumorphic](../themes/neumorphic/soft.md),
-[Neobrutalist](../themes/neobrutalist/brutal.md), [Retro](../themes/retro/vapor.md) and
-[Editorial](../themes/editorial/magazine.md).
+[Neobrutalist](../themes/neobrutalist/brutal.md), [Retro](../themes/retro/vapor.md),
+[Editorial](../themes/editorial/magazine.md), and pages showing off
+[Report](../themes/report/status-report.md) and [Paper](../themes/paper/notebook.md).
 
 Each also has a dark version, switched with the moon button.
 

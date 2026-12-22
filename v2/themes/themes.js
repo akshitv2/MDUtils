@@ -129,15 +129,30 @@
         ink: 'Ink',
       },
     },
-    // a placeholder theme, to try switching themes; to be replaced
+    // a team wiki page, styled after Confluence, for plain reports (themes/report.css)
+    report: {
+      label: 'Report',
+      accent: 'blue',
+      accents: {
+        blue: 'Blue',
+        teal: 'Teal',
+        purple: 'Purple',
+        green: 'Green',
+        orange: 'Orange',
+        slate: 'Slate',
+      },
+    },
+    // a book page on a writing desk: grained paper, book type, inks (themes/paper.css)
     paper: {
       label: 'Paper',
       accent: 'terracotta',
       accents: {
         terracotta: 'Terracotta',
-        forest: 'Forest',
         ink: 'Ink',
+        forest: 'Forest',
         plum: 'Plum',
+        ochre: 'Ochre',
+        graphite: 'Graphite',
       },
     },
   });

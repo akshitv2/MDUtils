@@ -123,7 +123,9 @@ A document can also ask for them in its front matter (`theme: paper`, `accent: i
 [Front matter](#front-matter)).
 
 The palette button in the header opens a menu to pick the theme and its accent colour.
-A pick applies at once and is remembered in the browser, separately for each theme (so
+It only shows on documents whose front matter (or website index) has `change-theme: true`.
+A picked theme sweeps in diagonally from the button's corner (an accent changes at once;
+with reduced motion, or in a browser without view transitions, both are instant). A pick applies at once and is remembered in the browser, separately for each theme (so
 going back to a theme brings back its accent). An accent the theme does not have is
 ignored (the console lists the ones it has).
 
@@ -150,7 +152,8 @@ the URL has them, so a refresh keeps it.
 | `neobrutalist` | `pop` (default), `primary`, `candy`, `acid`, `tropic`, `earth`. Flat and loud: thick ink outlines, hard shadows, a heavy grotesk; each accent is a palette of five strong colours set side by side (header, current page, section squares, quotes, tables, cards); cream outlines on black in dark mode |
 | `retro` | `vapor` (default), `outrun`, `y2k`, `arcade`, `bubblegum`, `miami`. Vaporwave and Y2K: a sunset sky with a striped sun and a perspective grid floor (a starry night with scanlines in dark mode), bevelled windows with title bars, a taskbar header, WordArt headings, pixel-font labels |
 | `editorial` | `red` (default), `cobalt`, `forest`, `ochre`, `magenta`, `ink`. Swiss / magazine: a book serif with a display serif for headings, rules instead of boxes, numbered sections, a drop cap, pull quotes, booktabs tables, one spot colour; a "night edition" in dark mode |
-| `paper` | `terracotta` (default), `forest`, `ink`, `plum`. A placeholder theme for trying out theme switching: the default layout with a serif font and warm paper colours |
+| `report` | `blue` (default), `teal`, `purple`, `green`, `orange`, `slate`. Styled after a Confluence page, for plain reports: a system sans-serif, navy text, a grey page tree, gridded tables with grey header cells, status lozenges for pills, raised cards, the expand section for `<reveal>` and a tab strip for `<choices>`. Prints cleanly |
+| `paper` | `terracotta` (default), `ink`, `forest`, `plum`, `ochre`, `graphite`. A book page on a writing desk: a grained sheet with a stacked-paper shadow, a book serif with old-style figures, a brush stroke under the title, an italic standfirst and a drop cap, a hanging § for sections, a highlighter in the contents. Cards are index cards, pills rubber stamps, code a notepad with a margin line. Dark mode reads by lamplight |
 
 Links from one Markdown file to another open in the viewer, and relative images resolve
 against the Markdown file's folder.
@@ -171,6 +174,19 @@ the list and for how to add one.
 | `<cards>` | `<cards columns="3"><card title="A">…</card></cards>` | boxes side by side, any number to a row |
 | `<steps>` | `<steps><step title="Install">…</step></steps>` | a numbered sequence with bold numbers |
 | `<choices>` | `<choices><choice label="HTTPS">…</choice></choices>` | versions of the same content behind tabs |
+| `<terminal>` | `<terminal title="~/site">`, lines like `$ npm install` and their output, `</terminal>` | a terminal window: prompts and highlighted commands, grey output, red/yellow/green for errors, warnings and successes; a copy button that copies the commands only |
+| `<jira>` | `<jira key="WEB-1" type="bug" status="In progress" title="…" />` | a small Jira ticket card: type icon, key, status lozenge, title, optional description (the body), priority, assignee and points, with Jira's blue bar |
+| `<left-right>` | `<left-right><left>…</left><right>…</right></left-right>` | two pieces of content side by side (`ratio`, `align`, `divider`); one above the other on phones |
+| `<callout>` | `<callout type="warning" title="Back up first">…</callout>`, or GitHub's `> [!NOTE]` | a note, tip, warning, danger, success … box with an icon; `collapse` folds it |
+| `<tooltip>` | `<tooltip tip="Continuous integration">CI</tooltip>` | a dotted word that explains itself on hover, focus or tap. Also allowed inline: `<kbd>`, `<sub>`, `<sup>`, `<mark>`, `<ins>`, `<del>`, `<abbr title>` |
+| `<chart>` | `<chart type="bar" title="Visits">` + a Markdown table, CSV or `label: value` lines `</chart>` | bar, horizontal bar, line, area, pie, donut and sparkline charts in the theme's colours, with values on hover and a clickable legend |
+| `<stats>` | `<stats><stat value="$1.2M" label="Revenue" change="+12%" /></stats>` | headline numbers (KPIs) with a change arrow (`good="down"` for costs), optional sparkline and icon; they count up when seen |
+| `<progress>` | `<progress value="72" label="Migration" />`, `type="ring"`, `segments="Done: 12, To do: 8"` | progress bars, rings and segmented bars |
+| `<timeline>` | `<timeline><event date="Mar" title="Beta" status="current">…</event></timeline>` | dated events on a line: done, current, planned, blocked; `layout="alternate"` or `"horizontal"` |
+| `<hero>` | `<hero eyebrow="New" image="art.svg">` + `# Title`, text, links as buttons `</hero>` | a landing-page band: title, pitch, buttons, picture; tones `soft`, `accent`, `dark` …. `<features>` / `<feature icon title>` lays out points with icons |
+| `<faq>` | `<faq>` + `### Question` and its answer, … `</faq>` | questions that open to their answers, with "Expand all", a filter for long lists, and `#faq-…` links |
+| `<embed>` | `<embed src="https://youtu.be/…" />`, `src="map:Paris"`, a Figma or Google Slides link, `video.mp4` | videos, maps, designs, slides or any page in a frame; other sites load only after a click |
+| `<search-box>` | `<search-box placeholder="Search the docs" />` | a large search field in the page (see `search` below) |
 | `<flowchart>` | `<flowchart><node-1 title="A">…</node-1><arrows>1 -> 2</arrows></flowchart>` | card-like nodes, laid out automatically and joined by arrows |
 | `<splash>` | `<splash full>` + title, tagline, buttons `</splash>` at the start of a page | a showcase opening across the whole window, above the page and its headings; 22 flavors, among them `glass` (the text on frosted glass) and a few made for each theme: `fluted`, `prism`, `soft`, `controls`, `brutal`, `bento`, `vapor`, `window`, `arcade`, `magazine`, `swiss`, `broadsheet` (they work in any theme) |
 | Mermaid | a code block marked ` ```mermaid ` | any [Mermaid](https://mermaid.js.org) diagram, in the theme's colours (front matter `beautiful-mermaid: true` gives them a polished, theme-made look); Mermaid loads from a CDN on pages that have one |
@@ -196,6 +212,8 @@ icon: rocket
 | `theme` | Shows the document in that theme (one listed in `themes/themes.js`, e.g. `paper`). `?theme=` in the URL wins. |
 | `accent` | Uses that accent colour (one the theme has, e.g. `violet`). `?accent=` in the URL wins. |
 | `toc` | `right` (default) or `left`: the side of the page the headings column ("On this page") is on. `scroll_spy`, `toc_position` and `toc_side` work too. The default for documents without it is `data-toc` on `<html>` in `index.html`. |
+| `change-theme` | `true` shows the header's palette button, so readers can pick another theme and accent. Off by default: the page keeps its theme (`?theme=` and `?accent=` still work). Put it at the top of `index.yaml` for a whole website. |
+| `search` | `true` adds a Search button to the header (and Ctrl K or `/`) that finds words across every page of the website and opens the page at that section; `page` searches only the page shown. Off by default. Pages are fetched only the first time a reader opens search, never when the site loads. Put it at the top of `index.yaml`. |
 | `beautiful-mermaid` | `true` draws the page's Mermaid diagrams in a polished style that fits the theme: tinted cards coloured by shape, curved arrows, labels in pills, donut pies. Default draws crisp cards on a dotted canvas, Material tonal pills, Glass frosted boxes, SuperGlass clear glass, Neumorphic soft raised shapes, Neobrutalist outlined palette blocks, Retro bevelled boxes with stepped arrows, Editorial thin ink rules, and Paper sketches them by hand. See `tags/README.md`. |
 
 On a website, keys at the top of `index.yaml` apply to every page; the page's own
@@ -255,7 +273,14 @@ light one is used in both modes. To make a theme the default, change `data-theme
 `index.html` (and `data-accent` for its default accent). A theme owns all styling,
 layout included; the class names it can style are listed at the top of `default.css`.
 A theme can also start from another one with `@import` and change only its variables,
-as the placeholder `paper.css` does.
+as `paper.css` and `report.css` do with `default.css`.
+
+The content tags (callout, chart, stats, progress, timeline, hero, FAQ, embed, search)
+draw their boxes from six variables, so a theme can restyle them all at once:
+`--box-bg`, `--box-border` (a whole border, e.g. `1px solid var(--border)`),
+`--box-radius`, `--box-shadow`, `--box-blur` (a `backdrop-filter` value, or `none`)
+and `--box-fill` (a tint for tracks and placeholders). Each tag's stylesheet in `tags/`
+also has a short per-theme section at its end for what the variables can't express.
 
 To list it in the theme menu and give it accents, add it to `themes/themes.js`:
 

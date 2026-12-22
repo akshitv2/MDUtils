@@ -392,3 +392,14 @@ html[data-color-scheme] {
   --mermaid-look: classic;
   --mermaid-curve: basis;
 }
+
+/* ------------------------------------------------------------------ boxes */
+/* How the content tags (callout, chart, stat, progress, timeline, hero, faq, embed,
+   search) draw a box in this theme; see themes/default.css. */
+:root {
+  --box-bg: var(--tonal);
+  --box-border: 0;
+  --box-radius: 20px;
+  --box-shadow: none;
+  --box-fill: color-mix(in srgb, var(--text) 9%, transparent);
+}

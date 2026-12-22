@@ -547,3 +547,14 @@ html[data-color-scheme] {
    the page's solid surface colour instead */
 .mermaid-diagram.is-beautiful svg[id^="mmdb-"] .mmd-donut-hole { fill: var(--surface); }
 .mermaid-diagram.is-beautiful svg[id^="mmdb-"] path.pieCircle { stroke: var(--surface) !important; }
+
+/* ------------------------------------------------------------------ boxes */
+/* How the content tags (callout, chart, stat, progress, timeline, hero, faq, embed,
+   search) draw a box in this theme; see themes/default.css. */
+:root {
+  --box-bg: var(--glass);
+  --box-border: 1px solid var(--glass-border);
+  --box-shadow: var(--glass-shadow);
+  --box-blur: var(--glass-blur);
+  --box-fill: color-mix(in srgb, var(--text) 8%, transparent);
+}

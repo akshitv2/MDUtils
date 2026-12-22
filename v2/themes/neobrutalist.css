@@ -634,3 +634,14 @@ html[data-color-scheme] {
 }
 /* outlines in ink, not in the box's colour */
 .mermaid-diagram.is-beautiful svg[id^="mmdb-"] :is(.node, .rough-node) :is(rect, circle, ellipse, polygon, path) { stroke: var(--ink) !important; }
+
+/* ------------------------------------------------------------------ boxes */
+/* How the content tags (callout, chart, stat, progress, timeline, hero, faq, embed,
+   search) draw a box in this theme; see themes/default.css. */
+:root {
+  --box-bg: var(--surface);
+  --box-border: var(--nb-line) solid var(--ink);
+  --box-radius: var(--radius-lg);
+  --box-shadow: var(--nb-shadow);
+  --box-fill: color-mix(in srgb, var(--ink) 8%, var(--surface));
+}

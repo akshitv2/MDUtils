@@ -744,7 +744,9 @@
     for (let i = 1; i < n - 1; i++) {
       const a = P[i - 1], b = P[i], c = P[i + 1];
       const l1 = Math.hypot(b.x - a.x, b.y - a.y), l2 = Math.hypot(c.x - b.x, c.y - b.y);
-      const r = Math.min(curved ? CURVE_RADIUS : RADIUS, l1 / 2, l2 / 2);
+      // a leg of no length (the last one, shortened for the arrowhead): no corner to round
+      if (l1 < 0.01 || l2 < 0.01) { d += ` L${f(b.x)} ${f(b.y)}`; continue; }
+      const r =Math.min(curved ? CURVE_RADIUS : RADIUS, l1 / 2, l2 / 2);
       const p1 = { x: b.x - (b.x - a.x) / l1 * r, y: b.y - (b.y - a.y) / l1 * r };
       const p2 = { x: b.x + (c.x - b.x) / l2 * r, y: b.y + (c.y - b.y) / l2 * r };
       d += ` L${f(p1.x)} ${f(p1.y)} Q${f(b.x)} ${f(b.y)} ${f(p2.x)} ${f(p2.y)}`;

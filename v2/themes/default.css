@@ -119,6 +119,16 @@
   --shadow: 0 1px 2px rgb(15 23 42 / .1);
   --drawer-shadow: 0 12px 32px rgb(15 23 42 / .16);
   --backdrop: rgb(15 23 42 / .32);
+
+  /* Boxes: how the content tags (callout, chart, stat, progress, timeline, hero, faq,
+     embed, the search dialog) draw a box. A theme sets these and every such tag follows.
+     --box-fill is a quiet filled area inside a box (a track, a placeholder). */
+  --box-bg: var(--surface);
+  --box-border: 1px solid var(--border);
+  --box-radius: var(--radius-lg);
+  --box-shadow: 0 1px 2px rgb(15 23 42 / .05);
+  --box-blur: none;
+  --box-fill: var(--hover);
 }
 
 /* ------------------------------------------------------------------ accents */
@@ -1016,6 +1026,15 @@ html.scheme-transition::view-transition-new(root) {
 }
 html.scheme-transition::view-transition-new(root) { z-index: 1; }
 
+/* A theme picked from the palette menu sweeps in diagonally over the old one, which
+   sinks back (js/theme-menu.js draws both). An accent changes at once. */
+html.theme-transition::view-transition-old(root),
+html.theme-transition::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-transition::view-transition-new(root) { z-index: 1; }
+
 /* ------------------------------------------------------------------ narrow screens */
 
 /* tablets and phones: the sidebar becomes a drawer, opened with the header's menu button */
@@ -1153,10 +1172,10 @@ html.scheme-transition::view-transition-new(root) { z-index: 1; }
   .topbar-actions { gap: .25rem; }
 
   /* "Open file" becomes an icon button to leave room for the title */
-  .open-button { width: 34px; padding: 0; justify-content: center; }
+  .topbar .open-button { width: 34px; padding: 0; justify-content: center; }   /* .topbar: beats a theme's .button padding */
   .open-button .icon { display: block; }
   .open-button .button-label { display: none; }
-  .home-button { width: 34px; padding: 0; justify-content: center; }
+  .topbar .home-button { width: 34px; padding: 0; justify-content: center; }
   .home-button .button-label { display: none; }
 
   .markdown-body h1 { font-size: clamp(1.75rem, 1.2rem + 3vw, 2.1rem); }

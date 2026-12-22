@@ -232,3 +232,15 @@ html[data-color-scheme] {
   --mmd-cluster-bg: color-mix(in srgb, var(--accent) 6%, rgb(255 255 255 / .35));
   --mmd-dots: color-mix(in srgb, var(--accent-2) 20%, transparent);
 }
+
+/* ------------------------------------------------------------------ boxes */
+/* How the content tags (callout, chart, stat, progress, timeline, hero, faq, embed,
+   search) draw a box in this theme; see themes/default.css. */
+:root {
+  --box-bg: var(--glass);
+  --box-border: 1px solid var(--glass-border);
+  --box-radius: 18px;
+  --box-shadow: var(--glass-shadow);
+  --box-blur: var(--glass-blur);
+  --box-fill: color-mix(in srgb, var(--text) 10%, transparent);
+}

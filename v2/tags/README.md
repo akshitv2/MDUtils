@@ -10,6 +10,19 @@ tag is a script in this folder, usually with a stylesheet of the same name.
 | `<cards>`, `<card>` | `cards.js`, `cards.css` | boxes side by side, any number to a row |
 | `<steps>`, `<step>` | `steps.js`, `steps.css` | a numbered sequence with bold numbers |
 | `<choices>`, `<choice>` | `choices.js`, `choices.css` | versions of the same content behind tabs |
+| `<terminal>` | `terminal.js`, `terminal.css` | shell commands and output in a terminal window |
+| `<jira>` | `jira.js`, `jira.css` | a small Jira ticket card |
+| `<left-right>`, `<left>`, `<right>` | `left-right.js`, `left-right.css` | two pieces of content side by side |
+| `<callout>`, `> [!NOTE]` | `callout.js`, `callout.css` | a note, tip, warning … box, also from GitHub's alert syntax |
+| `<tooltip>`, `<kbd>` … | `tooltip.js`, `tooltip.css` | a word that explains itself on hover; the shared bubble for `data-tip`; a few safe inline HTML tags |
+| `<chart>` | `chart.js`, `chart.css` | bar, line, area, pie, donut and sparkline charts drawn in SVG |
+| `<stats>`, `<stat>` | `stat.js`, `stat.css` | headline numbers with change arrows and sparklines |
+| `<progress>` | `progress.js`, `progress.css` | progress bars, rings and segmented bars |
+| `<timeline>`, `<event>` | `timeline.js`, `timeline.css` | dated events along a line |
+| `<hero>`, `<features>`, `<feature>` | `hero.js`, `hero.css` | landing-page bands and feature grids |
+| `<faq>`, `<question>` | `faq.js`, `faq.css` | questions that open to their answers |
+| `<embed>` | `embed.js`, `embed.css` | videos, maps, designs, slides and pages in a frame, loaded on click |
+| `<search-box>`, front matter `search` | `search.js`, `search.css` | site search: the header button, the dialog, the in-page field |
 | `<flowchart>`, `<node-n>`, `<arrows>` | `flowchart.js`, `flowchart.css` | card-like nodes joined by arrows, laid out automatically |
 | `<splash>` | `splash.js`, `splash.css` | a showcase opening for a page, across the whole window |
 | ` ```mermaid ` | `mermaid.js`, `mermaid.css` | Mermaid diagrams from code blocks |
@@ -241,7 +254,6 @@ round the nodes in its way. Arrows take the colour of the node they leave and ne
 cross a node; they redraw when the window or a node changes size. A chart wider than
 the page scrolls sideways inside its box.
 
-## splash
 
 A showcase block for the very start of a page, usually an intro page or a website's
 home: a large title, a tagline, buttons and a picture on a decorated background, to set
@@ -391,11 +403,44 @@ the top of the beautiful section of `mermaid.css`. The main ones are:
 | Neobrutalist | blocks of the palette's colours with ink outlines and hard shadows; straight arrows |
 | Retro | bevelled boxes in the accent colours with square corners; stepped arrows |
 | Editorial | thin ink outlines and rules, barely tinted, square corners, no shadows; straight arrows |
+| Report | white boxes with a soft raised shadow, tinted by kind, 3px corners, grey arrows, labels in white chips; no grid |
 | Paper | sketched by hand in ink (Mermaid's hand-drawn look) with earthy washes, square corners and no shadows |
 
 Each has its own dark-mode values. A beautiful diagram's SVG has an id starting with
 `mmdb-`, and its figure has the `is-beautiful` class (and `is-hand-drawn` with
 `handDrawn`).
+
+## Content tags for reports, docs and landing pages
+
+`callout`, `tooltip`, `chart`, `stats`, `progress`, `timeline`, `hero`, `faq`, `embed`
+and `search` are written up for authors in `AI-GUIDE.md` §6, with every attribute. What
+follows is for theme and tag authors.
+
+**Shared box variables.** Their boxes use `--box-bg`, `--box-border`, `--box-radius`,
+`--box-shadow`, `--box-blur` and `--box-fill`, set in `default.css` and in every theme.
+A new theme that sets those six gets reasonable boxes everywhere. Each stylesheet then
+ends with a per-theme section (`html[data-theme="…"] …`) for what the variables can't
+say, such as Neobrutalist ink outlines, Retro title bars or Editorial rules.
+
+**Strict Content-Security-Policy.** None of these tags write `style="…"` into the
+markup:
+- **Sizes** go in SVG attributes (`width="72%"`, `stroke-dasharray`, `pathLength`) or
+  classes (`embed-16x9`, `stats-cols-4`).
+- **Per-element values** are set with the CSS object model after insertion: a stat's
+  icon, a chart's custom colours, a tooltip bubble's position.
+
+| Tag | Markup (main classes) | Behaviour and API |
+|---|---|---|
+| callout | `aside.callout.callout-<type>` > `.callout-head` (`.callout-icon`, `.callout-title`) + `.callout-body`; folded: `details.callout-fold` with `summary.callout-head` | `--co` is the type's colour; a theme can override it per type |
+| tooltip | `span.tooltip[tabindex]` > `.tooltip-text` (hidden, for screen readers); one `.tooltip-bubble` | serves `.tooltip` and any `[data-tip]` element. `--tip-bg`, `--tip-fg`, `--tip-border`, `--tip-radius`, `--tip-shadow`, `--tip-font` style the bubble. `MDView.tooltip.show(el, html)` / `.hide()`. Also passes `<kbd>`, `<sub>`, `<sup>`, `<mark>`, `<ins>`, `<del>`, `<s>`, `<u>`, `<small>`, `<abbr title>` through |
+| chart | `figure.chart.chart-<type>` > `.chart-title`, `.chart-body` (`.chart-plot` svg, `.chart-legend`), `table.chart-table` (hidden), `figcaption` | drawn in the browser at the figure's width; redrawn on resize, theme and scheme change. Palette `--chart-1` … `--chart-8`, plus `--chart-grid`, `--chart-text`, `--chart-radius`. `MDView.chart.parseData(text)`, `.parseNum(s)`, `.draw(figure)` |
+| stats | `.stats-wrap` (a size container) > `.stats.stats-<style>.stats-cols-N` > `.stat` (`.stat-label`, `.stat-icon`, `.stat-value`, `.stat-foot` > `.stat-change.is-good/.is-bad/.is-flat` + `.stat-note`, `svg.stat-spark`) | a theme sets the value's size with `--stat-size`; it shrinks to fit its column. Values count up once when they scroll into view (not with reduced motion, and never when printing) |
+| progress | `.progress.progress-bar` > `.progress-head`, `.progress-track` > `svg` > `rect.progress-fill`; `.progress-ring` > `.progress-ring-box` (svg `.progress-ring-track`, `.progress-ring-fill`, `.progress-ring-value`) | `--pc` (fill), `--track`, `--pb-h` (bar height), `--ring` (ring size) |
+| timeline | `.timeline.tl-<layout>` > `.tl-event.tl-<status>(.tl-reached, .tl-has-icon)` > `.tl-marker` > `.tl-dot` + `.tl-body` (`.tl-date`, `.tl-title`, `.tl-status`, `.tl-content`) | `--tc` (marker colour); `.tl-scroll` wraps horizontal timelines |
+| hero | `section.hero.hero-<tone>.hero-<layout>` > `.hero-inner` (`.hero-text` > `.hero-eyebrow`, `p.hero-title[role=heading]`, `.hero-body`, `.hero-actions` > `a.button.hero-button`; `.hero-media`), `.hero-below`; `.features` > `.feature` (`.feature-icon`, `.feature-title`, `.feature-body`) | the title is not an `<h2>`, so theme heading rules and the headings column leave it alone |
+| faq | `.faq` > `.faq-intro`, `.faq-tools` (`.faq-filter input`, `.faq-toggle`), `.faq-list` > `details.faq-item#faq-<slug>` > `summary.faq-q` (`.faq-num`, `.faq-q-text`, `.faq-chevron`) + `.faq-a`; `.faq-empty` | `single` uses the `name` attribute of `<details>`; a `#faq-…` hash opens its question |
+| embed | `figure.embed.embed-<kind>` > `.embed-frame.embed-<ratio>` (`button.embed-load` until clicked, then `iframe.embed-media`) + `.embed-bar` + `figcaption` | `MDView.embed.identify(url, attrs)` returns the provider, embed address and link |
+| search | `button.search-button` (header), `.search-box-wrap > button.search-box[data-search-open]`, `dialog.search-dialog > .search-panel` (`.search-field`, `.search-status`, `ul.search-results > li.search-result[aria-selected] > a`, `.search-foot`) | `--search-bg`, `--search-blur`, `--search-radius`. Builds the index on first open: fetches every page in `index.yaml` (6 at a time), renders it, and splits it at headings. `MDView.search.open()` / `.close()` / `.find(index, query)` |
 
 ## Adding a tag
 

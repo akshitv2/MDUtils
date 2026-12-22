@@ -4,6 +4,8 @@ site_name: Markdown Viewer Guide
 
 # front matter for every page (a page's own front matter wins)
 icon: book-open
+change-theme: true      # show the palette button, so readers can try the themes
+search: true            # the Search button (Ctrl K); pages are read when it is first opened
 
 nav:
   Welcome: pages/welcome.md
@@ -11,12 +13,23 @@ nav:
     Making a website: pages/guide/website.md
     Themes and accents: pages/guide/themes.md
     A page in another theme: pages/guide/paper.md
+    Search: pages/guide/search.md
   Custom tags:
     Status pills: pages/tags/pills.md
     Flowcharts: pages/tags/flowcharts.md
     Splash pages: pages/tags/splash.md
     Mermaid diagrams: pages/tags/mermaid.md
     Beautiful Mermaid: pages/tags/mermaid-beautiful.md
+    Terminal: pages/tags/terminal.md
+    Jira tickets: pages/tags/jira.md
+    Side by side: pages/tags/left-right.md
+    Callouts and tooltips: pages/tags/callouts.md
+    Charts: pages/tags/charts.md
+    Stats and progress: pages/tags/stats.md
+    Timelines: pages/tags/timeline.md
+    Hero bands: pages/tags/hero.md
+    Questions and answers: pages/tags/faq.md
+    Embeds: pages/tags/embed.md
   Splash gallery:
     Text and a picture: pages/splash/side.md
     Half-page photo: pages/splash/photo.md
@@ -46,4 +59,8 @@ nav:
       Magazine cover: pages/themes/editorial/magazine.md
       Swiss poster: pages/themes/editorial/swiss.md
       Front page: pages/themes/editorial/broadsheet.md
+    Report:
+      Weekly status report: pages/themes/report/status-report.md
+    Paper:
+      A notebook page: pages/themes/paper/notebook.md
   Feature tour: sample.md
