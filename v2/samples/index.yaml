@@ -16,4 +16,5 @@ nav:
     Status pills: pages/tags/pills.md
     Flowcharts: pages/tags/flowcharts.md
     Splash pages: pages/tags/splash.md
+    Mermaid diagrams: pages/tags/mermaid.md
   Feature tour: sample.md

@@ -1,0 +1,82 @@
+/* tags/mermaid.css: Mermaid diagrams (see mermaid.js). Uses the theme's variables. */
+
+.mermaid-diagram {
+  position: relative;
+  margin: 1.4em 0;
+  padding: 0;
+  border: 1px solid var(--border, #e1e6ec);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+}
+
+.mermaid-toolbar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.mermaid-diagram:hover .mermaid-toolbar,
+.mermaid-diagram:focus-within .mermaid-toolbar,
+.mermaid-diagram.show-source .mermaid-toolbar { opacity: 1; }
+@media (hover: none) { .mermaid-toolbar { opacity: 1; } }
+
+.mermaid-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border, #e1e6ec);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--muted, #64748b);
+  font: 500 12px/1.4 var(--font-body, system-ui, sans-serif);
+  cursor: pointer;
+}
+.mermaid-toggle:hover { color: var(--accent, #0ea5e9); border-color: var(--accent, #0ea5e9); }
+.mermaid-toggle svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mermaid-view {
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow-x: auto;
+}
+.mermaid-view svg { max-width: 100%; height: auto; }
+
+/* while the library loads: a soft shimmer the size of a small diagram */
+.mermaid-diagram.is-loading .mermaid-view {
+  min-height: 140px;
+  background: linear-gradient(90deg, transparent, var(--hover, #eceff3), transparent) 0 0 / 50% 100% no-repeat;
+  animation: mermaid-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes mermaid-shimmer { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+
+/* the source: hidden until asked for, or when the diagram cannot be drawn */
+.mermaid-diagram > .code-block { display: none; margin: 0; border: 0; border-top: 1px solid var(--border, #e1e6ec); border-radius: 0 0 10px 10px; }
+.mermaid-diagram.show-source > .code-block,
+.mermaid-diagram.is-error > .code-block { display: block; }
+.mermaid-diagram.is-loading > .code-block { display: none; }
+.mermaid-diagram.show-source .mermaid-view { display: none; }
+.mermaid-diagram.show-source > .code-block { border-top: 0; border-radius: 10px; }
+
+.mermaid-error { display: none; margin: 0; padding: 12px 16px; color: #b42318; font-size: 0.9em; }
+.mermaid-diagram.is-error .mermaid-error { display: block; }
+.mermaid-diagram.is-error .mermaid-view,
+.mermaid-diagram.is-error .mermaid-toolbar { display: none; }
+html[data-color-scheme="dark"] .mermaid-error { color: #f97066; }
+
+@media (prefers-reduced-motion: reduce) { .mermaid-diagram.is-loading .mermaid-view { animation: none; } }
+@media print {
+  .mermaid-toolbar { display: none; }
+  .mermaid-diagram { break-inside: avoid; }
+}

@@ -158,6 +158,7 @@ the list and for how to add one.
 | `<choices>` | `<choices><choice label="HTTPS">…</choice></choices>` | versions of the same content behind tabs |
 | `<flowchart>` | `<flowchart><node-1 title="A">…</node-1><arrows>1 -> 2</arrows></flowchart>` | card-like nodes, laid out automatically and joined by arrows |
 | `<splash>` | `<splash full>` + title, tagline, buttons `</splash>` at the start of a page | a showcase opening across the whole window, above the page and its headings; five flavors |
+| Mermaid | a code block marked ` ```mermaid ` | any [Mermaid](https://mermaid.js.org) diagram, in the theme's colours; Mermaid loads from a CDN on pages that have one |
 
 Block tags hold any Markdown, other tags included, so they nest (a card can hold
 steps, choices or more cards).

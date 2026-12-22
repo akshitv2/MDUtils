@@ -12,6 +12,7 @@ tag is a script in this folder, usually with a stylesheet of the same name.
 | `<choices>`, `<choice>` | `choices.js`, `choices.css` | versions of the same content behind tabs |
 | `<flowchart>`, `<node-n>`, `<arrows>` | `flowchart.js`, `flowchart.css` | card-like nodes joined by arrows, laid out automatically |
 | `<splash>` | `splash.js`, `splash.css` | a showcase opening for a page, across the whole window |
+| ` ```mermaid ` | `mermaid.js`, `mermaid.css` | Mermaid diagrams from code blocks |
 
 ## Writing block tags
 
@@ -294,6 +295,29 @@ browser tab when the page has no other top-level heading first. The parts rise i
 place when the page opens (not with reduced motion), and the splash follows dark mode
 and the theme's accent. On phones the buttons fill the width and the `split` picture
 goes above the text.
+
+## mermaid
+
+Not a tag but a code block: write a [Mermaid](https://mermaid.js.org) diagram in a
+fence marked `mermaid` and the page draws it.
+
+````markdown
+```mermaid
+sequenceDiagram
+  Browser->>Viewer: open a page
+  Viewer-->>Browser: the page, diagrams drawn
+```
+````
+
+Every Mermaid diagram type works (flowchart, sequence, class, state, ER, gantt, pie,
+mindmap, timeline, ...). The library (Mermaid 11) is big, so it is loaded from the
+jsDelivr CDN only when a page has a diagram, once per visit; it needs a connection,
+also in the one-file build. Diagrams take the theme's colours, accent and font, and are
+drawn again when any of those or light/dark mode changes. Hovering over a diagram shows
+a **Source** button that swaps it for its code (with the copy button). A diagram with a
+mistake, or one that cannot be drawn offline, shows its code with the reason above it.
+Diagrams are drawn with Mermaid's `strict` security level, so a document cannot run
+script through one. `MDView.mermaid.redraw()` draws every diagram on the page again.
 
 ## Adding a tag
 
