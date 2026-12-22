@@ -25,7 +25,12 @@
  *
  * <flowchart> attributes
  *   direction   vertical (default: the flow runs down) or horizontal (left to right)
+ *   arrows      square (default: right-angle bends) or curved (S-bends, wide corners)
+ *   spacing     default or compact (smaller nodes, closer together)
  *   title       a name for the chart, read out by screen readers
+ *
+ * Every chart has a full-screen button at its bottom right; full screen is a pan-and-zoom
+ * view with no edges: drag to move, scroll (or pinch) to zoom. See "full screen" below.
  *
  * Nodes: <node-ID> ... </node-ID>, where ID is a number or a name (node-1, node-start).
  * A node holds any Markdown, other tags included, and has:
@@ -312,6 +317,34 @@
       '</div>';
   }
 
+  // arrows="square" (default: right-angle bends) or arrows="curved"
+  function arrowStyle(attrs) {
+    const v = String(attrs.arrows || attrs.lines || attrs.edges || '').trim().toLowerCase();
+    if (['curved', 'curve', 'curvy', 'smooth', 'round', 'rounded', 'bezier'].includes(v) || attrs.curved === true) return 'curved';
+    if (v && !['square', 'rectangular', 'orthogonal', 'angular', 'right-angle', 'straight', 'default'].includes(v)) {
+      warn(`arrows="${v}" is not a style; use square or curved`);
+    }
+    return 'square';
+  }
+
+  // spacing="default" or spacing="compact"
+  function spacing(attrs) {
+    const v = String(attrs.spacing || attrs.density || '').trim().toLowerCase();
+    if (['compact', 'dense', 'tight', 'small'].includes(v) || attrs.compact === true) return 'compact';
+    if (v && !['default', 'normal', 'comfortable', 'regular'].includes(v)) {
+      warn(`spacing="${v}" is not a spacing; use default or compact`);
+    }
+    return 'default';
+  }
+
+  // Lucide's maximize, minimize, minus and plus icons (ISC licence), drawn inline so the
+  // buttons work offline.
+  const SVG_OPEN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const ICON_EXPAND = `${SVG_OPEN} class="fc-icon-expand"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`;
+  const ICON_MINUS = `${SVG_OPEN}><path d="M5 12h14"/></svg>`;
+  const ICON_PLUS = `${SVG_OPEN}><path d="M5 12h14"/><path d="M12 5v14"/></svg>`;
+  const ICON_SHRINK =`${SVG_OPEN} class="fc-icon-shrink"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>`;
+
   function direction(attrs) {
     const v = String(attrs.direction || attrs.dir || attrs.orientation || '').toLowerCase();
     const horizontal = ['horizontal', 'h', 'lr', 'left-right', 'right', 'row'];
@@ -357,14 +390,27 @@
       const described = edges.map((e) =>
         `<li>${h.escapeHtml(name(nodes[e.from]))} to ${h.escapeHtml(name(nodes[e.to]))}${e.label ? ` (${h.escapeHtml(e.label)})` : ''}</li>`);
       const title = str(t.attrs.title);
+      const classes = ['flowchart', `fc-${dir}`];
+      if (arrowStyle(t.attrs) === 'curved') classes.push('fc-curved');
+      if (spacing(t.attrs) === 'compact') classes.push('fc-compact');
 
-      return `<div class="flowchart fc-${dir}" data-toc-skip role="group" aria-label="${h.escapeHtml(title || 'Flowchart')}">` +
+      return `<div class="${classes.join(' ')}" data-toc-skip role="group" aria-label="${h.escapeHtml(title || 'Flowchart')}">` +
         intro +
+        '<div class="fc-frame">' +
         '<div class="fc-scroll">' +
         `<div class="fc-canvas" style="--fc-ranks: ${L.ranks}; --fc-lanes: ${L.lanes}" data-edges="${h.escapeHtml(JSON.stringify(data))}">` +
         '<svg class="fc-edges" aria-hidden="true"></svg>\n' +
         items.join('\n') +
         '\n</div></div>' +
+        '<span class="fc-full-hint" aria-hidden="true">Drag to move · Scroll to zoom · Esc to close</span>' +
+        '<div class="fc-zoom" role="group" aria-label="Zoom">' +
+        `<button type="button" class="fc-zoom-out" aria-label="Zoom out" title="Zoom out (−)">${ICON_MINUS}</button>` +
+        '<button type="button" class="fc-zoom-level" aria-label="Zoom to 100%" title="Actual size">100%</button>' +
+        `<button type="button" class="fc-zoom-in" aria-label="Zoom in" title="Zoom in (+)">${ICON_PLUS}</button>` +
+        '<button type="button" class="fc-zoom-fit" aria-label="Fit to screen" title="Fit to screen (0)">Fit</button>' +
+        '</div>' +
+        `<button type="button" class="fc-full-toggle" aria-label="Show the flowchart full screen" title="Full screen">${ICON_EXPAND}${ICON_SHRINK}</button>` +
+        '</div>' +
         (described.length ? `<ul class="fc-sr">${described.join('')}</ul>` : '') +
         '</div>';
     },
@@ -385,6 +431,7 @@
    */
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const RADIUS = 8;       // rounded corners
+  const CURVE_RADIUS = 26; // rounded corners of curved arrows
   const HEAD = 8;         // arrowhead length
   const LANE = 7;         // spacing between arrows sharing a gap
   const PORT_INSET = 18;  // arrows meet a node at least this far from its corners
@@ -572,8 +619,9 @@
       p.channels = [{ i: 1, axis: 'h' }, { i: 2, axis: 'v' }, { i: 3, axis: 'h' }];
     }
 
-    // 4. arrows sharing a gap and overlapping get their own lanes in it
-    const groups = new Map();
+    // 4. arrows sharing a gap and overlapping get their own lanes in it. Parts of arrows
+    //    within a few pixels of each other count as sharing, and are first lined up.
+    const all = [];
     for (const p of plans) {
       for (const c of p.channels) {
         const a = p.points[c.i], b = p.points[c.i + 1];
@@ -581,12 +629,27 @@
         const lo = c.axis === 'h' ? Math.min(a.x, b.x) : Math.min(a.y, b.y);
         const hi = c.axis === 'h' ? Math.max(a.x, b.x) : Math.max(a.y, b.y);
         if (hi - lo < 1) continue;
-        const key = `${c.axis}${Math.round(coord)}`;
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push({ p, i: c.i, axis: c.axis, coord, lo, hi });
+        all.push({ p, i: c.i, axis: c.axis, coord, lo, hi });
       }
     }
-    for (const segs of groups.values()) {
+    all.sort((a, b) => (a.axis === b.axis ? a.coord - b.coord : a.axis < b.axis ? -1 : 1));
+    const groups = [];
+    for (const s of all) {
+      const g = groups[groups.length - 1];
+      if (g && g[0].axis === s.axis && s.coord - g[g.length - 1].coord < 4) g.push(s);
+      else groups.push([s]);
+    }
+    for (const segs of groups) {
+      if (segs.length < 2) continue;
+      const base = segs[0].coord;
+      for (const s of segs) {
+        const d = base - s.coord;
+        const a = s.p.points[s.i], b = s.p.points[s.i + 1];
+        if (s.axis === 'h') { a.y += d; b.y += d; } else { a.x += d; b.x += d; }
+        s.coord = base;
+      }
+    }
+    for (const segs of groups) {
       if (segs.length < 2) continue;
       segs.sort((a, b) => a.lo - b.lo);
       const lanes = [];
@@ -596,10 +659,25 @@
         s.lane = k;
       }
       if (lanes.length < 2) continue;
-      const room = segs[0].axis === 'h' ? gap.flow : gap.cross;
-      const step = Math.min(LANE, (room - 8) / lanes.length);
+      // The clear space on each side of the gap, up to the nearest node beside the
+      // arrows or the edge of the chart. The lanes are spread across it, around the gap
+      // where there is room, else moved towards the side with more room (the margin
+      // round the chart, rather than a node's edge).
+      const c = segs[0].coord, v = segs[0].axis === 'v';
+      const lo = Math.min(...segs.map((s) => s.lo)), hi = Math.max(...segs.map((s) => s.hi));
+      let below = c, above = (v ? size.w : size.h) - c;
+      for (const n of nodes) {
+        const [a0, a1, c0, c1] = v ? [n.t, n.b, n.l, n.r] : [n.l, n.r, n.t, n.b];
+        if (a0 >= hi || a1 <= lo) continue;
+        if (c1 <= c) below = Math.min(below, c - c1);
+        else if (c0 >= c) above = Math.min(above, c0 - c);
+      }
+      const free0 = c - below + 4, free1 = c + above - 4;
+      const step = Math.max(0, Math.min(LANE, (free1 - free0) / (lanes.length - 1)));
+      const span = step * (lanes.length - 1);
+      const mid = Math.max(free0 + span / 2, Math.min(free1 - span / 2, c));
       for (const s of segs) {
-        const off = (s.lane - (lanes.length - 1) / 2) * step;
+        const off = mid - c + (s.lane - (lanes.length - 1) / 2) * step;
         const a = s.p.points[s.i], b = s.p.points[s.i + 1];
         if (s.axis === 'h') { a.y += off; b.y += off; } else { a.x += off; b.x += off; }
       }
@@ -619,13 +697,31 @@
       }
       p.points = pts;
     }
+
+    // 6. curved arrows: a path that leaves and arrives going the same way, with one jog
+    //    between (four points), can be one smooth S-bend, as long as the box it bends
+    //    within holds no other node
+    for (const p of plans) {
+      p.smooth = false;
+      if (p.points.length !== 4) continue;
+      const [a, b, c, d] = p.points;
+      const sameWay = Math.sign(b.x - a.x) === Math.sign(d.x - c.x) && Math.sign(b.y - a.y) === Math.sign(d.y - c.y);
+      if (!sameWay) continue;
+      const box = { l: Math.min(a.x, d.x), r: Math.max(a.x, d.x), t: Math.min(a.y, d.y), b: Math.max(a.y, d.y) };
+      // (a node only touching the box, such as a neighbour of the target, is fine)
+      p.smooth = !nodes.some((n) => n !== p.S && n !== p.T && n.l < box.r - 2 && n.r > box.l + 2 && n.t < box.b - 2 && n.b > box.t + 2);
+    }
     return plans;
   }
 
   const f = (n) => Math.round(n * 10) / 10;
 
-  // An orthogonal path with rounded corners, ending HEAD short of the last point.
-  function pathData(pts) {
+  /*
+   * An arrow's path, ending HEAD short of the last point, and its arrowhead.
+   * Square: right angles with slightly rounded corners. Curved: an S-bend where the
+   * route allows one (smooth), else wide rounded corners.
+   */
+  function pathData(pts, curved, smooth) {
     const P = pts.map((q) => ({ ...q }));
     const n = P.length;
     const end = P[n - 1], prev = P[n - 2];
@@ -634,19 +730,24 @@
     const tip = { x: end.x, y: end.y };
     P[n - 1] = { x: end.x - ux * (HEAD - 1), y: end.y - uy * (HEAD - 1) };
 
+    const bx = tip.x - ux * HEAD, by = tip.y - uy * HEAD;
+    const head = `M${f(tip.x)} ${f(tip.y)} L${f(bx - uy * 4.5)} ${f(by + ux * 4.5)} L${f(bx + uy * 4.5)} ${f(by - ux * 4.5)} Z`;
+
+    if (curved && smooth && n === 4) {
+      // the two corners are the control points: it leaves and arrives straight on
+      return { d: `M${f(P[0].x)} ${f(P[0].y)} C${f(P[1].x)} ${f(P[1].y)} ${f(P[2].x)} ${f(P[2].y)} ${f(P[3].x)} ${f(P[3].y)}`, head };
+    }
+
     let d = `M${f(P[0].x)} ${f(P[0].y)}`;
     for (let i = 1; i < n - 1; i++) {
       const a = P[i - 1], b = P[i], c = P[i + 1];
       const l1 = Math.hypot(b.x - a.x, b.y - a.y), l2 = Math.hypot(c.x - b.x, c.y - b.y);
-      const r = Math.min(RADIUS, l1 / 2, l2 / 2);
+      const r = Math.min(curved ? CURVE_RADIUS : RADIUS, l1 / 2, l2 / 2);
       const p1 = { x: b.x - (b.x - a.x) / l1 * r, y: b.y - (b.y - a.y) / l1 * r };
       const p2 = { x: b.x + (c.x - b.x) / l2 * r, y: b.y + (c.y - b.y) / l2 * r };
       d += ` L${f(p1.x)} ${f(p1.y)} Q${f(b.x)} ${f(b.y)} ${f(p2.x)} ${f(p2.y)}`;
     }
     d += ` L${f(P[n - 1].x)} ${f(P[n - 1].y)}`;
-
-    const bx = tip.x - ux * HEAD, by = tip.y - uy * HEAD;
-    const head = `M${f(tip.x)} ${f(tip.y)} L${f(bx - uy * 4.5)} ${f(by + ux * 4.5)} L${f(bx + uy * 4.5)} ${f(by - ux * 4.5)} Z`;
     return { d, head };
   }
 
@@ -679,12 +780,13 @@
     svg.setAttribute('width', W);
     svg.setAttribute('height', H);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const curved = fc.classList.contains('fc-curved');
     const frag = document.createDocumentFragment();
-    const labels = [];
+    const drawn = [];
     for (const p of plans) {
       if (p.points.length < 2) continue;
       const pts = horizontal ? p.points.map((q) => ({ x: q.y, y: q.x })) : p.points;
-      const { d, head } = pathData(pts);
+      const { d, head } = pathData(pts, curved, p.smooth);
       const line = document.createElementNS(SVG_NS, 'path');
       line.setAttribute('class', `fc-edge ${p.S.color}${p.e.dashed ? ' fc-dashed' : ''}`);
       line.setAttribute('d', d);
@@ -692,41 +794,75 @@
       tip.setAttribute('class', `fc-arrowhead ${p.S.color}`);
       tip.setAttribute('d', head);
       frag.append(line, tip);
-
-      if (p.e.label) labels.push({ pts, text: p.e.label, color: p.S.color });
+      drawn.push({ p, pts, line });
     }
     svg.replaceChildren(frag);
-    placeLabels(canvas, labels, [...byId.values()].map((n) => n.el));
+
+    // The arrows as straight parts, for placing labels: the route's own parts, or for
+    // curved arrows short parts following the drawn curve.
+    const parts = new Map(drawn.map(({ p, pts, line }) => [p, curved ? sampled(line) : pts]));
+    const lines = [];
+    for (const [p, pts] of parts) for (let i = 0; i + 1 < pts.length; i++) lines.push({ a: pts[i], b: pts[i + 1], own: p });
+    const labels = drawn.filter(({ p }) => p.e.label).map(({ p }) => ({ pts: parts.get(p), text: p.e.label, color: p.S.color, own: p, curved }));
+    placeLabels(canvas, labels, [...byId.values()].map((n) => n.el), lines);
+
+    // keep the full-screen button above the scroll bar, when there is one
+    const scroll = fc.querySelector('.fc-scroll');
+    const frameEl = fc.querySelector('.fc-frame');
+    if (scroll && frameEl) frameEl.style.setProperty('--fc-scrollbar', `${scroll.offsetHeight - scroll.clientHeight}px`);
   }
 
-  // A label goes on a straight part of its arrow, where it covers no node and no other
-  // label: the middle of the longest part if that is clear, else the next best spot;
-  // where nothing is clear, the spot where it covers least.
-  function placeLabels(canvas, labels, nodeEls) {
+  // points every 6px along a drawn path
+  function sampled(path) {
+    const len = path.getTotalLength();
+    const out = [];
+    for (let s = 0; s < len; s += 6) { const q = path.getPointAtLength(s); out.push({ x: q.x, y: q.y }); }
+    const q = path.getPointAtLength(len);
+    out.push({ x: q.x, y: q.y });
+    return out;
+  }
+
+  // A label goes on a straight part of its arrow, where it covers no node, no other label
+  // and no other arrow: the middle of the longest part if that is clear, else the next
+  // best spot. Failing that, a spot clear of nodes and labels; failing that, the spot
+  // where it covers least.
+  function placeLabels(canvas, labels, nodeEls, lines) {
     const taken = nodeEls.map((el) => ({ l: el.offsetLeft, t: el.offsetTop, r: el.offsetLeft + el.offsetWidth, b: el.offsetTop + el.offsetHeight }));
+    const W = canvas.offsetWidth, H = canvas.offsetHeight;
+    // overlap with nodes and placed labels, plus any part outside the chart
     const covered = (box) => taken.reduce((sum, o) =>
-      sum + Math.max(0, Math.min(box.r, o.r + 2) - Math.max(box.l, o.l - 2)) * Math.max(0, Math.min(box.b, o.b + 2) - Math.max(box.t, o.t - 2)), 0);
+      sum + Math.max(0, Math.min(box.r, o.r + 2) - Math.max(box.l, o.l - 2)) * Math.max(0, Math.min(box.b, o.b + 2) - Math.max(box.t, o.t - 2)),
+    (box.r - box.l) * (Math.max(0, 1 - box.t) + Math.max(0, box.b - (H - 1))) + (box.b - box.t) * (Math.max(0, 1 - box.l) + Math.max(0, box.r - (W - 1))));
     const hits = (box) => covered(box) > 0;
-    for (const { pts, text, color } of labels) {
+    const crosses = (box, own) => lines.some(({ a, b, own: o }) => o !== own &&
+      Math.min(a.x, b.x) < box.r + 2 && Math.max(a.x, b.x) > box.l - 2 &&
+      Math.min(a.y, b.y) < box.b + 2 && Math.max(a.y, b.y) > box.t - 2);
+    for (const { pts, text, color, own, curved } of labels) {
       const label = document.createElement('span');
       label.className = `fc-label ${color}`;
       label.textContent = text;
       canvas.append(label);
       const w = label.offsetWidth, h = label.offsetHeight;
       const spots = [];
-      for (let i = 0; i + 1 < pts.length; i++) {
-        const a = pts[i], b = pts[i + 1];
-        const len = Math.hypot(b.x - a.x, b.y - a.y);
-        // every 4px along the part; the middle of a long part scores best
-        const steps = Math.max(2, Math.floor(len / 4));
-        for (let k = 0; k <= steps; k++) {
-          const t = k / steps;
-          spots.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, score: len * (1 - Math.abs(t - 0.5)) });
+      if (curved) {
+        // along the curve; nearest the middle scores best
+        pts.forEach((q, i) => spots.push({ x: q.x, y: q.y, score: 1 - Math.abs(i / (pts.length - 1) - 0.5) }));
+      } else {
+        for (let i = 0; i + 1 < pts.length; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const len = Math.hypot(b.x - a.x, b.y - a.y);
+          // every 4px along the part; the middle of a long part scores best
+          const steps = Math.max(2, Math.floor(len / 4));
+          for (let k = 0; k <= steps; k++) {
+            const t = k / steps;
+            spots.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, score: len * (1 - Math.abs(t - 0.5)) });
+          }
         }
       }
       spots.sort((a, b) => b.score - a.score);
       const box = (q) => ({ l: q.x - w / 2, t: q.y - h / 2, r: q.x + w / 2, b: q.y + h / 2 });
-      const at = spots.find((q) => !hits(box(q))) ||
+      const at = spots.find((q) => !hits(box(q)) && !crosses(box(q), own)) ||
+        spots.find((q) => !hits(box(q))) ||
         spots.reduce((best, q) => (covered(box(q)) < covered(box(best)) ? q : best), spots[0]);
       label.style.left = `${f(at.x)}px`;
       label.style.top = `${f(at.y)}px`;
@@ -769,6 +905,249 @@
     }
     loadIcons(document);
   });
+
+  // ================================================================== full screen
+
+  /*
+   * The button at the bottom right shows the chart full screen (the browser's own full
+   * screen where it allows an element to go full screen; else the chart covers the
+   * window). Full screen is a pan-and-zoom view, like a design tool's canvas: the chart
+   * starts fitted to the screen and can be moved anywhere, with no edges:
+   *   move    drag (mouse, pen or one finger), or the arrow keys (Shift: further)
+   *   zoom    the scroll wheel or a trackpad pinch, around the pointer; two fingers on a
+   *           touch screen; + and - keys; the toolbar's − and + buttons
+   *   reset   0 or the toolbar's Fit button: fit to the screen; the percentage: 100%
+   * Esc or the button again closes it.
+   */
+  let fallbackFrame = null;   // the frame covering the window, where full screen is refused
+
+  const isFull = (frame) => frame.classList.contains('is-full');
+
+  const MIN_ZOOM = 0.1, MAX_ZOOM = 4;
+  const views = new WeakMap();  // frame -> { x, y, s }: the chart's offset and scale
+  const clampZoom = (s) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, s));
+  const partsOf = (frame) => ({ scroll: frame.querySelector('.fc-scroll'), canvas: frame.querySelector('.fc-canvas') });
+
+  function applyView(frame) {
+    const v = views.get(frame);
+    if (!v) return;
+    const { scroll, canvas } = partsOf(frame);
+    canvas.style.transform = `translate(${f(v.x)}px, ${f(v.y)}px) scale(${Math.round(v.s * 1000) / 1000})`;
+    // the dotted background moves and scales with the chart: an endless canvas
+    const dot = 18 * v.s;
+    scroll.style.backgroundSize = `${f(dot)}px ${f(dot)}px`;
+    scroll.style.backgroundPosition = `${f(v.x + dot / 2)}px ${f(v.y + dot / 2)}px`;
+    const level = frame.querySelector('.fc-zoom-level');
+    if (level) level.textContent = `${Math.round(v.s * 100)}%`;
+  }
+
+  // the whole chart on screen (never enlarged), centred, clear of the toolbar
+  function fitView(frame) {
+    const { scroll, canvas } = partsOf(frame);
+    const vw = scroll.clientWidth, vh = scroll.clientHeight;
+    const cw = canvas.offsetWidth || 1, ch = canvas.offsetHeight || 1;
+    const s = clampZoom(Math.min(1, (vw - 32) / cw, (vh - 112) / ch));
+    views.set(frame, { s, x: (vw - cw * s) / 2, y: (vh - ch * s) / 2 });
+    applyView(frame);
+  }
+
+  // zoom by a factor, keeping the point (px, py) of the screen where it is
+  function zoomAt(frame, factor, px, py) {
+    const v = views.get(frame);
+    if (!v) return;
+    const s = clampZoom(v.s * factor);
+    v.x = px - (px - v.x) * (s / v.s);
+    v.y = py - (py - v.y) * (s / v.s);
+    v.s = s;
+    applyView(frame);
+  }
+  const zoomCentre = (frame, factor) => {
+    const { scroll } = partsOf(frame);
+    zoomAt(frame, factor, scroll.clientWidth / 2, scroll.clientHeight / 2);
+  };
+  function panBy(frame, dx, dy) {
+    const v = views.get(frame);
+    if (!v) return;
+    v.x += dx;
+    v.y += dy;
+    applyView(frame);
+  }
+
+  function setFull(frame, on) {
+    frame.classList.toggle('is-full', on);
+    const button = frame.querySelector('.fc-full-toggle');
+    if (button) {
+      button.setAttribute('aria-label', on ? 'Close full screen' : 'Show the flowchart full screen');
+      button.title = on ? 'Close full screen (Esc)' : 'Full screen';
+    }
+    const { scroll, canvas } = partsOf(frame);
+    if (on) {
+      scroll.tabIndex = -1;            // focused, so the keys work
+      scroll.focus({ preventScroll: true });
+      fitView(frame);
+    } else {
+      views.delete(frame);
+      scroll.removeAttribute('tabindex');
+      canvas.style.removeProperty('transform');
+      scroll.style.removeProperty('background-size');
+      scroll.style.removeProperty('background-position');
+    }
+  }
+
+  function openFull(frame) {
+    const request = frame.requestFullscreen || frame.webkitRequestFullscreen;
+    const cover = () => {
+      fallbackFrame = frame;
+      frame.classList.add('is-covering');
+      document.documentElement.classList.add('fc-covered');
+      setFull(frame, true);
+    };
+    if (!request) { cover(); return; }
+    try {
+      const result = request.call(frame);
+      if (result && result.catch) result.catch(cover);
+    } catch { cover(); }
+  }
+
+  function closeFull(frame) {
+    if (frame === fallbackFrame) {
+      fallbackFrame = null;
+      frame.classList.remove('is-covering');
+      document.documentElement.classList.remove('fc-covered');
+      setFull(frame, false);
+      frame.querySelector('.fc-full-toggle')?.focus({ preventScroll: true });
+      return;
+    }
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) exit.call(document);
+  }
+
+  const fullElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  let lastFull = null;
+  const onFullChange = () => {
+    const el = fullElement();
+    if (lastFull && lastFull !== el) {
+      setFull(lastFull, false);
+      lastFull.querySelector('.fc-full-toggle')?.focus({ preventScroll: true });
+    }
+    lastFull = el && el.classList.contains('fc-frame') ? el : null;
+    if (lastFull) setFull(lastFull, true);
+  };
+  document.addEventListener('fullscreenchange', onFullChange);
+  document.addEventListener('webkitfullscreenchange', onFullChange);
+
+  document.addEventListener('click', (e) => {
+    const button = e.target.closest && e.target.closest('.fc-full-toggle, .fc-zoom button');
+    if (!button) return;
+    const frame = button.closest('.fc-frame');
+    if (button.classList.contains('fc-full-toggle')) { if (isFull(frame)) closeFull(frame); else openFull(frame); return; }
+    if (!isFull(frame)) return;
+    if (button.classList.contains('fc-zoom-in')) zoomCentre(frame, 1.25);
+    else if (button.classList.contains('fc-zoom-out')) zoomCentre(frame, 1 / 1.25);
+    else if (button.classList.contains('fc-zoom-fit')) fitView(frame);
+    else if (button.classList.contains('fc-zoom-level')) zoomCentre(frame, 1 / views.get(frame).s);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && fallbackFrame) { closeFull(fallbackFrame); return; }
+    const frame = document.activeElement && document.activeElement.closest && document.activeElement.closest('.fc-frame.is-full');
+    if (!frame || e.ctrlKey || e.metaKey || e.altKey) return;
+    const step = e.shiftKey ? 200 : 50;
+    const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+    if (moves[e.key]) panBy(frame, ...moves[e.key]);
+    else if (e.key === '+' || e.key === '=') zoomCentre(frame, 1.25);
+    else if (e.key === '-' || e.key === '_') zoomCentre(frame, 1 / 1.25);
+    else if (e.key === '0') fitView(frame);
+    else return;
+    e.preventDefault();
+  });
+
+  // The scroll wheel zooms around the pointer. A trackpad pinch arrives as a wheel event
+  // with Ctrl held and small steps, so it zooms faster per step.
+  document.addEventListener('wheel', (e) => {
+    const scroll = e.target.closest && e.target.closest('.fc-frame.is-full .fc-scroll');
+    if (!scroll) return;
+    e.preventDefault();
+    const r = scroll.getBoundingClientRect();
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * r.height : e.deltaY;
+    const factor = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015));
+    zoomAt(scroll.closest('.fc-frame'), factor, e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  // a new document closes a chart covering the window
+  document.addEventListener('mdview:documentchange', () => {
+    if (fallbackFrame) { document.documentElement.classList.remove('fc-covered'); fallbackFrame = null; }
+  });
+
+  // Dragging moves the chart (mouse, pen or one finger); two fingers pinch to zoom and
+  // move it together. A drag starts after a few pixels, so clicks on links and buttons
+  // in nodes still work.
+  let gesture = null;   // { frame, scroll, pointers: Map(id -> {x, y}), start, moved }
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const scroll = e.target.closest('.fc-frame.is-full .fc-scroll');
+    if (!scroll) return;
+    if (e.pointerType !== 'touch' && e.target.closest('a, button, input, select, textarea, summary, label, [contenteditable]')) return;
+    if (!gesture || gesture.scroll !== scroll) {
+      gesture = { frame: scroll.closest('.fc-frame'), scroll, pointers: new Map(), start: { x: e.clientX, y: e.clientY }, moved: false };
+    }
+    gesture.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesture.pointers.size > 1) startMoving(e.pointerId);
+  });
+
+  function startMoving(id) {
+    if (!gesture.moved) {
+      gesture.moved = true;
+      gesture.scroll.classList.add('is-panning');
+      const sel = window.getSelection();
+      if (sel) sel.removeAllRanges();
+    }
+    try { gesture.scroll.setPointerCapture(id); } catch { /* released already */ }
+  }
+
+  document.addEventListener('pointermove', (e) => {
+    if (!gesture || !gesture.pointers.has(e.pointerId)) return;
+    const pts = gesture.pointers;
+    const now = { x: e.clientX, y: e.clientY };
+    if (pts.size === 1) {
+      if (!gesture.moved) {
+        if (Math.hypot(now.x - gesture.start.x, now.y - gesture.start.y) < 4) return;
+        startMoving(e.pointerId);
+      }
+      const last = pts.get(e.pointerId);
+      panBy(gesture.frame, now.x - last.x, now.y - last.y);
+      pts.set(e.pointerId, now);
+    } else {
+      // two fingers: move with their midpoint, zoom with their spread
+      const [a, b] = [...pts.entries()].slice(0, 2);
+      if (e.pointerId !== a[0] && e.pointerId !== b[0]) return;
+      const before = { a: a[1], b: b[1] };
+      pts.set(e.pointerId, now);
+      const after = { a: pts.get(a[0]), b: pts.get(b[0]) };
+      const mid = (p) => ({ x: (p.a.x + p.b.x) / 2, y: (p.a.y + p.b.y) / 2 });
+      const spread = (p) => Math.hypot(p.a.x - p.b.x, p.a.y - p.b.y) || 1;
+      const m0 = mid(before), m1 = mid(after);
+      const r = gesture.scroll.getBoundingClientRect();
+      panBy(gesture.frame, m1.x - m0.x, m1.y - m0.y);
+      zoomAt(gesture.frame, spread(after) / spread(before), m1.x - r.left, m1.y - r.top);
+    }
+    e.preventDefault();
+  });
+
+  const endPointer = (e) => {
+    if (!gesture || !gesture.pointers.has(e.pointerId)) return;
+    gesture.pointers.delete(e.pointerId);
+    if (gesture.pointers.size) return;   // a finger is still down: keep going
+    if (gesture.moved) {
+      gesture.scroll.classList.remove('is-panning');
+      // the click that ends a drag (it follows straight away, if at all) is not a click
+      const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
+      window.addEventListener('click', eat, true);
+      setTimeout(() => window.removeEventListener('click', eat, true), 0);
+    }
+    gesture = null;
+  };
+  document.addEventListener('pointerup', endPointer);
+  document.addEventListener('pointercancel', endPointer);
 
   MDView.flowchart = { redraw: () => document.querySelectorAll('.flowchart').forEach(draw) };
 })(typeof window !== 'undefined' ? window : globalThis);

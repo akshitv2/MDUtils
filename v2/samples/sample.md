@@ -501,9 +501,9 @@ Ongoing documentation of decisions
 </flowchart>
 
 `direction="horizontal"` runs the flow from left to right. Arrows can branch, carry a
-label, and loop back:
+label, and loop back. `arrows="curved"` draws them as curves instead of right angles:
 
-<flowchart direction="horizontal" title="Sign-in check">
+<flowchart direction="horizontal" arrows="curved" title="Sign-in check">
 <node-1 title="Request" icon="globe">A visitor opens a page.</node-1>
 <node-2 title="Signed in?" icon="key-round" color="indigo">Check the session cookie.</node-2>
 <node-3 title="Show the page" icon="circle-check" color="green">Render it for the visitor.</node-3>
@@ -517,10 +517,78 @@ label, and loop back:
 </arrows>
 </flowchart>
 
+A long flow scrolls sideways inside its box. This release pipeline branches into two
+checks, joins again, and loops back twice; the changelog has no arrows, so it comes
+last. `spacing="compact"` packs it tighter. Every chart has a full-screen button at its
+bottom right: full screen, drag to move the chart anywhere, scroll (or pinch) to zoom,
+and press Esc to come back.
+
+<flowchart direction="horizontal" spacing="compact" title="Release pipeline">
+<node-1 title="Commit" >
+</node-1>
+
+<node-2 title="Build" icon="hammer" color="blue" badge="2m">
+Compile and package the app.
+</node-2>
+
+<node-3 title="Unit tests" icon="flask-conical" color="green">
+<pill green>Required</pill>
+
+- 1,240 tests
+- Coverage over 85%
+</node-3>
+
+<node-4 title="Lint" icon="scan-search" color="teal">
+<pill teal>Required</pill>
+
+- Style rules
+- Type checks
+</node-4>
+
+<node-5 title="Code review" icon="git-pull-request" color="purple">
+Two approvals needed.
+
+---
+
+Owner: the team on call
+</node-5>
+
+<node-6 title="Staging" icon="server" color="orange">
+Deploy to the staging cluster.
+</node-6>
+
+<node-7 title="QA sign-off" icon="clipboard-check" color="yellow" badge="1d">
+- Smoke tests
+- Exploratory testing
+</node-7>
+
+<node-8 title="Production" icon="rocket" color="pink">
+<pill pink>Live</pill>
+
+Roll out to 10%, then everyone.
+</node-8>
+
+<node-9 title="Monitor" icon="activity" color="indigo">
+Watch errors and latency for 24 hours.
+</node-9>
+
+<node-10 title="Changelog" icon="scroll-text" color="brown" outline>
+Kept up to date by hand, alongside every step.
+</node-10>
+
+<arrows>
+1 -> 2 -> 3, 4
+3, 4 -> 5
+5 -> 6 -> 7 -> 8 -> 9
+5 ..> 1 : changes requested
+7 ..> 2 : bug found
+</arrows>
+</flowchart>
+
 The syntax, in brief:
 
 ```markdown
-<flowchart direction="vertical">
+<flowchart direction="vertical" arrows="square" spacing="default">
 <node-1 title="Plan" icon="target" color="blue" badge="3">
 <pill blue>Phase 1</pill>
 

@@ -16,7 +16,25 @@
   --fc-node-min: 13rem;       /* three nodes side by side fit the page's text column */
   --fc-node-max: 19rem;
   --fc-dot: color-mix(in srgb, var(--muted) 30%, transparent);
+  --fc-canvas-pad: 1.75rem;   /* round the chart: loops back run here */
+  --fc-node-pad: 1.1rem 1.2rem 1rem;
+  --fc-node-gap: .75rem;      /* between the parts of a node */
+  --fc-icon-size: 2.6rem;
+  --fc-text-size: .9rem;
   margin: 1.5rem 0;
+}
+
+/* spacing="compact": tighter nodes, closer together */
+.flowchart.fc-compact {
+  --fc-flow-gap: 2.25rem;
+  --fc-cross-gap: 1rem;
+  --fc-node-min: 12rem;
+  --fc-node-max: 16rem;
+  --fc-canvas-pad: 1.25rem;
+  --fc-node-pad: .7rem .8rem .65rem;
+  --fc-node-gap: .45rem;
+  --fc-icon-size: 2rem;
+  --fc-text-size: .84rem;
 }
 .flowchart,
 .fc-alone {
@@ -66,8 +84,11 @@ html[data-color-scheme="dark"] .fc-node {
 
 .fc-intro > :first-child { margin-top: 0; }
 
+.fc-frame { position: relative; }
+
 .fc-scroll {
   overflow-x: auto;
+  overflow-y: hidden;            /* sideways only, in the page */
   border: 1px solid var(--border);
   border-radius: var(--radius-lg, 8px);
   background-color: color-mix(in srgb, var(--surface) 50%, var(--bg));
@@ -82,7 +103,7 @@ html[data-color-scheme="dark"] .fc-node {
   display: grid;
   width: 100%;
   min-width: min-content;        /* too narrow: the chart scrolls, it does not squash */
-  padding: 1.75rem;
+  padding: var(--fc-canvas-pad);
   justify-content: center;
   align-items: start;
 }
@@ -135,6 +156,154 @@ html[data-color-scheme="dark"] .fc-node {
   line-height: 1.4;
 }
 
+/* ------------------------------------------------------------------ full screen */
+
+/* The button: shown when the chart is hovered or the button has keyboard focus, so it
+   never sits over the chart's arrows otherwise; on touch screens (no hover) always
+   there, but translucent. */
+.fc-full-toggle {
+  position: absolute;
+  z-index: 3;
+  right: .6rem;
+  bottom: calc(.6rem + var(--fc-scrollbar, 0px));
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--lead);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .08);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--speed, .12s), color var(--speed, .12s), border-color var(--speed, .12s);
+}
+.fc-frame:hover .fc-full-toggle,
+.fc-full-toggle:focus-visible { opacity: 1; }
+.fc-full-toggle:hover { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.fc-full-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: none) { .fc-full-toggle { opacity: .75; } }
+.fc-full-toggle .fc-icon-shrink,
+.fc-frame.is-full .fc-full-toggle .fc-icon-expand { display: none; }
+.fc-frame.is-full .fc-full-toggle .fc-icon-shrink { display: block; }
+
+.fc-full-hint,
+.fc-zoom { display: none; }
+
+/* Full screen: a pan-and-zoom view. The chart is moved and scaled by flowchart.js (a
+   transform on the canvas), so it can go anywhere; nothing scrolls. */
+.fc-frame.is-full {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+}
+.fc-frame.is-covering {           /* where the browser refuses full screen */
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  height: 100dvh;
+}
+html.fc-covered { overflow: hidden; }
+.fc-frame.is-full .fc-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  cursor: grab;
+  touch-action: none;             /* fingers pan and pinch the chart, not the page */
+}
+.fc-frame.is-full .fc-scroll.is-panning { cursor: grabbing; user-select: none; }
+/* nodes at their comfortable width: there is room to pan, so no need to squeeze */
+.fc-frame.is-full .fc-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  min-width: 0;
+  transform-origin: 0 0;
+}
+
+/* the zoom toolbar, beside the close button */
+.fc-frame.is-full .fc-zoom {
+  position: absolute;
+  z-index: 3;
+  right: 4rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: stretch;
+  height: 2.5rem;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 1px 2px rgb(15 23 42 / .08);
+}
+.fc-zoom button {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  padding: 0 .45rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--lead);
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.fc-zoom .fc-zoom-level { min-width: 3.4rem; }
+.fc-zoom button:hover { background: var(--hover); color: var(--accent-text); }
+.fc-zoom button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fc-frame.is-full .fc-full-toggle {
+  right: 1rem;
+  bottom: 1rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  opacity: 1;
+}
+.fc-frame.is-full .fc-full-toggle svg { width: 18px; height: 18px; }
+.fc-frame.is-full .fc-full-hint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 1rem;
+  transform: translateX(-50%);
+  display: block;
+  padding: .3rem .75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--heading) 78%, transparent);
+  color: var(--bg);
+  font-size: .78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: fc-hint 3.2s ease forwards;   /* shows briefly, then gets out of the way */
+}
+@keyframes fc-hint {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@media (hover: none) {
+  .fc-frame.is-full .fc-full-hint { font-size: 0; }
+  .fc-frame.is-full .fc-full-hint::after { content: "Drag to move · Pinch to zoom"; font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-full-toggle { transition: none; }
+}
+
 /* ------------------------------------------------------------------ nodes */
 
 .fc-node {
@@ -144,13 +313,13 @@ html[data-color-scheme="dark"] .fc-node {
   z-index: 1;
   box-sizing: border-box;
   min-width: 0;
-  padding: 1.1rem 1.2rem 1rem;
+  padding: var(--fc-node-pad, 1.1rem 1.2rem 1rem);
   border: 1px solid color-mix(in srgb, var(--fc-solid) 16%, transparent);
   border-radius: 14px;
   background: linear-gradient(150deg, var(--fc-tint), color-mix(in srgb, var(--fc-tint) 45%, var(--surface)));
   box-shadow: var(--fc-shadow);
   color: var(--text);
-  font-size: .9rem;
+  font-size: var(--fc-text-size, .9rem);
   line-height: 1.5;
 }
 .fc-node.fc-outline {
@@ -164,8 +333,8 @@ html[data-color-scheme="dark"] .fc-node {
 .fc-head {
   display: flex;
   align-items: center;
-  gap: .8rem;
-  margin-bottom: .75rem;
+  gap: calc(var(--fc-node-gap, .75rem) + .05rem);
+  margin-bottom: var(--fc-node-gap, .75rem);
 }
 .fc-head:last-child { margin-bottom: 0; }
 
@@ -174,9 +343,9 @@ html[data-color-scheme="dark"] .fc-node {
   flex: none;
   display: grid;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  border-radius: .7rem;
+  width: var(--fc-icon-size, 2.6rem);
+  height: var(--fc-icon-size, 2.6rem);
+  border-radius: calc(var(--fc-icon-size, 2.6rem) * .27);
   background: linear-gradient(145deg, color-mix(in srgb, var(--fc-solid) 88%, #ffffff), var(--fc-solid));
   color: var(--fc-on-solid);
   font-size: 1.05rem;
@@ -190,8 +359,8 @@ html[data-color-scheme="dark"] .fc-icon { background: var(--fc-solid); box-shado
   content: "";
   position: absolute;
   inset: 0;
-  width: 1.3rem;
-  height: 1.3rem;
+  width: calc(var(--fc-icon-size, 2.6rem) / 2);
+  height: calc(var(--fc-icon-size, 2.6rem) / 2);
   margin: auto;
   background: currentColor;
   -webkit-mask: var(--fc-icon) center / contain no-repeat;
@@ -240,7 +409,7 @@ html[data-color-scheme="dark"] .fc-icon { background: var(--fc-solid); box-shado
 .markdown-body .fc-body p { margin: .5rem 0; }
 .markdown-body .fc-body ul:not(.contains-task-list) {
   list-style: none;
-  margin: .65rem 0;
+  margin: calc(var(--fc-node-gap, .75rem) - .1rem) 0;
   padding-left: 0;
 }
 .markdown-body .fc-body ul:not(.contains-task-list) > li {
@@ -270,7 +439,7 @@ html[data-color-scheme="dark"] .fc-icon { background: var(--fc-solid); box-shado
   background: var(--fc-solid);
 }
 .markdown-body .fc-body li ul:not(.contains-task-list) > li { padding-left: 1rem; }
-.markdown-body .fc-body ol { margin: .65rem 0; padding-left: 1.3rem; }
+.markdown-body .fc-body ol { margin: calc(var(--fc-node-gap, .75rem) - .1rem) 0; padding-left: 1.3rem; }
 .markdown-body .fc-body .code-block { margin: .65rem 0; }
 
 .fc-foot {
@@ -278,8 +447,8 @@ html[data-color-scheme="dark"] .fc-icon { background: var(--fc-solid); box-shado
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  margin-top: .9rem;
-  padding-top: .75rem;
+  margin-top: calc(var(--fc-node-gap, .75rem) + .15rem);
+  padding-top: var(--fc-node-gap, .75rem);
   border-top: 1px solid color-mix(in srgb, var(--fc-solid) 20%, transparent);
   color: var(--lead);
   font-size: .8rem;
@@ -305,6 +474,7 @@ html[data-color-scheme="dark"] .fc-icon { background: var(--fc-solid); box-shado
 }
 
 @media print {
+  .fc-full-toggle, .fc-full-hint, .fc-zoom { display: none; }
   .fc-scroll { overflow: visible; background: none; }
   .fc-node { break-inside: avoid; box-shadow: none; }
 }

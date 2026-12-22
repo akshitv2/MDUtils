@@ -184,7 +184,23 @@ Duration: 1–2 weeks
 | `<flowchart>` attribute | |
 |-----------|-|
 | `direction` | `vertical` (default: the flow runs down) or `horizontal` (left to right) |
+| `arrows` | `square` (default: right-angle bends) or `curved` (S-bends and wide corners) |
+| `spacing` | `default` or `compact` (smaller nodes, closer together) |
 | `title` | a name for the chart, read out by screen readers |
+
+**Full screen.** Every chart has a full-screen button at its bottom right. With a
+mouse it appears when the chart is hovered; on a touch screen it is always there,
+translucent. Full screen is a pan-and-zoom view: the chart opens fitted to the screen,
+with nodes at their full width, and has no edges, so you can move it anywhere.
+
+| | Mouse / trackpad | Touch screen | Keys |
+|-|-|-|-|
+| move | drag | drag with one finger | arrow keys (Shift: further) |
+| zoom | scroll wheel or pinch, around the pointer | pinch with two fingers | `+` and `-` |
+| reset | Fit button (fit to screen), percentage (100%) | the same | `0` (fit) |
+
+Zoom goes from 10% to 400%. Esc or the button closes it. Where a browser does not let
+a page go full screen (an iPhone), the chart covers the window instead.
 
 **Nodes** are `<node-1>` … `<node-n>`; the part after `node-` is the node's name, a
 number or a word (`<node-start>`). A node holds any Markdown and other tags.
