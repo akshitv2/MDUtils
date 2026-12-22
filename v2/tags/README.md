@@ -11,6 +11,7 @@ tag is a script in this folder, usually with a stylesheet of the same name.
 | `<steps>`, `<step>` | `steps.js`, `steps.css` | a numbered sequence with bold numbers |
 | `<choices>`, `<choice>` | `choices.js`, `choices.css` | versions of the same content behind tabs |
 | `<flowchart>`, `<node-n>`, `<arrows>` | `flowchart.js`, `flowchart.css` | card-like nodes joined by arrows, laid out automatically |
+| `<splash>` | `splash.js`, `splash.css` | a showcase opening for a page, across the whole window |
 
 ## Writing block tags
 
@@ -238,6 +239,61 @@ from. Loops are allowed: an arrow back up the flow leaves its node by the side a
 round the nodes in its way. Arrows take the colour of the node they leave and never
 cross a node; they redraw when the window or a node changes size. A chart wider than
 the page scrolls sideways inside its box.
+
+## splash
+
+A showcase block for the very start of a page, usually an intro page or a website's
+home: a large title, a tagline, buttons and a picture on a decorated background, to set
+the page apart from the rest of the documentation. At the start of a page it is shown
+across the whole window, above the page and its headings column, and its headings are
+left out of that column. Anywhere else it is shown in place, as a banner.
+
+```markdown
+<splash flavor="aurora" height="full">
+![Logo](logo.svg)
+
+<pill blue>v2.0 is out</pill>
+
+# Notebook
+
+> Write it down once, find it forever.
+
+Plain Markdown files, a fast viewer and no build step.
+
+- Works offline
+- Themes and dark mode
+
+[Get started](guide/install.md) [GitHub](https://github.com/)
+</splash>
+```
+
+The body is ordinary Markdown, and each part is recognised by what it is:
+
+| You write | It becomes |
+|-----------|------------|
+| an image alone in a paragraph | the logo above the title (`split`: the picture beside the text) |
+| `![background](picture.jpg)` or `![background](#1e1b4b)` | the background, a picture or a colour (`bg` and `color` work as the alt text too); on a dark colour the text turns light |
+| pills alone in a paragraph, before the title | a badge above the title |
+| the first heading, any level | the title, large; `*emphasis*` in it takes the accent colour |
+| a blockquote | the tagline |
+| a bulleted list | features: a row of ticked chips |
+| a paragraph of nothing but links (spaces, `·` or `\|` between them) | buttons: the first filled, the rest outlined |
+| `<cards>` | feature cards in a row under the rest |
+| anything else (text, code, other tags) | shown as written |
+
+| Attribute | |
+|-----------|-|
+| `flavor` | `aurora` (default: soft glows in the accent colour that drift slowly, over a faint grid), `split` (text on the left, picture on the right), `spotlight` (always dark: a beam of light and a grid), `minimal` (the page's colours, a dot grid, an accent rule over the title), `image` (a picture behind a dark veil). `style` and `variant` work too. |
+| `height` | `half` (default: at least half the window), `full` (the whole window under the header, with an arrow down to the page), `auto` (as tall as its content) |
+| `align` | `center` (default) or `left` (the default for `split`) |
+| `color` | an accent for this splash only: a pill colour name or a `#hex` colour. Without it, the theme's accent. |
+| `image` | the picture: `image`'s background, `split`'s side picture. `image="..."` with no flavor means `image`. |
+
+Values also work as bare words: `<splash spotlight full>`. The title is used for the
+browser tab when the page has no other top-level heading first. The parts rise into
+place when the page opens (not with reduced motion), and the splash follows dark mode
+and the theme's accent. On phones the buttons fill the width and the `split` picture
+goes above the text.
 
 ## Adding a tag
 

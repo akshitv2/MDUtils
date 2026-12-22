@@ -120,6 +120,7 @@ the list and for how to add one.
 | `<steps>` | `<steps><step title="Install">…</step></steps>` | a numbered sequence with bold numbers |
 | `<choices>` | `<choices><choice label="HTTPS">…</choice></choices>` | versions of the same content behind tabs |
 | `<flowchart>` | `<flowchart><node-1 title="A">…</node-1><arrows>1 -> 2</arrows></flowchart>` | card-like nodes, laid out automatically and joined by arrows |
+| `<splash>` | `<splash full>` + title, tagline, buttons `</splash>` at the start of a page | a showcase opening across the whole window, above the page and its headings; five flavors |
 
 Block tags hold any Markdown, other tags included, so they nest (a card can hold
 steps, choices or more cards).

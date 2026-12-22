@@ -1,0 +1,439 @@
+/*
+ * tags/splash.css: styles for the <splash> tag (tags/splash.js).
+ *
+ * .splash.splash-<flavor>.splash-<height>.splash-<align>   the block; also
+ *   .splash-dark (light text: spotlight, image, a dark background colour),
+ *   .splash-with-visual (split, with a picture), .splash-colored (its own accent)
+ *   > .splash-decor (three spans: glows / beams; decoration only)
+ *   > .splash-inner > .splash-main  (.splash-media, .splash-badge, .splash-title,
+ *                                    .splash-tagline, .splash-text, .splash-features,
+ *                                    .splash-actions > .splash-button(-primary|-secondary))
+ *                   > .splash-visual (split: the picture)
+ *                   > .splash-extra  (cards)
+ *   > .splash-scroll (full height: the arrow down)
+ * .splash-host holds the splash that starts a page, above the page and its headings.
+ *
+ * Variables: --splash-accent (default: the theme's --accent), --splash-accent-2 (a
+ * second hue for gradients), --splash-bg, --splash-image.
+ */
+
+/* ------------------------------------------------------------------ the block */
+
+.splash {
+  --splash-accent: var(--accent, #0ea5e9);
+  --splash-accent-2: color-mix(in oklab, var(--splash-accent) 55%, #ec4899);
+  --splash-on-accent: var(--on-accent, #fff);
+  --splash-bg: var(--surface, #fff);
+  --splash-title: var(--heading, #0f172a);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(3rem, 7vh, 5.5rem) var(--page-pad, 2rem);
+  background: var(--splash-bg);
+  color: var(--lead, #475569);
+}
+/* a second hue next to the accent, where the browser can work one out */
+@supports (color: oklch(from red l c h)) {
+  .splash:not(.splash-colored) { --splash-accent-2: oklch(from var(--splash-accent) calc(l + .04) c calc(h + 55)); }
+  .splash-colored { --splash-accent-2: oklch(from var(--splash-accent) calc(l + .04) c calc(h + 55)); }
+}
+
+.splash-half { min-height: max(22rem, 52svh); }
+.splash-full { min-height: calc(100svh - var(--header-height, 56px)); padding-bottom: 5rem; }
+
+/* the splash that starts a page: the whole width, above the page and its headings */
+.splash-host.markdown-body { max-width: none; }
+.splash-host > .splash { border-bottom: 1px solid var(--border, #e1e6ec); }
+
+/* anywhere else: a banner inside the page */
+.content .splash {
+  min-height: 0;
+  margin: 2rem 0;
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--border, #e1e6ec);
+  border-radius: 14px;
+}
+.content .splash-full { padding-bottom: 3rem; }
+.content .splash-scroll { display: none; }
+
+.splash-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+.splash-main { display: flex; flex-direction: column; align-items: flex-start; }
+.splash-center .splash-main { align-items: center; text-align: center; }
+.splash-center .splash-main > * { margin-inline: auto; }
+
+/* ------------------------------------------------------------------ its parts */
+
+.splash-media { margin-bottom: 1.5rem; line-height: 0; }
+.markdown-body .splash-media img {
+  width: auto;
+  max-width: min(100%, 22rem);
+  max-height: 7rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.splash-badge { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
+.splash-badge .pill { box-shadow: 0 0 0 4px color-mix(in srgb, var(--splash-accent) 12%, transparent); }
+
+.markdown-body .splash .splash-title {
+  margin: 0 0 .9rem;
+  padding: 0;
+  border: 0;
+  color: var(--splash-title);
+  font-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.4rem);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+.markdown-body .splash .splash-title em { color: var(--splash-accent); font-style: normal; }
+
+/* a title in the accent colours (aurora, split, spotlight) */
+.splash-aurora .splash-title,
+.splash-split .splash-title,
+.splash-spotlight .splash-title {
+  background: linear-gradient(115deg, var(--splash-title) 15%, var(--splash-accent) 55%, var(--splash-accent-2) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  padding-bottom: .06em !important;   /* room for descenders inside the clipped text */
+}
+.splash-split .splash-title { background-image: linear-gradient(115deg, var(--splash-accent) 10%, var(--splash-accent-2) 80%); }
+.splash-spotlight .splash-title { background-image: linear-gradient(180deg, #fff 35%, color-mix(in srgb, var(--splash-accent) 45%, #fff)); }
+
+.splash-tagline {
+  max-width: 40rem;
+  margin-bottom: 1rem;
+  color: var(--splash-title);
+  font-size: clamp(1.2rem, 1rem + .9vw, 1.6rem);
+  font-weight: 500;
+  letter-spacing: -.015em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.markdown-body .splash-tagline p { margin: 0; }
+.markdown-body .splash-tagline p + p { margin-top: .5rem; }
+
+.splash-text { max-width: 38rem; font-size: 1.08rem; line-height: 1.65; }
+.markdown-body .splash-text p { margin: 0 0 .75rem; }
+.markdown-body .splash-main > .code-block,
+.markdown-body .splash-main > pre { width: min(100%, 34rem); margin: .5rem 0 .75rem; text-align: left; }
+
+/* features: a row of ticked chips */
+.markdown-body .splash-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  max-width: 44rem;
+  margin: .75rem 0 .25rem;
+  padding: 0;
+  list-style: none;
+}
+.splash-center .splash-features { justify-content: center; }
+.markdown-body .splash-features > li {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  margin: 0;
+  padding: .32rem .8rem .32rem .55rem;
+  border: 1px solid color-mix(in srgb, var(--splash-accent) 22%, var(--border, #e1e6ec));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface, #fff) 72%, transparent);
+  color: var(--text, #1f2937);
+  font-size: .9rem;
+  line-height: 1.3;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.markdown-body .splash-features > li::before {
+  content: "";
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 70% no-repeat,
+    var(--splash-accent);
+}
+.markdown-body .splash-features li > p { margin: 0; }
+
+/* buttons */
+.splash-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.splash-center .splash-actions { justify-content: center; }
+.markdown-body .splash a.splash-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .72rem 1.4rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.markdown-body .splash a.splash-button:hover { transform: translateY(-1px); }
+.markdown-body .splash a.splash-button-primary {
+  background: var(--splash-accent);
+  color: var(--splash-on-accent);
+  box-shadow: 0 8px 24px -10px var(--splash-accent);
+}
+.markdown-body .splash a.splash-button-primary::after { content: "\2192"; transition: transform .15s ease; }
+.markdown-body .splash a.splash-button-primary:hover { box-shadow: 0 12px 28px -10px var(--splash-accent); }
+.markdown-body .splash a.splash-button-primary:hover::after { transform: translateX(3px); }
+.markdown-body .splash a.splash-button-secondary {
+  border-color: var(--border, #e1e6ec);
+  background: color-mix(in srgb, var(--surface, #fff) 80%, transparent);
+  color: var(--heading, #0f172a);
+}
+.markdown-body .splash a.splash-button-secondary:hover { border-color: color-mix(in srgb, var(--splash-accent) 50%, var(--border, #e1e6ec)); }
+
+/* cards under the rest: a feature row */
+.splash-extra { width: 100%; margin-top: 3rem; text-align: left; }
+.markdown-body .splash-extra .card {
+  background: color-mix(in srgb, var(--surface, #fff) 70%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: transform .2s ease, border-color .2s ease;
+}
+.markdown-body .splash-extra .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--splash-accent) 40%, var(--border, #e1e6ec)); }
+.markdown-body .splash-extra .cards { margin: 0; }
+
+/* the arrow down (full height) */
+.splash-scroll {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 1px solid var(--border, #e1e6ec);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface, #fff) 75%, transparent);
+  color: var(--muted, #64748b);
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: splash-bob 2.4s ease-in-out infinite;
+}
+.splash-scroll:hover { color: var(--splash-accent); border-color: var(--splash-accent); }
+.splash-scroll svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes splash-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 5px; } }
+
+/* ------------------------------------------------------------------ decoration */
+
+.splash-decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.splash-decor > span { position: absolute; display: block; }
+
+/* aurora: three soft glows that drift slowly */
+.splash-aurora .splash-decor > span {
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: .32;
+  animation: splash-drift 22s ease-in-out infinite alternate;
+}
+.splash-aurora .splash-decor > span:nth-child(1) { top: -28vmax; left: -10vmax; background: var(--splash-accent); }
+.splash-aurora .splash-decor > span:nth-child(2) { top: -20vmax; right: -14vmax; background: var(--splash-accent-2); animation-delay: -7s; animation-duration: 26s; }
+.splash-aurora .splash-decor > span:nth-child(3) { bottom: -34vmax; left: 30%; background: color-mix(in oklab, var(--splash-accent) 50%, var(--splash-accent-2)); opacity: .2; animation-delay: -13s; }
+.splash-aurora .splash-decor::after {   /* a faint grid that fades out from the middle */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--splash-title) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--splash-title) 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 20%, transparent 75%);
+}
+@keyframes splash-drift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(6vmax, 4vmax) scale(1.15); }
+}
+
+/* split: the text on the left, the picture on the right, in a glow */
+.splash-split .splash-inner { max-width: var(--page-width, 72rem); }
+.splash-split.splash-with-visual .splash-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  align-items: center;
+  gap: 2rem 4rem;
+}
+.splash-split .splash-extra { grid-column: 1 / -1; }
+.splash-visual { position: relative; display: grid; place-items: center; min-height: 14rem; }
+.splash-visual::before {
+  content: "";
+  position: absolute;
+  width: min(100%, 20rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--splash-accent) 30%, var(--splash-accent-2));
+  filter: blur(64px);
+  opacity: .45;
+}
+.splash-visual .splash-media { position: relative; margin: 0; }
+.markdown-body .splash-visual .splash-media img { max-width: min(100%, 22rem); max-height: 20rem; filter: drop-shadow(0 18px 30px rgb(15 23 42 / .18)); }
+.splash-split .splash-decor > span:nth-child(1) {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 50% 60% at 85% 50%, color-mix(in srgb, var(--splash-accent) 12%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 0% 0%, color-mix(in srgb, var(--splash-accent-2) 8%, transparent), transparent 70%);
+}
+
+/* spotlight: dark, a beam from above, a grid on the floor */
+.splash-spotlight { --splash-bg: color-mix(in oklab, #05070d 90%, var(--splash-accent)); }
+.splash-spotlight .splash-decor > span:nth-child(1) {   /* the beam */
+  top: -30%;
+  left: 50%;
+  width: min(1100px, 140%);
+  height: 120%;
+  background: radial-gradient(ellipse 50% 55% at 50% 0%, color-mix(in srgb, var(--splash-accent) 55%, transparent), transparent 70%);
+  transform: translateX(-50%);
+  animation: splash-pulse 7s ease-in-out infinite;
+}
+.splash-spotlight .splash-decor > span:nth-child(2) {   /* the grid */
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / .07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / .07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 10%, transparent 75%);
+}
+.splash-spotlight .splash-decor > span:nth-child(3) {   /* a line of light along the bottom */
+  right: 10%;
+  bottom: 0;
+  left: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--splash-accent), var(--splash-accent-2), transparent);
+}
+@keyframes splash-pulse { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+
+/* minimal: the page's own colours, a fine dot grid, an accent rule above the title */
+.splash-minimal { --splash-bg: var(--bg, #f6f8fa); }
+.splash-minimal .splash-decor > span:nth-child(1) {
+  inset: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--splash-title) 16%, transparent) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000, transparent 85%);
+}
+.splash-minimal .splash-title::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 4px;
+  margin: 0 0 1.25rem;
+  border-radius: 2px;
+  background: var(--splash-accent);
+}
+.splash-minimal.splash-center .splash-title::before { margin-inline: auto; }
+
+/* image: a picture behind a dark veil */
+.splash-image,
+.splash-has-image {
+  background:
+    linear-gradient(180deg, rgb(2 6 23 / .45), rgb(2 6 23 / .78)),
+    var(--splash-image, none) center / cover no-repeat,
+    color-mix(in oklab, #05070d 88%, var(--splash-accent));
+}
+
+/* ------------------------------------------------------------------ light text */
+
+/* On a dark splash the theme's own colours are swapped for light ones, so anything in
+   it (cards, pills, code) reads well. */
+.splash-dark {
+  --splash-title: #ffffff;
+  --heading: #ffffff;
+  --text: rgb(255 255 255 / .86);
+  --lead: rgb(255 255 255 / .74);
+  --muted: rgb(255 255 255 / .6);
+  --border: rgb(255 255 255 / .16);
+  --surface: rgb(255 255 255 / .06);
+  --hover: rgb(255 255 255 / .1);
+  --code-bg: rgb(255 255 255 / .1);
+  --code-text: #e2e8f0;
+  --accent-text: color-mix(in srgb, var(--splash-accent) 55%, #fff);
+  color: var(--lead);
+  color-scheme: dark;
+}
+.splash-dark .splash-features > li { background: rgb(255 255 255 / .06); }
+.markdown-body .splash-dark a.splash-button-secondary { background: rgb(255 255 255 / .08); color: #fff; }
+.markdown-body .splash-dark a.splash-button-secondary:hover { background: rgb(255 255 255 / .14); }
+.splash-dark .splash-scroll { background: rgb(255 255 255 / .08); }
+.splash-host > .splash-dark { border-bottom-color: transparent; }
+
+/* a background colour of the author's choice: no glows over it */
+.splash-custom-bg .splash-decor > span { opacity: .18; }
+
+/* ------------------------------------------------------------------ dark mode */
+
+html[data-color-scheme="dark"] .splash-aurora .splash-decor > span { opacity: .26; }
+html[data-color-scheme="dark"] .splash-aurora .splash-decor > span:nth-child(3) { opacity: .14; }
+html[data-color-scheme="dark"] .splash-visual::before { opacity: .35; }
+html[data-color-scheme="dark"] .markdown-body .splash-visual .splash-media img { filter: drop-shadow(0 18px 30px rgb(0 0 0 / .45)); }
+
+/* ------------------------------------------------------------------ entrance */
+
+/* the parts rise into place one after another */
+.splash-main > *,
+.splash-visual,
+.splash-extra { animation: splash-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+.splash-main > :nth-child(2) { animation-delay: .06s; }
+.splash-main > :nth-child(3) { animation-delay: .12s; }
+.splash-main > :nth-child(4) { animation-delay: .18s; }
+.splash-main > :nth-child(5) { animation-delay: .24s; }
+.splash-main > :nth-child(n + 6) { animation-delay: .3s; }
+.splash-visual { animation-delay: .15s; }
+.splash-extra { animation-delay: .35s; }
+@keyframes splash-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* ------------------------------------------------------------------ narrow screens */
+
+@media (max-width: 900px) {
+  .splash-split.splash-with-visual .splash-inner { grid-template-columns: minmax(0, 1fr); }
+  .splash-split .splash-visual { order: -1; min-height: 0; }
+  .markdown-body .splash-visual .splash-media img { max-height: 9rem; }
+}
+@media (max-width: 600px) {
+  .splash { padding: 2.75rem 1.25rem; }
+  .splash-half { min-height: 0; }
+  .splash-full { padding-bottom: 4.5rem; }
+  .splash-text { font-size: 1rem; }
+  .splash-actions { width: 100%; }
+  .markdown-body .splash a.splash-button { flex: 1 1 auto; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash *,
+  .splash-main > *,
+  .splash-visual,
+  .splash-extra,
+  .splash-scroll { animation: none !important; }
+}
+
+@media print {
+  .splash { min-height: 0 !important; padding: 1.5rem 0; background: none !important; color: #000; }
+  .splash-decor,
+  .splash-scroll,
+  .splash-actions { display: none; }
+  .splash-title { background: none !important; color: #000 !important; }
+}

@@ -40,7 +40,7 @@
  *
  *   helpers: { parseBlocks(lines), renderBlocks(tokens), renderInline(text),
  *              escapeHtml(text), slug(text), readBlockTag(lines, i, name),
- *              parseAttrs(text) }
+ *              parseAttrs(text), resolveUrl(url, 'link' | 'image') }
  *
  * Block tags (the shape most custom tags take) have a shortcut:
  *   MDView.markdown.blockTag({
@@ -343,6 +343,9 @@
         renderInline: (text) => this._inline(text, ctx, false),
         escapeHtml,
         slug: (text) => ctx.slugger.slug(text),
+        // a URL from the document, resolved like a link or image in it and made safe
+        // (javascript: and the like become "#"); not HTML-escaped
+        resolveUrl: (url, kind = 'link') => safeUrl(ctx.resolveUrl(String(url).trim(), kind), kind),
         readBlockTag,
         parseAttrs,
       };

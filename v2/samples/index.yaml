@@ -15,4 +15,5 @@ nav:
   Custom tags:
     Status pills: pages/tags/pills.md
     Flowcharts: pages/tags/flowcharts.md
+    Splash pages: pages/tags/splash.md
   Feature tour: sample.md

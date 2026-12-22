@@ -25,6 +25,9 @@
  *                                            .home-button: a link, for websites only),
  *                                            .scroll-progress (reading
  *                                            progress; JS sets --scroll-progress 0…1 on html)
+ *   .splash-host                             above .layout: a <splash> that starts the
+ *                                            document, across the whole width (html gets
+ *                                            .has-splash; tags/splash.css styles it)
  *   .layout                                  holds .sidebar and .content
  *   .sidebar > .toc-panel > .toc > .toc-list > .toc-item
  *                                            one per heading; .toc-level-1 … .toc-level-6;

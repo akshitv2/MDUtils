@@ -29,6 +29,7 @@
   <script src="tags/steps.js" defer></script>
   <script src="tags/choices.js" defer></script>
   <script src="tags/flowchart.js" defer></script>
+  <script src="tags/splash.js" defer></script>
   <script src="js/doc-icon.js" defer></script>
   <script src="js/site.js" defer></script>
   <script src="js/theme-menu.js" defer></script>
@@ -72,6 +73,10 @@
     </div>
     <div class="scroll-progress" aria-hidden="true"></div>
   </header>
+
+  <!-- a <splash> that starts the document is moved here (js/app.js): across the whole
+       width, above the page and its headings -->
+  <div class="splash-host markdown-body" id="splash" hidden></div>
 
   <div class="layout">
     <aside class="sidebar" id="sidebar">

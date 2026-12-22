@@ -44,6 +44,7 @@
     siteNav: document.getElementById('site-nav'),
     brand: document.querySelector('.brand'),
     homeButton: document.getElementById('home-button'),
+    splash: document.getElementById('splash'),
     title: document.getElementById('doc-title'),
     source: document.getElementById('doc-source'),
     version: document.getElementById('app-version'),
@@ -124,6 +125,17 @@
     show(await file.text(), { name: file.name, baseUrl: null });
   }
 
+  // A <splash> (tags/splash.js) that starts the document leaves the article for the
+  // space above the layout: across the whole width, before the page and its headings
+  // column, which leaves its headings out. Further down it stays where it is, as a banner.
+  function placeSplash() {
+    const first = els.doc.firstElementChild;
+    const splash = first && first.matches('[data-splash]') ? first : null;
+    els.splash.replaceChildren(...(splash ? [splash] : []));
+    els.splash.hidden = !splash;
+    root.classList.toggle('has-splash', !!splash);
+  }
+
   // the website's front matter for every page (empty without a website)
   const siteDefaults = () => (state.site && state.site.defaults) || Object.create(null);
 
@@ -170,9 +182,12 @@
     setTocSide(meta);
     els.doc.innerHTML = html;
     enhanceCodeBlocks();
+    placeSplash();
     setSource(source.name);
 
-    const h1 = els.doc.querySelector('h1');
+    // the title: the first top-level heading (the splash's comes first), else the
+    // splash's title, else the file's name
+    const h1 = els.splash.querySelector('h1') || els.doc.querySelector('h1') || els.splash.querySelector('.splash-title');
     setTitle(h1 ? plainText(h1) : source.name);
 
     buildToc();
@@ -279,6 +294,7 @@
         ${reason}
         ${action}
       </div>`;
+    placeSplash();   // none: the previous document's goes
     els.toc.replaceChildren();
     state.headings = [];
     state.syncHash = false;
