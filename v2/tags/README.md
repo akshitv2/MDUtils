@@ -284,10 +284,10 @@ The body is ordinary Markdown, and each part is recognised by what it is:
 
 | Attribute | |
 |-----------|-|
-| `flavor` | `aurora` (default: soft glows in the accent colour that drift slowly, over a faint grid), `split` (the text beside a picture, a logo or drawing, in a soft glow), `photo` (a tall picture fills one half edge to edge, the text the other), `cover` (a calm picture across the splash, shaded behind the text only; light or dark text to suit the picture), `poster` (a busy picture and a huge title in `difference` blending: each letter shows the opposite colours of what is under it), `solid` (a solid colour, the accent by default; the picture large in the middle, the text under it), `spotlight` (always dark: a beam of light and a grid), `minimal` (the page's colours, a dot grid, an accent rule over the title), `image` (a picture behind a dark veil). `style` and `variant` work too. |
+| `flavor` | `aurora` (default: soft glows in the accent colour that drift slowly, over a faint grid), `split` (the text beside a picture, a logo or drawing, in a soft glow), `photo` (a tall picture fills one half edge to edge, the text the other), `cover` (a calm picture across the splash, shaded behind the text only; light or dark text to suit the picture), `poster` (a busy picture and a huge title in `difference` blending: each letter shows the opposite colours of what is under it), `solid` (a solid colour, the accent by default; the picture large in the middle, the text under it), `glass` (the text on a pane of frosted glass, over glossy orbs of the accent colours that drift behind it, or over a picture from `image=` / `![background](url)`, softened by the blur), `spotlight` (always dark: a beam of light and a grid), `minimal` (the page's colours, a dot grid, an accent rule over the title), `image` (a picture behind a dark veil). Made for the newer themes, but working in all of them: `fluted` and `prism` (SuperGlass), `soft` and `controls` (Neumorphic), `brutal` and `bento` (Neobrutalist), `vapor`, `window` and `arcade` (Retro), `magazine`, `swiss` and `broadsheet` (Editorial); see below. `style` and `variant` work too. |
 | `height` | `half` (default: at least half the window), `full` (the whole window under the header, with an arrow down to the page), `auto` (as tall as its content) |
-| `align` | `center` or `left` (the default for `split`, `photo` and `cover`) |
-| `side` | `right` (default) or `left`: where the picture goes in `split` and `photo` |
+| `align` | `center` or `left` (the default for `split`, `photo`, `cover`, `prism`, `controls`, `brutal`, `bento`, `magazine` and `swiss`) |
+| `side` | `right` (default) or `left`: where the picture goes in `split`, `photo` and `brutal` |
 | `text` | `cover` only: `auto` (default: the picture's brightness behind the text is measured, and the text is light on a dark shade or dark on a pale one), `light` or `dark`. A picture from another site that does not allow reading it keeps light text. |
 | `color` | an accent for this splash only: a pill colour name or a `#hex` colour. Without it, the theme's accent. |
 | `image` | the picture: the background of `image`, `cover` and `poster`; the side picture of `split` and `photo`. `image="..."` with no flavor means `image`. |
@@ -301,7 +301,31 @@ browser tab when the page has no other top-level heading first. The parts rise i
 place when the page opens (not with reduced motion), and the splash follows dark mode
 and the theme's accent. On phones the buttons fill the width and the `split` and `photo`
 pictures go above the text. The sample site's "Splash gallery" has a page for each of
-`split`, `photo`, `cover`, `poster` and `solid`.
+`split`, `photo`, `cover`, `poster` and `solid`, and its "Glass gallery" three `glass`
+splashes: over orbs, over a picture and left-aligned.
+
+### Flavors for the newer themes
+
+Each of these is styled in its own stylesheet (`splash-<theme>.css`, loaded by
+`splash.js`) and fits its theme best, but works in any theme. Their decorations are
+drawn in CSS on six empty `<span>`s in `.splash-decor` (other flavors use the first
+three). Consecutive paragraphs of a splash merge into one `.splash-text` block, which
+`broadsheet` sets in columns. The sample site's "Theme gallery" has a page for each.
+
+| Flavor | Theme | Looks like |
+|---|---|---|
+| `fluted` | SuperGlass | light text straight on reeded glass over deep accent colours that drift, with a sheen sweeping across; with a picture, the reeds go over the picture. Always dark. |
+| `prism` | SuperGlass | text on the left; a stack of tilted, almost clear glass cards and glossy orbs on the right. A picture goes on the front card. |
+| `soft` | Neumorphic | moulded from the page colour: a raised disc holding the picture (or a glowing bead), an embossed title, soft shapes at the edges |
+| `controls` | Neumorphic | text on the left, a soft control panel on the right: a dial that turns, a switch, round buttons, a slider (all CSS; above the text on phones) |
+| `brutal` | Neobrutalist | the palette's first colour (or `color=`), a huge uppercase title with the `*emphasis*` as a sticker, a speech-box tagline, stickers and a band of stars; a picture goes on a tilted card |
+| `bento` | Neobrutalist | every part in its own outlined tile of the palette; without a picture, a turning sunburst tile |
+| `vapor` | Retro | a synthwave sunset: striped sun, mountains, a rolling neon grid, stars; chrome title, neon script tagline. Always dark. |
+| `window` | Retro | the text in a bevelled window on a dotted desktop with icons, a progress dialog, a pointer and a taskbar; features are checkboxes |
+| `arcade` | Retro | a pixel title screen: stars, a skyline, a coin, scores, scanlines; features become a menu with a blinking cursor. Always dark. |
+| `magazine` | Editorial | a cover: the title as masthead, the tagline as cover story, numbered cover lines, a tall picture with a roundel (or a big outlined numeral) |
+| `swiss` | Editorial | an International Style poster: a huge tight grotesk title, a disc, black bars, the column grid, an arrow; the picture in black and white |
+| `broadsheet` | Editorial | a newspaper front page: blackletter masthead, pills as the dateline, the tagline as headline, a halftone picture, paragraphs in ruled columns with a drop cap, features in a row at the bottom |
 
 ## mermaid
 
@@ -361,6 +385,12 @@ the top of the beautiful section of `mermaid.css`. The main ones are:
 |---|---|
 | Default | crisp tinted cards with soft shadows on a dotted canvas, like `<flowchart>` |
 | Material | borderless tonal shapes rounded almost to pills, on a tonal panel; labels are tonal chips |
+| Glass | frosted boxes with bright edges and a soft glow on a pane of glass; the palette follows the accent's gradient |
+| SuperGlass | almost clear glass boxes with lit edges, tinted by the accent's three colours |
+| Neumorphic | soft raised shapes without borders, moulded from the page colour; curved arrows |
+| Neobrutalist | blocks of the palette's colours with ink outlines and hard shadows; straight arrows |
+| Retro | bevelled boxes in the accent colours with square corners; stepped arrows |
+| Editorial | thin ink outlines and rules, barely tinted, square corners, no shadows; straight arrows |
 | Paper | sketched by hand in ink (Mermaid's hand-drawn look) with earthy washes, square corners and no shadows |
 
 Each has its own dark-mode values. A beautiful diagram's SVG has an id starting with

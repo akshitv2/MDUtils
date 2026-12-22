@@ -1,0 +1,109 @@
+/*
+ * SuperGlass theme, dark. Its light counterpart is superglass.css.
+ *
+ * It builds on the light file (imported below: the shapes and every rule) and swaps the
+ * palette: a near-black base with deep, saturated glows burning through it, panes of
+ * barely-there smoked glass with a faint bright edge, and lighter accents.
+ */
+
+@import url("superglass.css");
+
+:root {
+  color-scheme: dark;
+
+  --bg: #07061a;
+  --surface: #15132e;
+  --hover: rgb(255 255 255 / .07);
+  --text: #e7e5f8;
+  --heading: #ffffff;
+  --lead: #bfbbdf;
+  --muted: #9b97c2;
+  --border: rgb(255 255 255 / .1);
+  --code-bg: rgb(255 255 255 / .09);
+  --code-text: #ece8ff;
+  --success: #6ee7a0;
+  --error: #ff8a80;
+
+  --glass: rgb(255 255 255 / .035);
+  --glass-strong: rgb(12 10 32 / .4);
+  --glass-soft: rgb(255 255 255 / .045);
+  --glass-border: rgb(255 255 255 / .13);
+  --glass-edge: inset 1px 1px 0 rgb(255 255 255 / .17), inset -1px -1px 0 rgb(255 255 255 / .04);
+  --glass-shadow: 0 30px 70px -30px rgb(0 0 0 / .85);
+  --sheen: radial-gradient(46rem 24rem at 0 0, rgb(255 255 255 / .07), transparent 62%);
+  --menu-glass: rgb(16 14 38 / .72);
+
+  --code-block-bg: rgb(4 3 16 / .6);
+  --drawer-shadow: 0 30px 70px -16px rgb(0 0 0 / .8);
+  --backdrop: rgb(0 0 0 / .5);
+
+  --accent: #a78bfa;
+  --accent-2: #f472b6;
+  --accent-3: #22d3ee;
+  --accent-hover: #c4b5fd;
+  --accent-text: #c4b5fd;
+  --accent-strong: #c4b5fd;
+  --accent-soft: #2e1f5e;
+  --on-accent: #16092f;
+  --mesh-1: rgb(124 58 237 / .55);
+  --mesh-2: rgb(219 39 119 / .45);
+  --mesh-3: rgb(8 145 178 / .45);
+  --mesh-4: rgb(234 88 12 / .3);
+  --mesh-5: rgb(37 99 235 / .42);
+}
+
+/* the accents, lighter, over deep glows */
+[data-accent="aurora"] { --accent: #a78bfa; --accent-2: #f472b6; --accent-3: #22d3ee; --accent-hover: #c4b5fd; --accent-text: #c4b5fd; --accent-strong: #c4b5fd; --accent-soft: #2e1f5e; --on-accent: #16092f; --mesh-1: rgb(124 58 237 / .55); --mesh-2: rgb(219 39 119 / .45); --mesh-3: rgb(8 145 178 / .45); --mesh-4: rgb(234 88 12 / .3); --mesh-5: rgb(37 99 235 / .42); }
+[data-accent="lagoon"] { --accent: #22d3ee; --accent-2: #60a5fa; --accent-3: #34d399; --accent-hover: #67e8f9; --accent-text: #67e8f9; --accent-strong: #67e8f9; --accent-soft: #083344; --on-accent: #042f2e; --mesh-1: rgb(8 145 178 / .5); --mesh-2: rgb(37 99 235 / .45); --mesh-3: rgb(5 150 105 / .42); --mesh-4: rgb(124 58 237 / .3); --mesh-5: rgb(13 148 136 / .4); }
+[data-accent="candy"]  { --accent: #f472b6; --accent-2: #fb923c; --accent-3: #c084fc; --accent-hover: #f9a8d4; --accent-text: #f9a8d4; --accent-strong: #f9a8d4; --accent-soft: #4a1030; --on-accent: #2d0618; --mesh-1: rgb(219 39 119 / .5); --mesh-2: rgb(234 88 12 / .38); --mesh-3: rgb(147 51 234 / .45); --mesh-4: rgb(202 138 4 / .28); --mesh-5: rgb(225 29 72 / .4); }
+[data-accent="citrus"] { --accent: #fb923c; --accent-2: #facc15; --accent-3: #a3e635; --accent-hover: #fdba74; --accent-text: #fdba74; --accent-strong: #fdba74; --accent-soft: #451a03; --on-accent: #2a0f02; --mesh-1: rgb(234 88 12 / .48); --mesh-2: rgb(202 138 4 / .4); --mesh-3: rgb(101 163 13 / .38); --mesh-4: rgb(220 38 38 / .32); --mesh-5: rgb(13 148 136 / .3); }
+[data-accent="neon"]   { --accent: #e879f9; --accent-2: #22d3ee; --accent-3: #a3e635; --accent-hover: #f0abfc; --accent-text: #f0abfc; --accent-strong: #f0abfc; --accent-soft: #4a044e; --on-accent: #2e0233; --mesh-1: rgb(192 38 211 / .55); --mesh-2: rgb(8 145 178 / .5); --mesh-3: rgb(101 163 13 / .4); --mesh-4: rgb(79 70 229 / .45); --mesh-5: rgb(219 39 119 / .4); }
+[data-accent="ice"]    { --accent: #93c5fd; --accent-2: #67e8f9; --accent-3: #c4b5fd; --accent-hover: #bfdbfe; --accent-text: #bfdbfe; --accent-strong: #bfdbfe; --accent-soft: #172554; --on-accent: #0b1736; --mesh-1: rgb(37 99 235 / .42); --mesh-2: rgb(8 145 178 / .38); --mesh-3: rgb(99 102 241 / .38); --mesh-4: rgb(71 85 105 / .5); --mesh-5: rgb(14 116 144 / .35); }
+
+/* dark theme: the button offers light mode */
+.icon-sun { display: block; }
+.icon-moon { display: none; }
+
+.button:not(.button-primary, .home-button) { background: rgb(255 255 255 / .05); }
+.button:not(.button-primary, .home-button):hover { background: rgb(255 255 255 / .1); }
+.doc-source,
+.app-version { background: rgb(255 255 255 / .06); }
+
+.nav-link.active,
+.nav-link.active:hover {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent-3) 10%, transparent));
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / .14), inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.toc-link.active,
+.toc-link.active:hover {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / .12), inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.markdown-body pre,
+.markdown-body .code-block { box-shadow: 0 18px 40px -24px rgb(0 0 0 / .9), inset 1px 1px 0 rgb(255 255 255 / .08); }
+.markdown-body .code-block pre { box-shadow: none; }
+.card { box-shadow: var(--glass-edge), 0 14px 30px -20px rgb(0 0 0 / .7); }
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+html[data-color-scheme] {
+  --mmd-decision: #fbbf24;
+  --mmd-terminal: #34d399;
+  --mmd-data: #c084fc;
+  --mmd-note: #facc15;
+  --mmd-crit: #fb7185;
+  --mmd-c4: #fbbf24;
+  --mmd-c5: #34d399;
+  --mmd-c6: #818cf8;
+  --mmd-c7: #fb7185;
+  --mmd-c8: #2dd4bf;
+  --mmd-tint: 22%;
+  --mmd-stroke-mix: 55%;
+  --mmd-shadow: drop-shadow(0 8px 18px rgb(0 0 0 / .5));
+  --mmd-edge: color-mix(in srgb, var(--accent) 50%, #6b7093);
+  --mmd-label-bg: var(--surface);
+  --mmd-canvas: rgb(255 255 255 / .04);
+  --mmd-cluster-bg: color-mix(in srgb, var(--accent) 7%, rgb(255 255 255 / .03));
+  --mmd-cluster-border: color-mix(in srgb, var(--accent) 32%, transparent);
+  --mmd-dots: color-mix(in srgb, var(--accent-2) 16%, transparent);
+}

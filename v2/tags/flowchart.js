@@ -722,7 +722,9 @@
    * route allows one (smooth), else wide rounded corners.
    */
   function pathData(pts, curved, smooth) {
-    const P = pts.map((q) => ({ ...q }));
+    // a point that repeats the one before adds a corner of no length (0 / 0 below): drop it
+    const P = pts.filter((q, i) => i === 0 || Math.hypot(q.x - pts[i - 1].x, q.y - pts[i - 1].y) > 0.01).map((q) => ({ ...q }));
+    if (P.length < 2) P.push({ ...pts[pts.length - 1] });
     const n = P.length;
     const end = P[n - 1], prev = P[n - 2];
     const len = Math.hypot(end.x - prev.x, end.y - prev.y) || 1;

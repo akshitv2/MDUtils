@@ -1,0 +1,234 @@
+/*
+ * SuperGlass theme, light: glass taken as far as it goes. Its dark counterpart is
+ * superglass-dark.css.
+ *
+ * It builds on the Glass theme (imported below: the floating panels, the pills and every
+ * rule) and pushes it further:
+ *   - a vivid mesh of five colours behind everything (body::before), with a second layer
+ *     of colour drifting slowly over it (body::after; still with reduced motion);
+ *   - panes that are barely there: very thin, very transparent glass that lets the
+ *     colours throw through, edged with a hairline that catches the light (bright on the
+ *     top and left edges) and a soft sheen in the top left corner;
+ *   - a three-colour gradient (--accent, --accent-2, --accent-3) with a glossy top for
+ *     the main buttons, the logo, the reading bar and the current tab;
+ *   - code blocks in thin dark glass.
+ * Only the header, the theme menu and the phone drawer blur what is behind them: the
+ * panels float over the mesh alone, which is soft already, so scrolling stays smooth.
+ *
+ * Variables (besides Glass's): --accent-3 (a third gradient colour), --mesh-4 and
+ * --mesh-5 (two more glows), --sheen (the light in a pane's corner), --menu-glass (the
+ * pop-ups, which need more body to be read over the page).
+ */
+
+@import url("glass.css");
+
+:root {
+  --font-heading: "Inter Display", "SF Pro Display", "Segoe UI Variable Display", "Inter", system-ui, sans-serif;
+
+  --bg: #f3eeff;
+  --surface: #ffffff;
+  --hover: rgb(255 255 255 / .36);
+  --text: #17183a;
+  --heading: #0b0c24;
+  --lead: #353862;
+  --muted: #4d527d;
+  --border: rgb(23 24 58 / .13);
+  --code-bg: rgb(255 255 255 / .45);
+  --code-text: #2b1d74;
+
+  --glass: rgb(255 255 255 / .14);
+  --glass-strong: rgb(255 255 255 / .27);
+  --glass-soft: rgb(255 255 255 / .2);
+  --glass-border: rgb(255 255 255 / .5);
+  --glass-edge: inset 1px 1px 0 rgb(255 255 255 / .75), inset -1px -1px 0 rgb(255 255 255 / .16);
+  --glass-shadow: 0 26px 60px -30px rgb(70 30 150 / .42);
+  --glass-blur: blur(28px) saturate(2.1);
+  --sheen: radial-gradient(46rem 24rem at 0 0, rgb(255 255 255 / .45), transparent 62%);
+  --menu-glass: rgb(255 255 255 / .55);
+
+  --code-block-bg: rgb(17 12 44 / .74);
+  --drawer-shadow: 0 30px 70px -20px rgb(70 30 150 / .45);
+  --backdrop: rgb(40 20 90 / .16);
+
+  /* the default accent (aurora; see below) */
+  --accent: #7c3aed;
+  --accent-2: #db2777;
+  --accent-3: #0891b2;
+  --accent-hover: #6d28d9;
+  --accent-text: #6d28d9;
+  --accent-strong: #6d28d9;
+  --accent-soft: #ede9fe;
+  --on-accent: #ffffff;
+  --mesh-1: rgb(167 139 250 / .9);
+  --mesh-2: rgb(244 114 182 / .8);
+  --mesh-3: rgb(34 211 238 / .7);
+  --mesh-4: rgb(251 146 60 / .55);
+  --mesh-5: rgb(96 165 250 / .72);
+}
+
+/* ------------------------------------------------------------------ accents */
+
+/* each: three colours for the gradients, the hover, text and soft shades, the text on
+   the colour, and the five glows of the mesh */
+[data-accent="aurora"] { --accent: #7c3aed; --accent-2: #db2777; --accent-3: #0891b2; --accent-hover: #6d28d9; --accent-text: #6d28d9; --accent-strong: #6d28d9; --accent-soft: #ede9fe; --on-accent: #ffffff; --mesh-1: rgb(167 139 250 / .9); --mesh-2: rgb(244 114 182 / .8); --mesh-3: rgb(34 211 238 / .7); --mesh-4: rgb(251 146 60 / .55); --mesh-5: rgb(96 165 250 / .72); }
+[data-accent="lagoon"] { --accent: #0e7490; --accent-2: #2563eb; --accent-3: #059669; --accent-hover: #155e75; --accent-text: #0e7490; --accent-strong: #0e7490; --accent-soft: #cffafe; --on-accent: #ffffff; --mesh-1: rgb(34 211 238 / .75); --mesh-2: rgb(96 165 250 / .8); --mesh-3: rgb(52 211 153 / .65); --mesh-4: rgb(167 139 250 / .5); --mesh-5: rgb(45 212 191 / .6); }
+[data-accent="candy"]  { --accent: #db2777; --accent-2: #ea580c; --accent-3: #9333ea; --accent-hover: #be185d; --accent-text: #be185d; --accent-strong: #be185d; --accent-soft: #fce7f3; --on-accent: #ffffff; --mesh-1: rgb(249 168 212 / .9); --mesh-2: rgb(253 186 116 / .8); --mesh-3: rgb(196 181 253 / .85); --mesh-4: rgb(253 224 71 / .55); --mesh-5: rgb(251 113 133 / .65); }
+[data-accent="citrus"] { --accent: #ea580c; --accent-2: #ca8a04; --accent-3: #65a30d; --accent-hover: #c2410c; --accent-text: #c2410c; --accent-strong: #c2410c; --accent-soft: #ffedd5; --on-accent: #ffffff; --mesh-1: rgb(251 146 60 / .75); --mesh-2: rgb(250 204 21 / .7); --mesh-3: rgb(163 230 53 / .6); --mesh-4: rgb(248 113 113 / .5); --mesh-5: rgb(45 212 191 / .4); }
+[data-accent="neon"]   { --accent: #c026d3; --accent-2: #0891b2; --accent-3: #16a34a; --accent-hover: #a21caf; --accent-text: #a21caf; --accent-strong: #a21caf; --accent-soft: #fae8ff; --on-accent: #ffffff; --mesh-1: rgb(232 121 249 / .8); --mesh-2: rgb(34 211 238 / .75); --mesh-3: rgb(163 230 53 / .6); --mesh-4: rgb(129 140 248 / .65); --mesh-5: rgb(244 114 182 / .6); }
+[data-accent="ice"]    { --accent: #2563eb; --accent-2: #0891b2; --accent-3: #7c3aed; --accent-hover: #1d4ed8; --accent-text: #1d4ed8; --accent-strong: #1d4ed8; --accent-soft: #dbeafe; --on-accent: #ffffff; --mesh-1: rgb(147 197 253 / .85); --mesh-2: rgb(165 243 252 / .8); --mesh-3: rgb(199 210 254 / .9); --mesh-4: rgb(224 231 255 / .9); --mesh-5: rgb(186 230 253 / .8); }
+
+/* the swatches show the three colours */
+.accent-option { background: conic-gradient(from 210deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent)); }
+
+/* ------------------------------------------------------------------ the mesh behind */
+
+body::before {
+  background:
+    radial-gradient(circle 40vmax at 4% 6%, var(--mesh-1), transparent 70%),
+    radial-gradient(circle 36vmax at 98% 0%, var(--mesh-2), transparent 70%),
+    radial-gradient(circle 42vmax at 82% 98%, var(--mesh-3), transparent 70%),
+    radial-gradient(circle 32vmax at 10% 94%, var(--mesh-4), transparent 70%),
+    radial-gradient(circle 30vmax at 48% 46%, var(--mesh-5), transparent 70%),
+    var(--bg);
+}
+/* a second layer of colour that drifts over the mesh */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -8vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle 20vmax at 28% 34%, var(--mesh-2), transparent 70%),
+    radial-gradient(circle 24vmax at 74% 60%, var(--mesh-3), transparent 70%),
+    radial-gradient(circle 16vmax at 62% 18%, var(--mesh-1), transparent 70%);
+  opacity: .7;
+  animation: superglass-drift 40s ease-in-out infinite alternate;
+}
+@keyframes superglass-drift {
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate(4vmax, -3vmax) rotate(7deg) scale(1.08); }
+  100% { transform: translate(-3vmax, 3vmax) rotate(-5deg) scale(1.03); }
+}
+
+::selection { background: color-mix(in srgb, var(--accent-2) 26%, transparent); }
+
+/* ------------------------------------------------------------------ the panes */
+
+/* thin glass: a hairline edge, light on the top and left, and a sheen in the corner */
+.topbar,
+.has-site .site-nav,
+.toc-panel,
+.content > .markdown-body { border-color: var(--glass-border); }
+
+.topbar { background: var(--glass); }
+
+.has-site .site-nav,
+.toc-panel { background: var(--sheen), var(--glass); }
+
+.content > .markdown-body { background: var(--sheen), var(--glass-strong); }
+
+/* the pop-ups need more body: they float over the page's text */
+.theme-menu { background: var(--sheen), var(--menu-glass); }
+
+/* the logo, the main buttons, the reading bar: three colours with a glossy top */
+.brand-mark,
+.button-primary,
+.home-button,
+.choices-tab[aria-selected="true"] {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .32), rgb(255 255 255 / 0) 52%),
+    linear-gradient(120deg, var(--accent), var(--accent-2) 58%, var(--accent-3));
+}
+.brand-mark { box-shadow: 0 8px 18px -8px var(--accent-2), inset 0 1px 0 rgb(255 255 255 / .5); }
+.button-primary,
+.home-button { box-shadow: 0 10px 24px -10px var(--accent-2), inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(0 0 0 / .12); }
+.button-primary:hover,
+.home-button:hover {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .4), rgb(255 255 255 / 0) 52%),
+    linear-gradient(120deg, var(--accent), var(--accent-2) 58%, var(--accent-3));
+  box-shadow: 0 14px 28px -10px var(--accent-2), inset 0 1px 0 rgb(255 255 255 / .6), inset 0 -1px 0 rgb(0 0 0 / .12);
+}
+.scroll-progress,
+.page-loader::before { background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3)); }
+
+.button:not(.button-primary, .home-button) { background: rgb(255 255 255 / .16); }
+.button:not(.button-primary, .home-button):hover { background: rgb(255 255 255 / .34); }
+.doc-source,
+.app-version { background: rgb(255 255 255 / .22); }
+
+/* the current page and section: a tinted strip of glass */
+.nav-link.active,
+.nav-link.active:hover {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--accent) 20%, rgb(255 255 255 / .3)), color-mix(in srgb, var(--accent-3) 12%, rgb(255 255 255 / .18)));
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / .7), inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.toc-link.active,
+.toc-link.active:hover {
+  background: color-mix(in srgb, var(--accent) 12%, rgb(255 255 255 / .28));
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / .7), inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* ------------------------------------------------------------------ the page */
+
+.markdown-body h1 { letter-spacing: -.04em; }
+.markdown-body h1 em { background-image: linear-gradient(110deg, var(--accent), var(--accent-2) 55%, var(--accent-3)); }
+.markdown-body h2 {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent-3) 35%, transparent) 45%, transparent) 1;
+}
+.markdown-body hr { background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), var(--accent-3), transparent); opacity: .5; }
+
+.markdown-body blockquote {
+  border-left: 0;
+  background: var(--sheen), var(--glass-soft);
+  box-shadow: var(--glass-edge), inset 3px 0 0 var(--accent);
+}
+
+.markdown-body .table-wrapper,
+.card,
+.reveal-summary,
+.choices-tabs,
+.fc-scroll,
+.mermaid-diagram { background-color: var(--glass-soft); }
+.markdown-body .table-wrapper,
+.card { background-image: var(--sheen); }
+.card { box-shadow: var(--glass-edge), 0 14px 30px -20px rgb(70 30 150 / .45); }
+.card-highlight { box-shadow: var(--glass-edge), 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 14px 32px -14px var(--accent-2); }
+
+/* code: thin dark glass */
+.markdown-body pre,
+.markdown-body .code-block { box-shadow: 0 18px 40px -24px rgb(30 10 80 / .7), inset 1px 1px 0 rgb(255 255 255 / .14); }
+.markdown-body .code-block pre { box-shadow: none; }
+
+/* ------------------------------------------------------------------ narrow screens */
+
+@media (max-width: 900px) {
+  .sidebar { background: var(--sheen), var(--menu-glass); }
+}
+@media (max-width: 1100px) {
+  .has-site .sidebar { background: var(--sheen), var(--menu-glass); }
+  .has-site .site-nav,
+  .has-site .toc-panel { background: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after { animation: none; }
+}
+@media print {
+  body::after { display: none; }
+}
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* Glass's diagrams (imported), in this theme's three colours, on thinner glass. */
+html[data-color-scheme] {
+  --mmd-c2: var(--accent-2);
+  --mmd-c3: var(--accent-3);
+  --mmd-io: var(--accent-3);
+  --mmd-tint: 14%;
+  --mmd-shadow: drop-shadow(0 8px 16px rgb(70 30 150 / .16));
+  --mmd-canvas: rgb(255 255 255 / .2);
+  --mmd-cluster-bg: color-mix(in srgb, var(--accent) 6%, rgb(255 255 255 / .35));
+  --mmd-dots: color-mix(in srgb, var(--accent-2) 20%, transparent);
+}

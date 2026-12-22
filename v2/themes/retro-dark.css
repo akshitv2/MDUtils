@@ -1,0 +1,108 @@
+/*
+ * Retro theme, dark: synthwave night. Its light counterpart is retro.css.
+ *
+ * It builds on the light file (imported below: the windows, the scenery and every rule)
+ * and turns the lights down: a night sky with stars and scanlines, a hot sun sinking
+ * into a neon grid, deep purple windows edged in glowing neon, and titles that glow.
+ */
+
+@import url("retro.css");
+
+:root {
+  color-scheme: dark;
+
+  --bg: #0b0320;
+  --surface: #150a2b;
+  --chrome: #2b1c52;
+  --chrome-hi: #3a2868;
+  --bevel-hi: #7f68cc;
+  --bevel-lo: #170c33;
+  --bevel-dk: #05010f;
+  --win-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-3) 45%, transparent), 0 0 26px -4px color-mix(in srgb, var(--accent) 55%, transparent), 7px 7px 0 rgb(0 0 0 / .55);
+  --win-buttons: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='16' shape-rendering='crispEdges'%3E%3Cg id='b'%3E%3Crect width='16' height='14' fill='%2305010f'/%3E%3Crect width='15' height='13' fill='%237f68cc'/%3E%3Crect x='1' y='1' width='14' height='12' fill='%23170c33'/%3E%3Crect x='1' y='1' width='13' height='11' fill='%232b1c52'/%3E%3C/g%3E%3Cuse href='%23b' x='19'/%3E%3Cuse href='%23b' x='38'/%3E%3Crect x='4' y='9' width='6' height='2' fill='%23f2eaff'/%3E%3Crect x='23.5' y='3.5' width='7' height='6' fill='none' stroke='%23f2eaff'/%3E%3Crect x='23' y='3' width='8' height='2' fill='%23f2eaff'/%3E%3Cpath d='M42 3l7 7M49 3l-7 7' stroke='%23f2eaff' stroke-width='2'/%3E%3C/svg%3E");
+
+  --hover: #24163f;
+  --text: #ece2ff;
+  --heading: #ffffff;
+  --lead: #cdbdf2;
+  --muted: #a493d0;
+  --border: #4a3780;
+  --code-bg: #24163f;
+  --code-text: #ffb3e6;
+  --success: #7dffb0;
+  --error: #ff7a9c;
+
+  --code-block-bg: #0a0418;
+  --drawer-shadow: var(--win-shadow);
+  --backdrop: rgb(0 0 0 / .55);
+
+  /* the night: stars and scanlines over a sky that burns near the horizon */
+  --sky:
+    repeating-linear-gradient(180deg, rgb(0 0 0 / .22) 0 1px, transparent 1px 3px),
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff, transparent) 0 0 / 190px 170px,
+    radial-gradient(1px 1px at 90px 80px, rgb(255 255 255 / .8), transparent) 0 0 / 190px 170px,
+    radial-gradient(1.5px 1.5px at 150px 20px, color-mix(in srgb, var(--accent-3) 70%, #fff), transparent) 0 0 / 230px 210px,
+    radial-gradient(1px 1px at 60px 140px, rgb(255 255 255 / .7), transparent) 0 0 / 230px 210px,
+    linear-gradient(180deg, #07021a 0%, color-mix(in srgb, var(--accent-2) 32%, #07021a) 48%, color-mix(in srgb, var(--accent) 48%, #07021a) 76%);
+  --sun: linear-gradient(180deg, #ffe66d 6%, #ff8a3d 40%, var(--accent) 70%, var(--accent-2) 100%);
+  --floor: linear-gradient(180deg, #12032a, #05010f);
+  --grid: var(--accent);
+
+  --accent: #ff4fbf;
+  --accent-2: #9d6bff;
+  --accent-3: #1ee3ff;
+  --accent-hover: #ff73cd;
+  --accent-text: #6ff0ff;
+  --accent-strong: #6ff0ff;
+  --accent-soft: #3a1240;
+  --on-accent: #1a0418;
+}
+
+/* the accents at night: lighter, and links in the third (glowing) colour */
+[data-accent="vapor"]     { --accent: #ff4fbf; --accent-2: #9d6bff; --accent-3: #1ee3ff; --accent-hover: #ff73cd; --accent-text: #6ff0ff; --accent-strong: #6ff0ff; --accent-soft: #3a1240; --on-accent: #1a0418; }
+[data-accent="outrun"]    { --accent: #ff3d6e; --accent-2: #9b4dff; --accent-3: #ffb347; --accent-hover: #ff6589; --accent-text: #ffc56e; --accent-strong: #ffc56e; --accent-soft: #3d0c1c; --on-accent: #1d040b; }
+[data-accent="y2k"]       { --accent: #4d8dff; --accent-2: #00c8f0; --accent-3: #b6ff3b; --accent-hover: #73a6ff; --accent-text: #9ef01a; --accent-strong: #9ef01a; --accent-soft: #0f2550; --on-accent: #04112d; }
+[data-accent="arcade"]    { --accent: #2bff5a; --accent-2: #1f8bff; --accent-3: #ffd400; --accent-hover: #63ff86; --accent-text: #6dff8d; --accent-strong: #6dff8d; --accent-soft: #0c3317; --on-accent: #032109; }
+[data-accent="bubblegum"] { --accent: #ff6ec7; --accent-2: #b28bff; --accent-3: #7afcff; --accent-hover: #ff8fd4; --accent-text: #9cfdff; --accent-strong: #9cfdff; --accent-soft: #3d1233; --on-accent: #2a0a24; }
+[data-accent="miami"]     { --accent: #19e3e8; --accent-2: #ff4fa3; --accent-3: #ffd166; --accent-hover: #5cecf0; --accent-text: #ffd166; --accent-strong: #ffd166; --accent-soft: #08393a; --on-accent: #022426; }
+
+/* dark theme: the button offers light mode */
+.icon-sun { display: block; }
+.icon-moon { display: none; }
+
+/* the grid glows */
+body::after { filter: drop-shadow(0 0 4px var(--accent)); }
+
+.topbar { box-shadow: inset 0 2px 0 var(--bevel-hi), inset 0 -2px 0 var(--bevel-lo), 0 2px 0 var(--accent), 0 0 18px -2px color-mix(in srgb, var(--accent) 60%, transparent); }
+
+/* titles: neon chrome that glows */
+.markdown-body h1 {
+  background-image: linear-gradient(180deg, #ffffff 0%, var(--accent-3) 45%, var(--accent-2) 50%, var(--accent) 100%);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 70%, transparent)) drop-shadow(3px 3px 0 #000);
+}
+.markdown-body h2 { text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 75%, transparent), 0 0 2px var(--accent); }
+.markdown-body h3 { text-shadow: 0 0 8px color-mix(in srgb, var(--accent-3) 60%, transparent); }
+.markdown-body a:hover { color: var(--on-accent); }
+
+.markdown-body .code-block { box-shadow: inset 0 0 0 3px var(--chrome), var(--win-shadow); }
+.code-copy { color: var(--text); }
+.code-copy:hover { color: #ffffff; }
+.markdown-body blockquote { box-shadow: var(--bevel-out), 0 0 18px -6px var(--accent-3); }
+.card { box-shadow: var(--bevel-out), 0 0 0 1px color-mix(in srgb, var(--accent-3) 30%, transparent), 5px 5px 0 rgb(0 0 0 / .5); }
+.card-highlight { box-shadow: var(--bevel-out), 0 0 22px -4px var(--accent), 5px 5px 0 var(--accent); }
+.fc-node { box-shadow: var(--bevel-out), 4px 4px 0 rgb(0 0 0 / .5); }
+.markdown-body .splash a.splash-button-secondary,
+.markdown-body .splash .splash-features > li { color: var(--text); }
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+html[data-color-scheme] {
+  --mmd-decision: #ffc145;
+  --mmd-terminal: #3dff8f;
+  --mmd-note: #ffe066;
+  --mmd-tint: 24%;
+  --mmd-stroke-mix: 90%;
+  --mmd-shadow: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent));
+  --mmd-edge: var(--accent-3);
+  --mmd-cluster-bg: color-mix(in srgb, var(--accent-2) 10%, var(--surface));
+  --mmd-dots: color-mix(in srgb, var(--accent) 22%, transparent);
+}

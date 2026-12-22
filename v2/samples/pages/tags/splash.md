@@ -14,7 +14,7 @@ icon: sparkles
 A `<splash>` at the very start of a page spans the whole window, above the page and its
 headings: a big title, a tagline, buttons and a picture.
 
-- Nine flavors
+- Ten flavors
 - Full or half height
 - Any accent
 
@@ -64,20 +64,23 @@ below.
 
 | Attribute | Values |
 |-----------|--------|
-| `flavor` | `aurora` (default), `split`, `photo`, `cover`, `poster`, `solid`, `spotlight`, `minimal`, `image` |
+| `flavor` | `aurora` (default), `split`, `photo`, `cover`, `poster`, `solid`, `glass`, `spotlight`, `minimal`, `image`; and for the newer themes `fluted`, `prism`, `soft`, `controls`, `brutal`, `bento`, `vapor`, `window`, `arcade`, `magazine`, `swiss`, `broadsheet` |
 | `height` | `half` (default: at least half the window), `full` (the whole window, with an arrow down to the page), `auto` (its content) |
-| `align` | `center` or `left` (the default for `split`, `photo` and `cover`) |
-| `side` | `right` (default) or `left`: where the picture goes in `split` and `photo` |
+| `align` | `center` or `left` (the default for `split`, `photo`, `cover` and most of the theme flavors) |
+| `side` | `right` (default) or `left`: where the picture goes in `split`, `photo` and `brutal` |
 | `text` | `cover` only: `auto` (default: measured from the picture), `light` or `dark` |
 | `color` | its own accent: a pill colour (`pink`, `teal`, ...) or a `#hex` colour |
-| `image` | the picture: the background of `image`, `cover` and `poster`; the side picture of `split` and `photo` |
+| `image` | the picture: the background of `image`, `cover`, `poster` and `glass`; the side picture of `split` and `photo` |
 
 A flavor, height or align can also be written alone: `<splash spotlight full>`.
 
 The **Splash gallery** in the panel opens a page with each of the newer flavors at
 full height: [text and a picture](../splash/side.md), [a half-page photo](../splash/photo.md),
 [a calm cover picture](../splash/cover.md), [a busy poster](../splash/poster.md) and
-[a solid colour](../splash/solid.md).
+[a solid colour](../splash/solid.md). The **Glass gallery** shows the `glass` flavor:
+[over orbs](../glass/frosted.md), [over a picture](../glass/over-picture.md) and
+[left-aligned, on a launch page](../glass/launch.md). The **Theme gallery** has the flavors
+made for each of the newer themes; see [Made for a theme](#made-for-a-theme).
 
 ## Flavors
 
@@ -117,6 +120,36 @@ The text beside a picture, glowing; `side="left"` swaps them. This page opens wi
 A tall photo filling half the splash; a calm picture behind it all, with text that suits
 it; a busy picture under one huge word; a solid colour with a picture in the middle.
 Each has its own page in the **Splash gallery**.
+
+### Glass
+
+The text on a pane of frosted glass, over glossy orbs of the accent colours that drift
+behind it. Give it a picture and the pane goes over the picture instead. The
+[Glass gallery](../glass/frosted.md) has full-height examples.
+
+<splash glass>
+# Glass
+
+> Frosted, glossy and calm.
+
+- Light and dark
+- Over orbs or a picture
+
+[See the gallery](../glass/frosted.md) [Attributes](#attributes)
+</splash>
+
+```markdown
+<splash glass>
+# Glass
+
+> Frosted, glossy and calm.
+
+- Light and dark
+- Over orbs or a picture
+
+[See the gallery](../glass/frosted.md) [Attributes](#attributes)
+</splash>
+```
 
 ### Spotlight
 
@@ -262,5 +295,33 @@ dark background the text turns light.
 <card title="Portable">Plain Markdown, readable anywhere.</card>
 <card title="Yours">Themes, accents and custom tags.</card>
 </cards>
+</splash>
+```
+
+### Made for a theme
+
+Twelve flavors are drawn for one of the newer themes. They work in every theme but fit
+their own best. Each has a full-height page in the **Theme gallery**:
+
+| Theme | Flavors |
+|---|---|
+| SuperGlass | [fluted](../themes/superglass/fluted.md) (reeded glass; also [over a picture](../themes/superglass/fluted-photo.md)), [prism](../themes/superglass/prism.md) (stacked glass cards) |
+| Neumorphic | [soft](../themes/neumorphic/soft.md) (moulded and embossed), [controls](../themes/neumorphic/controls.md) (a soft control panel) |
+| Neobrutalist | [brutal](../themes/neobrutalist/brutal.md) (stickers and a loud title), [bento](../themes/neobrutalist/bento.md) (coloured tiles) |
+| Retro | [vapor](../themes/retro/vapor.md) (synthwave sunset), [window](../themes/retro/window.md) (a Y2K desktop), [arcade](../themes/retro/arcade.md) (a pixel title screen) |
+| Editorial | [magazine](../themes/editorial/magazine.md) (a cover), [swiss](../themes/editorial/swiss.md) (a Swiss poster), [broadsheet](../themes/editorial/broadsheet.md) (a newspaper front page) |
+
+They are written like any other splash, with the flavor's name:
+
+```markdown
+<splash bento full>
+# Bento *box*
+
+> Every idea in its own box.
+
+- One idea per tile
+- Five colours
+
+[See the markup](#writing-one) [Back to the start](#splash-pages)
 </splash>
 ```

@@ -144,6 +144,12 @@ the URL has them, so a refresh keeps it.
 |-------|---------|
 | `default` | `sky` (default), `blue`, `indigo`, `violet`, `pink`, `red`, `orange`, `amber`, `green`, `teal`, `slate` |
 | `material` | `indigo` (default), `violet`, `blue`, `teal`, `green`, `rose`, `orange`. Soft and rounded, after Material You: tonal fills instead of borders, pill-shaped buttons and links, large rounded corners, dark navy code blocks |
+| `glass` | `violet` (default), `ocean`, `sunset`, `mint`, `rose`, `graphite`. Glassmorphism: frosted, translucent panes (header, page panel, headings, the page) floating over a soft mesh of the accent's colours; accent-gradient buttons, pill links and tabs, dark smoked-glass code blocks |
+| `superglass` | `aurora` (default), `lagoon`, `candy`, `citrus`, `neon`, `ice`. Glass taken further: almost clear, very thin panes with lit edges over a vivid mesh of three colours per accent that drifts slowly; three-colour gradients on the logo, buttons, tabs and section rules |
+| `neumorphic` | `cloud` (default), `lavender`, `peach`, `sage`, `sand`, `graphite`. Soft UI: everything moulded from one colour and lit from the top left, raised or pressed, with no borders; each accent tints the whole material |
+| `neobrutalist` | `pop` (default), `primary`, `candy`, `acid`, `tropic`, `earth`. Flat and loud: thick ink outlines, hard shadows, a heavy grotesk; each accent is a palette of five strong colours set side by side (header, current page, section squares, quotes, tables, cards); cream outlines on black in dark mode |
+| `retro` | `vapor` (default), `outrun`, `y2k`, `arcade`, `bubblegum`, `miami`. Vaporwave and Y2K: a sunset sky with a striped sun and a perspective grid floor (a starry night with scanlines in dark mode), bevelled windows with title bars, a taskbar header, WordArt headings, pixel-font labels |
+| `editorial` | `red` (default), `cobalt`, `forest`, `ochre`, `magenta`, `ink`. Swiss / magazine: a book serif with a display serif for headings, rules instead of boxes, numbered sections, a drop cap, pull quotes, booktabs tables, one spot colour; a "night edition" in dark mode |
 | `paper` | `terracotta` (default), `forest`, `ink`, `plum`. A placeholder theme for trying out theme switching: the default layout with a serif font and warm paper colours |
 
 Links from one Markdown file to another open in the viewer, and relative images resolve
@@ -166,7 +172,7 @@ the list and for how to add one.
 | `<steps>` | `<steps><step title="Install">…</step></steps>` | a numbered sequence with bold numbers |
 | `<choices>` | `<choices><choice label="HTTPS">…</choice></choices>` | versions of the same content behind tabs |
 | `<flowchart>` | `<flowchart><node-1 title="A">…</node-1><arrows>1 -> 2</arrows></flowchart>` | card-like nodes, laid out automatically and joined by arrows |
-| `<splash>` | `<splash full>` + title, tagline, buttons `</splash>` at the start of a page | a showcase opening across the whole window, above the page and its headings; five flavors |
+| `<splash>` | `<splash full>` + title, tagline, buttons `</splash>` at the start of a page | a showcase opening across the whole window, above the page and its headings; 22 flavors, among them `glass` (the text on frosted glass) and a few made for each theme: `fluted`, `prism`, `soft`, `controls`, `brutal`, `bento`, `vapor`, `window`, `arcade`, `magazine`, `swiss`, `broadsheet` (they work in any theme) |
 | Mermaid | a code block marked ` ```mermaid ` | any [Mermaid](https://mermaid.js.org) diagram, in the theme's colours (front matter `beautiful-mermaid: true` gives them a polished, theme-made look); Mermaid loads from a CDN on pages that have one |
 
 Block tags hold any Markdown, other tags included, so they nest (a card can hold
@@ -190,7 +196,7 @@ icon: rocket
 | `theme` | Shows the document in that theme (one listed in `themes/themes.js`, e.g. `paper`). `?theme=` in the URL wins. |
 | `accent` | Uses that accent colour (one the theme has, e.g. `violet`). `?accent=` in the URL wins. |
 | `toc` | `right` (default) or `left`: the side of the page the headings column ("On this page") is on. `scroll_spy`, `toc_position` and `toc_side` work too. The default for documents without it is `data-toc` on `<html>` in `index.html`. |
-| `beautiful-mermaid` | `true` draws the page's Mermaid diagrams in a polished style that fits the theme: tinted cards coloured by shape, curved arrows, labels in pills, donut pies. Default draws crisp cards on a dotted canvas, Material tonal pills, and Paper sketches them by hand. See `tags/README.md`. |
+| `beautiful-mermaid` | `true` draws the page's Mermaid diagrams in a polished style that fits the theme: tinted cards coloured by shape, curved arrows, labels in pills, donut pies. Default draws crisp cards on a dotted canvas, Material tonal pills, Glass frosted boxes, SuperGlass clear glass, Neumorphic soft raised shapes, Neobrutalist outlined palette blocks, Retro bevelled boxes with stepped arrows, Editorial thin ink rules, and Paper sketches them by hand. See `tags/README.md`. |
 
 On a website, keys at the top of `index.yaml` apply to every page; the page's own
 front matter wins over them (see [Websites](#websites)).

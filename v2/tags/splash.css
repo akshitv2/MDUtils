@@ -4,10 +4,12 @@
  * .splash.splash-<flavor>.splash-<height>.splash-<align>.splash-side-<side>   the block;
  *   also .splash-dark (light text: spotlight, image, poster, a dark cover or background
  *   colour), .splash-on-light (dark text over a light cover), .splash-with-visual (split
- *   or photo, with a picture), .splash-colored (its own accent)
- *   > .splash-backdrop > img (image, cover, poster, or ![background](url): the picture
- *                             behind everything)
- *   > .splash-decor (three spans: glows / beams / rings; decoration only)
+ *   or photo, with a picture), .splash-colored (its own accent), .splash-glass-photo
+ *   (glass over a picture)
+ *   > .splash-backdrop > img (image, cover, poster, glass, or ![background](url): the
+ *                             picture behind everything)
+ *   > .splash-decor (six spans: glows / beams / rings, the rest for the theme flavors;
+ *     decoration only; the theme flavors live in splash-<theme>.css)
  *   > .splash-inner > .splash-main  (.splash-media, .splash-badge, .splash-title,
  *                                    .splash-tagline, .splash-text, .splash-features,
  *                                    .splash-actions > .splash-button(-primary|-secondary))
@@ -107,6 +109,7 @@
 /* a title in the accent colours (aurora, split, spotlight) */
 .splash-aurora .splash-title,
 .splash-split .splash-title,
+.splash-glass .splash-title,
 .splash-spotlight .splash-title {
   background: linear-gradient(115deg, var(--splash-title) 15%, var(--splash-accent) 55%, var(--splash-accent-2) 90%);
   -webkit-background-clip: text;
@@ -243,6 +246,8 @@
 
 .splash-decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .splash-decor > span { position: absolute; display: block; }
+/* six spans; most flavors draw with three, a few (those of the themes) with all six */
+.splash-decor > span:nth-child(n + 4) { display: none; }
 
 /* aurora: three soft glows that drift slowly */
 .splash-aurora .splash-decor > span {
@@ -521,6 +526,94 @@
 }
 .splash-host > .splash-solid { border-bottom-color: transparent; }
 
+/* glass: the text on a pane of frosted glass, over glossy orbs of the accent colours
+   that drift slowly behind it, or over a picture (.splash-glass-photo). The pane blurs
+   whatever is behind it, so its text reads on anything; its colours follow light and
+   dark mode. */
+.splash-glass {
+  --glass-pane: rgb(255 255 255 / .34);
+  --glass-pane-border: rgb(255 255 255 / .62);
+  --glass-pane-edge: rgb(255 255 255 / .9);
+  --glass-pane-sheen: rgb(255 255 255 / .28);
+  --glass-pane-shadow: rgb(30 20 90 / .38);
+  --splash-bg:
+    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--splash-accent) 24%, transparent), transparent 55%),
+    radial-gradient(circle at 88% 85%, color-mix(in srgb, var(--splash-accent-2) 22%, transparent), transparent 55%),
+    var(--bg, #f6f8fa);
+}
+html[data-color-scheme="dark"] .splash-glass {
+  --glass-pane: rgb(16 18 36 / .4);
+  --glass-pane-border: rgb(255 255 255 / .14);
+  --glass-pane-edge: rgb(255 255 255 / .16);
+  --glass-pane-sheen: rgb(255 255 255 / .07);
+  --glass-pane-shadow: rgb(0 0 0 / .6);
+}
+.splash-glass .splash-inner { max-width: var(--page-width, 72rem); }
+.splash-glass .splash-main {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 44rem);
+  margin-inline: auto;
+  padding: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+  border: 1px solid var(--glass-pane-border);
+  border-radius: 32px;
+  background: linear-gradient(135deg, var(--glass-pane-sheen), transparent 55%), var(--glass-pane);
+  -webkit-backdrop-filter: blur(26px) saturate(1.7);
+  backdrop-filter: blur(26px) saturate(1.7);
+  box-shadow: inset 0 1px 0 var(--glass-pane-edge), 0 34px 80px -32px var(--glass-pane-shadow);
+  animation: splash-rise .7s cubic-bezier(.2, .7, .2, 1) both;
+}
+.splash-glass.splash-left .splash-main { margin-inline: 0; }
+.splash-glass .splash-extra { max-width: 60rem; margin: 2.25rem auto 0; }
+.splash-glass.splash-left .splash-extra { margin-left: 0; }
+.splash-glass .splash-features > li { border-color: var(--glass-pane-border); background: color-mix(in srgb, var(--glass-pane) 60%, transparent); }
+.markdown-body .splash-glass a.splash-button-secondary {
+  border-color: var(--glass-pane-border);
+  background: color-mix(in srgb, var(--glass-pane-sheen) 70%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-pane-edge);
+}
+.splash-host > .splash-glass { border-bottom-color: transparent; }
+
+/* the orbs: glossy spheres, lit from the top left, around the pane */
+.splash-glass .splash-decor > span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  animation: splash-orb 18s ease-in-out infinite alternate;
+}
+.splash-glass .splash-decor > span:nth-child(1) {
+  top: 6%;
+  left: calc(50% - min(31rem, 50vw));
+  width: clamp(10rem, 24vw, 21rem);
+  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--splash-accent) 35%, #fff), var(--splash-accent) 55%, color-mix(in srgb, var(--splash-accent) 65%, #000));
+}
+.splash-glass .splash-decor > span:nth-child(2) {
+  bottom: 4%;
+  left: calc(50% + min(10rem, 12vw));
+  width: clamp(12rem, 28vw, 25rem);
+  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--splash-accent-2) 35%, #fff), var(--splash-accent-2) 55%, color-mix(in srgb, var(--splash-accent-2) 65%, #000));
+  animation-duration: 22s;
+  animation-delay: -6s;
+}
+.splash-glass .splash-decor > span:nth-child(3) {
+  top: 12%;
+  left: calc(50% + min(19rem, 34vw));
+  width: clamp(4.5rem, 9vw, 8rem);
+  background: radial-gradient(circle at 32% 28%, #fff, color-mix(in oklab, var(--splash-accent) 50%, var(--splash-accent-2)) 60%);
+  animation-duration: 14s;
+  animation-delay: -3s;
+}
+.splash-glass.splash-left .splash-decor > span:nth-child(1) { left: calc(min(30rem, 55vw)); }
+@keyframes splash-orb {
+  from { transform: translate(0, 0); }
+  to { transform: translate(2.5rem, 1.75rem); }
+}
+html[data-color-scheme="dark"] .splash-glass .splash-decor > span { opacity: .85; }
+
+/* over a picture: no orbs; the pane a little more opaque */
+.splash-glass-photo { --glass-pane: rgb(255 255 255 / .52); }
+html[data-color-scheme="dark"] .splash-glass-photo { --glass-pane: rgb(12 14 30 / .55); }
+.splash-glass-photo .splash-decor { display: none; }
+
 /* ------------------------------------------------------------------ light text */
 
 /* On a dark splash the theme's own colours are swapped for light ones, so anything in
@@ -609,6 +702,7 @@ html[data-color-scheme="dark"] .markdown-body .splash-visual .splash-media img {
 }
 @media (max-width: 600px) {
   .splash { padding: 2.75rem 1.25rem; }
+  .splash-glass .splash-main { border-radius: 24px; }
   .splash-photo { padding: 0; }
   .splash-photo .splash-main { padding: 2.25rem 1.25rem 2.75rem; }
   .splash-half { min-height: 0; }
@@ -620,6 +714,10 @@ html[data-color-scheme="dark"] .markdown-body .splash-visual .splash-media img {
 
 @media (prefers-reduced-motion: reduce) {
   .splash *,
+  .splash::before,
+  .splash::after,
+  .splash *::before,
+  .splash *::after,
   .splash-main > *,
   .splash-visual,
   .splash-extra,

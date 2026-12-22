@@ -48,20 +48,41 @@
  *                       two) that inverts the colours under it, so it reads on anything
  *            solid      a solid colour (the accent, or ![background](#hex)); the picture
  *                       large in the middle, the text under it
+ *            glass      a pane of frosted glass holding the text, over floating orbs of the
+ *                       accent colours, or over a picture (image="..." or ![background](url))
+ *            fluted     reeded glass over drifting colour (or over a picture), light text
+ *            prism      the text beside a stack of floating glass cards (or a picture on one)
+ *            soft       moulded from the page's own colour: the picture in a raised disc
+ *            controls   the text beside a soft control panel: a dial, a switch, a slider
+ *            brutal     a flat, loud colour, ink outlines, stickers and a marquee of stars
+ *            bento      every part in its own tile of the palette, outlined in ink
+ *            vapor      a synthwave sunset: a striped sun, a moving neon grid, chrome type
+ *            window     the text in an old desktop window, among other windows
+ *            arcade     a pixel title screen: stars, a skyline, a menu of the features
+ *            magazine   a magazine cover: a masthead, cover lines, the picture beside them
+ *            swiss      a Swiss poster: huge grotesk type, a red disc, bars and an arrow
+ *            broadsheet a newspaper's front page: a masthead, a headline, columns
  *            spotlight  dark, with a beam of light and a grid
  *            minimal    the page's own colours over a fine dot grid
  *            image      a picture behind a dark veil
  *            (`style` and `variant` work too)
  *   height   half (default: at least half the window), full (the whole window, with an
  *            arrow down to the page), auto (as tall as its content)
- *   align    center or left. Default: left for split, photo and cover; else center
+ *   align    center or left. Default: left for split, photo, cover, prism, controls,
+ *            brutal, bento, magazine and swiss; else center
  *   side     right (default) or left: where the picture goes in split and photo
  *   text     cover only: auto (default: measured from the picture), light or dark
  *   color    an accent for this splash only: red, orange, yellow, lime, green, teal,
  *            blue, indigo, purple, pink, brown, grey, or a #hex colour
  *   image    the picture: the background (image, cover, poster) or the one beside the
  *            text (split, photo); with no flavor named, image="..." means image
- * The pictures of image, cover and poster come from image="..." or ![background](url).
+ * The pictures of image, cover, poster, glass and fluted come from image="..." or
+ * ![background](url); those of split, photo, prism, brutal, bento, magazine and swiss go
+ * beside the text.
+ *
+ * The flavors made for the themes (fluted ... broadsheet) are styled in their own sheets:
+ * tags/splash-superglass.css, splash-neumorphic.css, splash-neobrutalist.css,
+ * splash-retro.css and splash-editorial.css.
  */
 (function (global) {
   'use strict';
@@ -69,14 +90,20 @@
   const MDView = global.MDView;
   if (!MDView || !MDView.markdown) return;
 
-  const FLAVORS = ['aurora', 'split', 'photo', 'cover', 'poster', 'solid', 'spotlight', 'minimal', 'image'];
+  const FLAVORS = ['aurora', 'split', 'photo', 'cover', 'poster', 'solid', 'glass', 'spotlight', 'minimal', 'image',
+    'fluted', 'prism', 'soft', 'controls', 'brutal', 'bento', 'vapor', 'window', 'arcade', 'magazine', 'swiss', 'broadsheet'];
   const HEIGHTS = ['half', 'full', 'auto'];
   const ALIGNS = ['center', 'left'];
   const SIDES = ['right', 'left'];
   const TEXTS = ['auto', 'light', 'dark'];
-  const BESIDE = ['split', 'photo'];             // the picture beside the text
-  const BEHIND = ['image', 'cover', 'poster'];   // the picture behind everything
-  const LEFT_ALIGNED = ['split', 'photo', 'cover'];
+  const BESIDE = ['split', 'photo', 'prism', 'brutal', 'bento', 'magazine', 'swiss'];   // the picture beside the text
+  const BEHIND = ['image', 'cover', 'poster', 'glass', 'fluted'];   // the picture behind everything
+  const TEXT_OPEN = '<div class="splash-text">';
+  const OPTIONAL = ['glass', 'fluted'];                  // ... which may also do without one
+  const ALWAYS_DARK = ['spotlight', 'image', 'poster', 'fluted', 'vapor', 'arcade'];   // light text
+  const LEFT_ALIGNED = ['split', 'photo', 'cover', 'prism', 'controls', 'brutal', 'bento', 'magazine', 'swiss'];
+  // each theme's flavors have a stylesheet of their own
+  const SHEETS = ['splash-superglass.css', 'splash-neumorphic.css', 'splash-neobrutalist.css', 'splash-retro.css', 'splash-editorial.css'];
   const COLORS = {
     red: '#ef4444', orange: '#f97316', yellow: '#eab308', lime: '#84cc16', green: '#22c55e',
     teal: '#14b8a6', blue: '#3b82f6', indigo: '#6366f1', purple: '#a855f7', violet: '#8b5cf6',
@@ -176,7 +203,10 @@
           if (buttons) { main.push(`<div class="splash-actions">${buttons}</div>`); continue; }
           const inline = h.renderInline(t.text);
           if (!title && PILLS_ONLY.test(inline)) { main.push(`<div class="splash-badge">${inline.trim()}</div>`); continue; }
-          main.push(`<div class="splash-text">${rendered}</div>`);
+          // paragraphs in a row share one block (the broadsheet sets it in columns)
+          const last = main.length - 1;
+          if (last >= 0 && main[last].startsWith(TEXT_OPEN)) main[last] = main[last].slice(0, -'</div>'.length) + rendered + '</div>';
+          else main.push(`${TEXT_OPEN}${rendered}</div>`);
         } else if (t.type === 'heading' && !title) {
           title = true;
           main.push(h.renderBlocks([t]).replace(/^<h([1-6])/, '<h$1 class="splash-title"'));
@@ -214,8 +244,9 @@
         if (text === 'dark') classes.push('splash-on-light');
         else classes.push('splash-dark');
       }
-      if (['spotlight', 'image', 'poster'].includes(flavor) || classes.includes('splash-has-image')) classes.push('splash-dark');
-      if (BEHIND.includes(flavor) && !picture) warn(`the ${flavor} flavor needs a picture: image="..." or ![background](...).`);
+      if (ALWAYS_DARK.includes(flavor) || classes.includes('splash-has-image')) classes.push('splash-dark');
+      if (OPTIONAL.includes(flavor) && backdrop) classes.push(`splash-${flavor}-photo`);   // over a picture: no orbs, no colour
+      if (BEHIND.includes(flavor) && !OPTIONAL.includes(flavor) && !picture) warn(`the ${flavor} flavor needs a picture: image="..." or ![background](...).`);
       if (flavor === 'photo' && !visual) warn('the photo flavor needs a picture: one alone in a paragraph, or image="...".');
       if (!title) warn('it has no heading, so it has no title.');
       if (visual) classes.push('splash-with-visual');
@@ -229,7 +260,7 @@
       // data-toc-skip: its title is a showcase, not a section of the page
       return `<section class="${[...new Set(classes)].join(' ')}" data-splash data-toc-skip${auto}${style.length ? ` style="${h.escapeHtml(style.join('; '))}"` : ''}>` +
         backdrop +
-        '<div class="splash-decor" aria-hidden="true"><span></span><span></span><span></span></div>' +
+        '<div class="splash-decor" aria-hidden="true">' + '<span></span>'.repeat(6) + '</div>' +
         '<div class="splash-inner">' +
         `<div class="splash-main">\n${main.join('\n')}\n</div>` +
         (visual ? `<div class="splash-visual">${visual}</div>` : '') +
@@ -303,5 +334,6 @@
 
   if (MDView.addStylesheet && document.currentScript) {
     MDView.addStylesheet('splash.css', document.currentScript.src);
+    for (const sheet of SHEETS) MDView.addStylesheet(sheet, document.currentScript.src);
   }
 })(typeof window !== 'undefined' ? window : globalThis);

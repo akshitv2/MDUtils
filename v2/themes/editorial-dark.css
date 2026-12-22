@@ -1,0 +1,80 @@
+/*
+ * Editorial theme, dark: the night edition. Its light counterpart is editorial.css.
+ *
+ * It builds on the light file (imported below: the type, the rules and every rule) and
+ * prints in reverse: warm off-white ink on near-black paper, with lighter spot colours.
+ */
+
+@import url("editorial.css");
+
+:root {
+  color-scheme: dark;
+
+  --rule: #ece6d9;
+  --bg: #141311;
+  --surface: #1b1a17;
+  --hover: #23211d;
+  --text: #e6e0d2;
+  --heading: #f7f2e7;
+  --lead: #cec6b5;
+  --muted: #9d9584;
+  --border: #3a362f;
+  --code-bg: #26231e;
+  --code-text: #efe6d2;
+  --success: #7fc893;
+  --error: #ff6b5e;
+
+  --code-block-text: #ece5d6;
+  --tok-comment: #8f8778;
+  --tok-keyword: #ff7a6b;
+  --tok-string: #93cf9f;
+  --tok-number: #e8b166;
+  --tok-function: #8eaaf5;
+  --tok-type: #c4a3e8;
+  --tok-meta: #b8b0a0;
+  --tok-property: #e2a27f;
+  --tok-tag: #ff7a6b;
+  --tok-operator: #cfc7b6;
+  --tok-punctuation: #9d9584;
+  --tok-inserted: #93cf9f;
+  --tok-inserted-bg: rgb(127 200 147 / .12);
+  --tok-deleted: #ff8f84;
+  --tok-deleted-bg: rgb(255 107 94 / .1);
+
+  --drawer-shadow: 0 18px 40px rgb(0 0 0 / .55);
+  --backdrop: rgb(0 0 0 / .55);
+
+  --accent: #ff4b3e;
+  --accent-hover: #ff6d62;
+  --accent-text: #ff7a6e;
+  --accent-strong: #ff7a6e;
+  --accent-soft: #3d1a16;
+  --on-accent: #1a0503;
+}
+
+[data-accent="red"]     { --accent: #ff4b3e; --accent-hover: #ff6d62; --accent-text: #ff7a6e; --accent-strong: #ff7a6e; --accent-soft: #3d1a16; --on-accent: #1a0503; }
+[data-accent="cobalt"]  { --accent: #5f7fff; --accent-hover: #7f99ff; --accent-text: #93a8ff; --accent-strong: #93a8ff; --accent-soft: #1a2147; --on-accent: #070c24; }
+[data-accent="forest"]  { --accent: #4cb872; --accent-hover: #67c787; --accent-text: #7dd197; --accent-strong: #7dd197; --accent-soft: #15301f; --on-accent: #04170a; }
+[data-accent="ochre"]   { --accent: #e5a043; --accent-hover: #edb466; --accent-text: #f0bd73; --accent-strong: #f0bd73; --accent-soft: #3a2a12; --on-accent: #1c1206; }
+[data-accent="magenta"] { --accent: #ff4f9e; --accent-hover: #ff75b3; --accent-text: #ff86bd; --accent-strong: #ff86bd; --accent-soft: #3d1328; --on-accent: #1d0410; }
+[data-accent="ink"]     { --accent: #ece6d9; --accent-hover: #ffffff; --accent-text: #f7f2e7; --accent-strong: #f7f2e7; --accent-soft: #2a2722; --on-accent: #141311; }
+
+/* dark theme: the button offers light mode */
+.icon-sun { display: block; }
+.icon-moon { display: none; }
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+html[data-color-scheme] {
+  --mmd-terminal: var(--rule);
+  --mmd-data: #b8b0a0;
+  --mmd-io: #b8b0a0;
+  --mmd-note: #e5a043;
+  --mmd-c2: #ece6d9;
+  --mmd-c3: #9d9584;
+  --mmd-c4: #e5a043;
+  --mmd-c5: #5f7fff;
+  --mmd-c6: #5a554b;
+  --mmd-c7: #4cb872;
+  --mmd-c8: #cfc7b6;
+  --mmd-tint: 8%;
+}

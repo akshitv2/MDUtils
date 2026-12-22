@@ -53,7 +53,7 @@ this guide is the reference.
 | `?file=docs/guide.md` | show one document (relative to `index.html`, or a full URL) |
 | `?site=docs/index.yaml` | show a website (relative, or a full URL; the server must allow CORS) |
 | `?page=guide/install.md` | which page of the website, relative to the index file |
-| `?theme=default`, `?theme=material`, `?theme=paper` | theme; `default-dark`, `material-dark`, `paper-dark` open it in dark mode |
+| `?theme=default` (or `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `paper`) | theme; `<name>-dark`, e.g. `retro-dark`, opens it in dark mode |
 | `?accent=violet` | accent colour (one the theme has, see §3) |
 | `#section-id` | open scrolled to that heading (ids: §4) |
 
@@ -99,8 +99,61 @@ this guide is the reference.
   lighter (weight 500). Font: Google Sans/Lexend/Outfit if installed, else the system
   font; nothing is downloaded.
   - Accents: `indigo` (default), `violet`, `blue`, `teal`, `green`, `rose`, `orange`.
-- **`paper` theme.** Serif font, warm cream paper.
-  - Accents: `terracotta` (default), `forest`, `ink`, `plum`.
+- **`glass` theme.** Glassmorphism. The page sits on a soft, fixed mesh of colour, made
+  of large glows in the accent's hues. The header, the page panel, "On this page" and
+  the page itself are frosted, translucent panes floating over it, with a bright top
+  edge and soft shadow.
+  - Main buttons, the current tab and the logo use an accent gradient.
+  - Links, tabs and buttons are pills. Code blocks are dark smoked glass in both modes.
+  - Dark mode: the glows burn through a deep night blue, and the panes are smoked glass.
+  - Splash flavors `aurora`, `split`, `minimal` and `glass` let the mesh show through.
+  - Accents: `violet` (default; violet, pink and blue glows), `ocean`, `sunset`,
+    `mint`, `rose`, `graphite`.
+- **`superglass` theme.** Glass taken further. The panes are almost clear and very
+  thin, with a lit top-left edge and a sheen in the corner. Much more colour shows
+  through: five glows in three colours per accent, plus blobs that drift slowly.
+  - The logo, main buttons, current tab, progress bar and section rules use a
+    three-colour gradient. Code blocks are dark smoked glass.
+  - Dark mode: smoked, nearly clear glass over deep colour.
+  - Accents: `aurora` (default; violet, pink, cyan), `lagoon`, `candy`, `citrus`,
+    `neon`, `ice`.
+  - Its splash flavors: `fluted`, `prism`.
+- **`neumorphic` theme.** Soft UI. Everything is moulded from one colour and lit from
+  the top left: raised (header, panels, the page, buttons, cards, pictures) or pressed
+  ("On this page", the current page, code, tables). No borders, embossed headings.
+  Parts are told apart by light and shadow, so it is deliberately softer than the other
+  themes.
+  - Each accent tints the whole material: `cloud` (default; cool grey and blue),
+    `lavender`, `peach`, `sage`, `sand`, `graphite`.
+  - Its splash flavors: `soft`, `controls`.
+- **`neobrutalist` theme.** Flat and loud: thick ink outlines, hard offset shadows,
+  slightly rounded corners, a heavy grotesk for headings and a monospace for labels.
+  Buttons lift on hover and press flat.
+  - Each accent is a palette of five strong colours set side by side. The header, the
+    current page, the section squares, quotes, tables and cards each take one.
+  - Dark mode: black page, cream outlines and shadows, the colours stay bright.
+  - Accents: `pop` (default), `primary`, `candy`, `acid`, `tropic`, `earth`.
+  - Its splash flavors: `brutal`, `bento`.
+- **`retro` theme.** Vaporwave and Y2K. A pastel sky with a striped sun sinking behind
+  a perspective grid floor (dark mode: a starry night with scanlines and a glowing grid).
+  The page, the page panel and "On this page" are bevelled windows with title bars; the
+  header is a taskbar.
+  - WordArt headings, pixel-font labels (where a pixel font is installed), a terminal
+    for code, a spreadsheet for tables, a dialog box for quotes.
+  - Accents (three colours each): `vapor` (default), `outrun`, `y2k`, `arcade`,
+    `bubblegum`, `miami`.
+  - Its splash flavors: `vapor`, `window`, `arcade`.
+- **`editorial` theme.** Swiss and magazine typography. A book serif for text, a
+  high-contrast display serif for headings, small sans capitals for labels. Rules
+  instead of boxes, no rounded corners, no shadows.
+  - The title sits under a heavy rule, then an italic standfirst and a drop cap.
+    Sections are numbered (01, 02 ...), and so is "On this page". Pull quotes, booktabs
+    tables.
+  - Dark mode: the "night edition", cream ink on near-black.
+  - Accents (the spot colour): `red` (default), `cobalt`, `forest`, `ochre`,
+    `magenta`, `ink` (black and white only).
+  - Its splash flavors: `magazine`, `swiss`, `broadsheet`.
+- **`paper` theme.** Serif font, warm cream paper.  - Accents: `terracotta` (default), `forest`, `ink`, `plum`.
 - **Remembered choices.** The reader's own theme, accent and dark-mode picks are
   remembered in their browser. A page never forces dark mode.
 
@@ -145,7 +198,7 @@ toc: left
 | Key | Values | Effect |
 |---|---|---|
 | `icon` | a [Lucide](https://lucide.dev/icons) name: `book-open`, `rocket`, `chef-hat` (`Book Open`/`bookOpen` also work) | replaces the "M" in the header. An unknown name or no network keeps the "M". |
-| `theme` | `default`, `material`, `paper` | the theme for this document |
+| `theme` | `default`, `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `paper` | the theme for this document |
 | `accent` | an accent of that theme | the accent for this document |
 | `toc` | `right` (default), `left` | side of the "On this page" column |
 | `beautiful-mermaid` | `true`, `false` (default) | draws the page's Mermaid diagrams in the theme's polished style (§6, Mermaid) |
@@ -364,14 +417,58 @@ A sentence or two of intro.
   - `solid`: a solid accent-colour fill (or `![background](#hex)`), the lone image
     large and floating in the centre over faint rings, then centred text. Text and
     buttons switch to the colour that reads on the fill.
-  - `spotlight`: always dark, with a light beam.
+  - `glass`: everything but the cards sits on a pane of frosted glass. Without a
+    picture, three glossy orbs in the accent colours drift behind the pane. With
+    `![background](url)` or `image="..."`, the pane goes over the picture, which the blur
+    softens; the pane is a little more opaque there. Its text follows light and dark mode,
+    and cards go in a row under the pane. Centred by default; `align="left"` puts the
+    pane on the left. Works in every theme and fits the Glass theme best.
+  - Flavors made for the newer themes. Each works in every theme, but fits its own
+    theme best:
+    - `fluted` (SuperGlass): light text straight on reeded glass, over deep accent
+      colours that drift. With `![background](url)` or `image="..."`, the reeds go over
+      the picture instead. Centred.
+    - `prism` (SuperGlass): text on the left; a stack of tilted, almost clear glass cards
+      over glossy orbs on the right. A picture goes on the front card.
+    - `soft` (Neumorphic): moulded from the page colour. A picture sits in a raised disc
+      above the title (without one, a glowing bead); embossed title; soft shapes float at
+      the edges. Centred.
+    - `controls` (Neumorphic): text on the left; a soft control panel on the right (a
+      turning dial, a switch, round buttons, a slider), drawn in CSS. On phones the
+      panel goes above the text.
+    - `brutal` (Neobrutalist): the palette's first colour (or `color="..."`), a huge
+      uppercase title whose `*emphasis*` becomes a sticker, the tagline in a speech box,
+      ink-outlined stickers and a band of stars along the bottom. A picture goes beside
+      the text on a tilted card.
+    - `bento` (Neobrutalist): every part in its own outlined tile of the palette: title,
+      picture (without one, a turning sunburst), tagline, features, text and buttons.
+      Pills become a sticker on the title tile.
+    - `vapor` (Retro): a synthwave sunset with a striped sun, mountains, a rolling neon
+      grid and stars; chrome title, neon script tagline. Always light text. Centred.
+    - `window` (Retro): the text in a bevelled window on a dotted desktop with icons,
+      another window, a progress dialog, a pointer and a taskbar. Features become ticked
+      checkboxes.
+    - `arcade` (Retro): a pixel title screen: stars, a city skyline, a spinning coin,
+      scores in the corners, scanlines. The features become a menu with a blinking
+      cursor. Always light text. Centred.
+    - `magazine` (Editorial): a cover. The title is the masthead (keep it to one or two
+      words), the tagline the cover story, features numbered cover lines, the picture
+      tall beside them with a roundel (without one, a big outlined numeral).
+    - `swiss` (Editorial): an International Style poster: a huge tight grotesk title, a
+      disc of the accent, black bars, the column grid, an arrow. A picture goes in the
+      right column in black and white.
+    - `broadsheet` (Editorial): a newspaper front page. The title is a blackletter
+      masthead (where Old English Text MT or a similar font is installed), pills the
+      dateline, the tagline the headline, a picture in halftone, the paragraphs in ruled
+      columns with a drop cap (write 2–3 paragraphs), the features a row at the bottom.  - `spotlight`: always dark, with a light beam.
   - `minimal`: page colours, dot grid.
   - `image`: a picture behind a dark veil. Set it with `image="..."`.
 - **Other attributes:**
   - `height`: `half` (default), `full` (whole window, with a scroll-down arrow) or
     `auto`.
-  - `align`: `center` or `left` (default `left` for split, photo, cover).
-  - `side`: `right` (default) or `left`, for split and photo.
+  - `align`: `center` or `left` (default `left` for split, photo, cover, prism,
+    controls, brutal, bento, magazine and swiss).
+  - `side`: `right` (default) or `left`, for split, photo and brutal.
   - `text`: `auto`, `light` or `dark`, for cover.
   - `color`: a colour name or `#hex` for this splash's accent.
   - Bare words work for flavor, height and align: `<splash spotlight full>`. `side`
@@ -396,6 +493,12 @@ sequenceDiagram
   look:
   - Default: tinted cards with soft shadows on a dotted canvas.
   - Material: tonal shapes rounded almost to pills.
+  - Glass: frosted boxes with bright edges on a pane of glass.
+  - SuperGlass: clear glass boxes tinted by the accent's three colours.
+  - Neumorphic: soft raised shapes without borders, on the page colour.
+  - Neobrutalist: blocks of the palette's colours, ink outlines, straight arrows.
+  - Retro: bevelled boxes in the accent colours, stepped arrows.
+  - Editorial: thin ink outlines and rules, barely tinted, straight arrows.
   - Paper: sketched by hand.
 
   Boxes are coloured by flowchart shape, so pick shapes by meaning: `[..]` a step,
@@ -447,7 +550,15 @@ sequenceDiagram
   - a calm wide photo with empty space (sky, water, blur): `cover`;
   - a loud, busy image plus one word: `poster`;
   - a single striking icon or illustration with a transparent background: `solid`;
-  - no picture: `aurora`, `spotlight` (dramatic) or `minimal` (internal docs).
+  - a colourful or detailed picture that should stay calm behind the text, or a modern
+    product launch: `glass`;
+  - no picture: `aurora`, `glass` (orbs behind frosted glass), `spotlight` (dramatic)
+    or `minimal` (internal docs).
+  - with one of the newer themes, its own flavors suit it best: SuperGlass `fluted` or
+    `prism`; Neumorphic `soft` (a small icon) or `controls`; Neobrutalist `brutal`
+    (a bold flat drawing) or `bento`; Retro `vapor`, `window` or `arcade`; Editorial
+    `magazine` (a tall picture), `swiss` or `broadsheet` (a wide picture and 2–3
+    paragraphs).
 - Prefer tables for comparisons of more than 4 items, and cards for 2–4. Always give
   code blocks a language. Keep paragraphs short, because the column is ~760px.
 - Images: SVG or optimised PNG/JPG next to the `.md`, referenced relatively, with alt

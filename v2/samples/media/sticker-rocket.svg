@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" role="img" aria-label="A rocket taking off">
+  <!-- a bold sticker for the brutal splash: a rocket taking off, flat colours, thick ink -->
+  <g fill="#111">
+    <path d="M58 96l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/>
+    <path d="M420 300l6 14 14 6-14 6-6 14-6-14-14-6 14-6z"/>
+    <circle cx="404" cy="96" r="7"/>
+    <circle cx="84" cy="300" r="5"/>
+  </g>
+  <path d="M384 150l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#ffd23f" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+  <g stroke="#111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <!-- speed lines -->
+    <path d="M96 392l56-56M64 352l40-40M150 430l34-34" fill="none"/>
+    <g transform="rotate(38 240 240)">
+      <!-- the flame -->
+      <path d="M204 348q10 62 36 104q26-42 36-104z" fill="#ff9f43"/>
+      <path d="M222 350q6 40 18 64q12-24 18-64z" fill="#ffd23f" stroke-width="6"/>
+      <!-- the fins -->
+      <path d="M186 246l-58 84 6 32 58-40z" fill="#ffd23f"/>
+      <path d="M294 246l58 84-6 32-58-40z" fill="#ffd23f"/>
+      <!-- the body -->
+      <path d="M240 58c62 50 74 142 58 264H182c-16-122-4-214 58-264z" fill="#ffffff"/>
+      <!-- the nose -->
+      <path d="M240 58c34 28 52 64 58 100H182c6-36 24-72 58-100z" fill="#ff7eb6"/>
+      <!-- the window -->
+      <circle cx="240" cy="218" r="34" fill="#74b9ff"/>
+      <path d="M222 206a20 20 0 0 1 14-12" fill="none" stroke="#ffffff" stroke-width="7"/>
+      <!-- the nozzle and the middle fin -->
+      <path d="M192 322h96l-10 26h-76z" fill="#7bed9f"/>
+      <path d="M240 282v62" fill="none"/>
+    </g>
+  </g>
+</svg>

@@ -23,4 +23,27 @@ nav:
     Calm cover picture: pages/splash/cover.md
     Busy poster: pages/splash/poster.md
     Solid colour: pages/splash/solid.md
+  Glass gallery:
+    Frosted glass: pages/glass/frosted.md
+    Glass over a picture: pages/glass/over-picture.md
+    A launch page: pages/glass/launch.md
+  Theme gallery:
+    SuperGlass:
+      Fluted glass: pages/themes/superglass/fluted.md
+      Glass, stacked: pages/themes/superglass/prism.md
+      Reeds over a picture: pages/themes/superglass/fluted-photo.md
+    Neumorphic:
+      Softly made: pages/themes/neumorphic/soft.md
+      A control panel: pages/themes/neumorphic/controls.md
+    Neobrutalist:
+      Loud and flat: pages/themes/neobrutalist/brutal.md
+      Bento tiles: pages/themes/neobrutalist/bento.md
+    Retro:
+      Synthwave sunset: pages/themes/retro/vapor.md
+      A desktop window: pages/themes/retro/window.md
+      Arcade title screen: pages/themes/retro/arcade.md
+    Editorial:
+      Magazine cover: pages/themes/editorial/magazine.md
+      Swiss poster: pages/themes/editorial/swiss.md
+      Front page: pages/themes/editorial/broadsheet.md
   Feature tour: sample.md

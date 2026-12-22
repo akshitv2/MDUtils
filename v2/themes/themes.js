@@ -50,6 +50,85 @@
         orange: 'Orange',
       },
     },
+    // frosted glass panes over a mesh of colour (themes/glass.css)
+    glass: {
+      label: 'Glass',
+      accent: 'violet',
+      accents: {
+        violet: 'Violet',
+        ocean: 'Ocean',
+        sunset: 'Sunset',
+        mint: 'Mint',
+        rose: 'Rose',
+        graphite: 'Graphite',
+      },
+    },
+    // glass taken further: barely-there panes over a vivid, drifting mesh (themes/superglass.css)
+    superglass: {
+      label: 'SuperGlass',
+      accent: 'aurora',
+      accents: {
+        aurora: 'Aurora',
+        lagoon: 'Lagoon',
+        candy: 'Candy',
+        citrus: 'Citrus',
+        neon: 'Neon',
+        ice: 'Ice',
+      },
+    },
+    // soft UI: everything moulded from one material by light and shade (themes/neumorphic.css)
+    neumorphic: {
+      label: 'Neumorphic',
+      accent: 'cloud',
+      accents: {
+        cloud: 'Cloud',
+        lavender: 'Lavender',
+        peach: 'Peach',
+        sage: 'Sage',
+        sand: 'Sand',
+        graphite: 'Graphite',
+      },
+    },
+    // ink outlines, hard shadows, flat colours side by side; each accent a palette of five
+    // (themes/neobrutalist.css)
+    neobrutalist: {
+      label: 'Neobrutalist',
+      accent: 'pop',
+      accents: {
+        pop: 'Pop',
+        primary: 'Primary',
+        candy: 'Candy',
+        acid: 'Acid',
+        tropic: 'Tropic',
+        earth: 'Earth',
+      },
+    },
+    // vaporwave and Y2K: bevelled windows over a synthwave sunset (themes/retro.css)
+    retro: {
+      label: 'Retro',
+      accent: 'vapor',
+      accents: {
+        vapor: 'Vapor',
+        outrun: 'Outrun',
+        y2k: 'Y2K',
+        arcade: 'Arcade',
+        bubblegum: 'Bubblegum',
+        miami: 'Miami',
+      },
+    },
+    // a magazine, after the Swiss style: rules, type and one spot colour (themes/editorial.css)
+    editorial: {
+      label: 'Editorial',
+      accent: 'red',
+      accents: {
+        red: 'Swiss red',
+        cobalt: 'Cobalt',
+        forest: 'Forest',
+        ochre: 'Ochre',
+        magenta: 'Magenta',
+        ink: 'Ink',
+      },
+    },
     // a placeholder theme, to try switching themes; to be replaced
     paper: {
       label: 'Paper',
