@@ -52,8 +52,13 @@ template literals and regular expressions as written. Every script is checked be
 anything is written: its tokens must match the original's, and `node --check` must
 accept it when Node is installed. If a check fails, the build stops and writes nothing.
 
-Stylesheets and embedded files are served to the page from inside it (as `blob:` URLs,
-and through `fetch()`), so the viewer's code works the same in both forms. Lucide icons
+Stylesheets and embedded files are served to the page from inside it, so the viewer's
+code works the same in both forms: stylesheets go in as `<style>` elements, embedded
+pictures as `data:` URLs, and other files through `fetch()`. No `blob:` URLs are used,
+so a Content-Security-Policy that blocks them (`blocked:csp`) does not matter. The page
+needs `'unsafe-inline'` for scripts. With inline styles also allowed, everything works.
+Without them, stylesheets load as `data:` links (`style-src` needs `data:`), but splash
+background pictures and some flowchart layout are refused. Lucide icons and Mermaid
 still come from their CDN and need a connection.
 
 ## Websites

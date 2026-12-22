@@ -54,10 +54,30 @@
   const valid = (name) => typeof name === 'string' && /^[\w-]+$/.test(name);
   const fileFor = (name, scheme) => `themes/${name}${scheme === 'dark' ? DARK_SUFFIX : ''}.css`;
 
-  // The single-file build (build.py) carries the stylesheets inside the page, and
-  // window.MDViewBundle.url(path) hands out a URL for one of its files (null if it has
-  // no such file). Without the build, the file itself.
+  // The single-file build (build.py) carries the stylesheets inside the page:
+  // window.MDViewBundle.css(path) gives one's text (null if it has no such file), which
+  // goes in as a <style> element. That needs no URL, so a Content-Security-Policy that
+  // forbids blob: or data: stylesheets does not stop it. Where the policy forbids inline
+  // styles instead, MDViewBundle.url(path) gives a data: URL for a <link>. Without the
+  // build, the file itself.
   const assetUrl = (url) => (window.MDViewBundle && window.MDViewBundle.url(url)) || url;
+  let inlineStyles = true;   // false once the page's policy is seen to refuse them
+
+  // A <style> holding the bundled stylesheet at url, put in place by insert(el); null
+  // (and nothing left behind) when there is none or inline styles are refused.
+  function inlineSheet(url, insert) {
+    const text = inlineStyles && window.MDViewBundle && window.MDViewBundle.css ? window.MDViewBundle.css(url) : null;
+    if (text == null) return null;
+    const style = document.createElement('style');
+    style.textContent = text;
+    insert(style);
+    let rules = 0;
+    try { rules = style.sheet ? style.sheet.cssRules.length : 0; } catch { rules = 0; }
+    if (rules || !/\{/.test(text)) return style;
+    style.remove();             // refused (style-src without 'unsafe-inline'): a data: <link>
+    inlineStyles = false;
+    return null;
+  }
 
   // ------------------------------------------------------------------ the theme list
 
@@ -138,23 +158,32 @@
     const seq = ++loadSeq;
     const list = candidates();
     const active = document.getElementById('theme-stylesheet');
-    const pending = document.querySelector('link[data-theme-link]:not(#theme-stylesheet)');
+    const pending = document.querySelector('[data-theme-link]:not(#theme-stylesheet)');
     if (active && active.dataset.file === list[0] && !pending) { ready = Promise.resolve(); return; }
 
     ready = new Promise((done) => {
+      const loaded = (el) => {
+        if (seq !== loadSeq) { el.remove(); done(); return; } // a newer switch has started
+        for (const old of document.querySelectorAll('[data-theme-link]')) {
+          if (old !== el) old.remove();
+        }
+        el.id = 'theme-stylesheet';
+        done();
+      };
       const attempt = (k) => {
+        // carried by the page (the single-file build): in at once, as a <style>
+        const style = inlineSheet(list[k], (el) => {
+          el.dataset.themeLink = '';
+          el.dataset.file = list[k];
+          document.head.appendChild(el);
+        });
+        if (style) { loaded(style); return; }
+
         const link = document.createElement('link');
         link.rel = 'stylesheet';
         link.dataset.themeLink = '';
         if (firstLoad) link.setAttribute('blocking', 'render'); // no flash of unstyled content
-        link.onload = () => {
-          if (seq !== loadSeq) { link.remove(); done(); return; } // a newer switch has started
-          for (const old of document.querySelectorAll('link[data-theme-link]')) {
-            if (old !== link) old.remove();
-          }
-          link.id = 'theme-stylesheet';
-          done();
-        };
+        link.onload = () => loaded(link);
         link.onerror = () => {
           link.remove();
           if (seq !== loadSeq || k + 1 >= list.length) { done(); return; }
@@ -308,14 +337,19 @@
     const script = document.currentScript;
     const from = base || (script && script.dataset.src && new URL(script.dataset.src, location.href).href) || location.href;
     const url = new URL(href, from).href;
-    const existing = [...document.querySelectorAll('link[data-extra-stylesheet]')].find((l) => l.dataset.file === url);
+    const existing = [...document.querySelectorAll('[data-extra-stylesheet]')].find((l) => l.dataset.file === url);
     if (existing) return existing;
+    const place = (el) => {
+      el.dataset.file = url;
+      el.dataset.extraStylesheet = '';
+      document.head.insertBefore(el, document.querySelector('[data-theme-link]'));
+    };
+    const style = inlineSheet(url, place);   // carried by the page (the single-file build)
+    if (style) return style;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.dataset.file = url;
     link.href = assetUrl(url);
-    link.dataset.extraStylesheet = '';
-    document.head.insertBefore(link, document.querySelector('link[data-theme-link]'));
+    place(link);
     return link;
   };
 

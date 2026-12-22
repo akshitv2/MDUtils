@@ -35,8 +35,10 @@ How it works
     The <script src> tags of index.html are replaced by the scripts' code, in the same
     order (deferred ones at the end of <body>, where deferring would have run them).
     Stylesheets and embedded files go into a table inside the page; a small loader
-    (RUNTIME below) hands out blob: URLs for them and answers fetch() for them, so the
-    viewer's code loads "files" as before (see MDViewBundle in js/theme.js and js/app.js).
+    (RUNTIME below) gives the stylesheets' text to js/theme.js, which puts it in <style>
+    elements, hands out data: URLs for pictures, and answers fetch() for the files, so
+    the viewer's code loads "files" as before. No blob: URLs are used, since a
+    Content-Security-Policy often forbids them.
     Lucide icons and Mermaid still come from the jsDelivr CDN, so they need a connection,
     unless --icons-url / --mermaid-url point at copies (see AI-GUIDE.md, "Offline").
 
@@ -351,14 +353,16 @@ def minify_html(html):
 
 # ====================================================================== the loader
 
-# The first script of the built page: the table of files, blob: URLs for them, and
-# fetch() answered from it. Paths are relative to the page.
+# The first script of the built page: the table of files, their text for <style>
+# elements, data: URLs for pictures, and fetch() answered from it. Paths are relative to
+# the page. No blob: URLs: a Content-Security-Policy often forbids them (blocked:csp).
 RUNTIME = r"""
 (function () {
   'use strict';
   var files = __FILES__;        // path: [type, content, base64?]
   var urls = Object.create(null);
   var has = function (k) { return Object.prototype.hasOwnProperty.call(files, k); };
+  var dir = function () { return new URL('.', location.href); };
 
   // the file a URL points at, as a path relative to the page, if the page has it
   function key(url) {
@@ -379,23 +383,39 @@ RUNTIME = r"""
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return bytes;
     }
-    if (f[0] === 'text/css') {
-      // @import of another stylesheet of the page: its own blob: URL
-      var here = new URL(k, new URL('.', location.href)).href;
-      return f[1].replace(/@import url\("([^"]+)"\)/g, function (m, p) {
-        return '@import url("' + (bundle.url(new URL(p, here).href) || p) + '")';
-      });
-    }
     return f[1];
   }
 
-  var bundle = window.MDViewBundle = {
+  // A stylesheet's text, with @import of the page's other stylesheets written in place
+  // (each once), so it needs no URL at all.
+  function css(k, seen) {
+    seen[k] = true;
+    var here = new URL(k, dir()).href;
+    return files[k][1].replace(/@import\s+url\(\s*["']?([^"')]+)["']?\s*\)\s*;?/g, function (m, p) {
+      var j = key(new URL(p, here).href);
+      if (j === null || files[j][0] !== 'text/css') return m;
+      return seen[j] ? '' : css(j, seen);
+    });
+  }
+
+  window.MDViewBundle = {
     files: Object.keys(files),
     has: function (url) { return key(url) !== null; },
+    // a stylesheet's text, for a <style> element (null if the page has no such stylesheet)
+    css: function (url) {
+      var k = key(url);
+      return k !== null && files[k][0] === 'text/css' ? css(k, Object.create(null)) : null;
+    },
+    // a data: URL for a file (pictures; stylesheets where inline styles are not allowed)
     url: function (url) {
       var k = key(url);
       if (k === null) return null;
-      return urls[k] || (urls[k] = URL.createObjectURL(new Blob([content(k)], { type: files[k][0] })));
+      if (!urls[k]) {
+        var f = files[k];
+        urls[k] = f[2] ? 'data:' + f[0] + ';base64,' + f[1]
+          : 'data:' + f[0] + ';charset=utf-8,' + encodeURIComponent(f[0] === 'text/css' ? css(k, Object.create(null)) : f[1]);
+      }
+      return urls[k];
     },
   };
 
@@ -404,7 +424,7 @@ RUNTIME = r"""
     var url = typeof Request !== 'undefined' && input instanceof Request ? input.url : String(input);   // a string or a URL
     var k = key(url);
     if (k === null) return realFetch.apply(this, arguments);
-    return Promise.resolve(new Response(new Blob([content(k)], { type: files[k][0] }), {
+    return Promise.resolve(new Response(content(k), {
       status: 200, statusText: 'OK', headers: { 'Content-Type': files[k][0] },
     }));
   };

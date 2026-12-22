@@ -459,6 +459,15 @@ Each string occurs exactly once:
 - After deploying, no request to `cdn.jsdelivr.net` should remain. Check the browser's
   network tab.
 
+**Content-Security-Policy.** The page uses no `blob:` URLs. It needs:
+- `script-src 'unsafe-inline'` (the code is inline).
+- `style-src 'unsafe-inline'` (stylesheets go in as `<style>`). Without it, stylesheets
+  fall back to `data:` links, which need `style-src data:`. Splash background pictures
+  and some flowchart layout are then refused.
+- `img-src data:` for embedded pictures (`--embed`).
+- The CDN host in `script-src`, `img-src` and `connect-src`, unless the libraries are
+  local.
+
 ## 10. Building and embedding (optional, needs Python 3.8+ and the source folder)
 
 | Command | Result |
