@@ -50,9 +50,9 @@
   const pageDir = new URL('.', location.href).href;
   const isAbsolute = (url) => /^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('//');
 
-  function resolveUrl(url, kind) {
+  function resolveUrl(url, kind, baseUrl = state.baseUrl) {
     if (!url || url.startsWith('#') || isAbsolute(url)) return url;
-    const abs = new URL(url, state.baseUrl || location.href);
+    const abs = new URL(url, baseUrl || location.href);
 
     // Links to other Markdown files open in this viewer (the theme is kept).
     if (kind === 'link' && /\.(md|markdown)$/i.test(abs.pathname)) {
@@ -95,11 +95,23 @@
     show(await file.text(), { name: file.name, baseUrl: null });
   }
 
-  function show(text, source) {
+  let showSeq = 0;
+
+  async function show(text, source) {
+    const seq = ++showSeq;
+    const { html, meta } = markdown.renderDocument(text, { resolveUrl: (url, kind) => resolveUrl(url, kind, source.baseUrl), highlight });
+
+    // The front matter's theme and accent (?theme= and ?accent= win; see js/theme.js).
+    // The document waits for its theme's stylesheet, briefly, so it never shows in the
+    // previous theme first.
+    if (MDView.setDocumentTheme) {
+      await Promise.race([MDView.setDocumentTheme(meta.theme, meta.accent), new Promise((r) => setTimeout(r, 1000))]);
+      if (seq !== showSeq) return;   // another document came first
+    }
+
     cancelScrollAnimation();
     state.syncHash = false;
     state.baseUrl = source.baseUrl;
-    const { html, meta } = markdown.renderDocument(text, { resolveUrl, highlight });
     els.doc.innerHTML = html;
     enhanceCodeBlocks();
     setSource(source.name);
@@ -188,6 +200,8 @@
   }
 
   function showLoadError(file, err) {
+    ++showSeq;
+    if (MDView.setDocumentTheme) MDView.setDocumentTheme(null, null);   // no document, no theme of its own
     cancelScrollAnimation();
     const fromDisk = location.protocol === 'file:';
     const reason = fromDisk

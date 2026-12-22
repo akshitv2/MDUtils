@@ -1,0 +1,32 @@
+/*
+ * Paper theme, dark: a PLACEHOLDER (see paper.css).
+ *
+ * It builds on the default dark theme (for the dark code colours and the sun/moon
+ * button) and changes the palette, the font and the accents.
+ */
+
+@import url("default-dark.css");
+
+:root {
+  --font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --radius: 3px;
+  --radius-lg: 4px;
+
+  --bg: #1c1915;
+  --surface: #24201b;
+  --hover: #2e2923;
+  --text: #e4dccf;
+  --heading: #f5efe4;
+  --lead: #b9ad9c;
+  --muted: #978b7b;
+  --border: #3a332b;
+  --code-bg: #2e2923;
+  --code-text: #e4dccf;
+  --code-block-bg: #1f1c18;
+  --code-header-bg: #26221d;
+}
+
+[data-accent="terracotta"] { --accent: #e07b54; --accent-hover: #eb9a7a; --accent-text: #e9906d; --accent-strong: #e9906d; --accent-soft: rgb(224 123 84 / .15);  --on-accent: #2a0f05; }
+[data-accent="forest"]     { --accent: #6cc08e; --accent-hover: #8fd3aa; --accent-text: #7ccb9b; --accent-strong: #7ccb9b; --accent-soft: rgb(108 192 142 / .15); --on-accent: #062012; }
+[data-accent="ink"]        { --accent: #7fa3d9; --accent-hover: #a3bfe6; --accent-text: #93b3e3; --accent-strong: #93b3e3; --accent-soft: rgb(127 163 217 / .15); --on-accent: #0d1a2e; }
+[data-accent="plum"]       { --accent: #d08bbd; --accent-hover: #e0aad0; --accent-text: #d99cc7; --accent-strong: #d99cc7; --accent-soft: rgb(208 139 189 / .15); --on-accent: #2a0c22; }

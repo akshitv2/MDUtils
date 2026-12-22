@@ -277,7 +277,7 @@
       const kv = /^([\w-]+)[ \t]*:(?:[ \t]+(.*))?$/.exec(line);
       if (!kv || kv[2] === undefined) continue;   // indented, comment, list item or "key:" alone
       let value = kv[2].trim();
-      const quoted = /^(["'])(.*)\1$/.exec(value);
+      const quoted = /^(["'])(.*?)\1(?:[ \t]+#.*)?$/.exec(value);   // "value", maybe a comment after
       if (quoted) value = quoted[2];
       else value = value.replace(/[ \t]+#.*$/, '');  // trailing YAML comment
       meta[kv[1].toLowerCase()] = value;

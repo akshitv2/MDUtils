@@ -18,8 +18,9 @@
  *                                            gets .has-icon and --brand-icon when the
  *                                            document's front matter names an icon),
  *                                            .doc-source, .topbar-actions (.app-version,
- *                                            .scheme-toggle with .icon-moon / .icon-sun,
- *                                            .open-button), .scroll-progress (reading
+ *                                            .theme-button, .scheme-toggle with
+ *                                            .icon-moon / .icon-sun, .open-button),
+ *                                            .scroll-progress (reading
  *                                            progress; JS sets --scroll-progress 0…1 on html)
  *   .layout                                  holds .sidebar and .content
  *   .sidebar > .toc > .toc-list > .toc-item  one per heading; .toc-level-1 … .toc-level-6
@@ -29,6 +30,11 @@
  *   .tok-<type>                              syntax tokens (types listed in js/highlight.js)
  *   .notice / .notice-error                  messages such as "could not load"
  *   .drop-overlay                            shown while dragging a file
+ *   .theme-menu                              the palette button's popover: .menu-section,
+ *                                            .menu-label (.menu-value), .theme-options >
+ *                                            .theme-option, .accent-options > .accent-option
+ *   [data-accent="<name>"]                   an accent: sets the --accent* variables (on
+ *                                            html, and on each .accent-option swatch)
  *   .button / .button-primary / .icon-button buttons
  *
  * Markdown conventions this theme adds:
@@ -98,6 +104,26 @@
   --drawer-shadow: 0 12px 32px rgb(15 23 42 / .16);
   --backdrop: rgb(15 23 42 / .32);
 }
+
+/* ------------------------------------------------------------------ accents */
+
+/* The accent colours this theme offers, listed in themes/themes.js and picked with
+   ?accent=<name> or the theme menu. js/theme.js sets data-accent on <html>; the menu
+   sets it on each swatch too, which is why these rules match any element (the swatch
+   then shows its colour through var(--accent)). Sky repeats :root's values for that.
+   Each sets the shape colour, its hover, a deeper shade readable as text on white, a
+   soft tint for backgrounds, and the text colour on an accent fill. */
+[data-accent="sky"]    { --accent: #0ea5e9; --accent-hover: #0284c7; --accent-text: #0284c7; --accent-strong: #0284c7; --accent-soft: #e0f2fe; --on-accent: #ffffff; }
+[data-accent="blue"]   { --accent: #2563eb; --accent-hover: #1d4ed8; --accent-text: #1d4ed8; --accent-strong: #1d4ed8; --accent-soft: #dbeafe; --on-accent: #ffffff; }
+[data-accent="indigo"] { --accent: #6366f1; --accent-hover: #4f46e5; --accent-text: #4f46e5; --accent-strong: #4f46e5; --accent-soft: #e0e7ff; --on-accent: #ffffff; }
+[data-accent="violet"] { --accent: #8b5cf6; --accent-hover: #7c3aed; --accent-text: #7c3aed; --accent-strong: #7c3aed; --accent-soft: #ede9fe; --on-accent: #ffffff; }
+[data-accent="pink"]   { --accent: #ec4899; --accent-hover: #db2777; --accent-text: #be185d; --accent-strong: #be185d; --accent-soft: #fce7f3; --on-accent: #ffffff; }
+[data-accent="red"]    { --accent: #ef4444; --accent-hover: #dc2626; --accent-text: #b91c1c; --accent-strong: #b91c1c; --accent-soft: #fee2e2; --on-accent: #ffffff; }
+[data-accent="orange"] { --accent: #f97316; --accent-hover: #ea580c; --accent-text: #c2410c; --accent-strong: #c2410c; --accent-soft: #ffedd5; --on-accent: #ffffff; }
+[data-accent="amber"]  { --accent: #f59e0b; --accent-hover: #d97706; --accent-text: #b45309; --accent-strong: #b45309; --accent-soft: #fef3c7; --on-accent: #422006; }
+[data-accent="green"]  { --accent: #16a34a; --accent-hover: #15803d; --accent-text: #15803d; --accent-strong: #15803d; --accent-soft: #dcfce7; --on-accent: #ffffff; }
+[data-accent="teal"]   { --accent: #0d9488; --accent-hover: #0f766e; --accent-text: #0f766e; --accent-strong: #0f766e; --accent-soft: #ccfbf1; --on-accent: #ffffff; }
+[data-accent="slate"]  { --accent: #475569; --accent-hover: #334155; --accent-text: #334155; --accent-strong: #334155; --accent-soft: #e2e8f0; --on-accent: #ffffff; }
 
 /* ------------------------------------------------------------------ page */
 
@@ -322,6 +348,83 @@ body {
   stroke-linejoin: round;
 }
 .icon-sun { display: none; }   /* light theme: the button offers dark mode */
+
+/* ------------------------------------------------------------------ theme menu */
+
+/* The palette button's menu (a popover, placed under the button by js/theme-menu.js):
+   the themes as radio rows, then the current theme's accents as colour swatches. */
+.theme-menu {
+  position: fixed;
+  z-index: 30;               /* above the header, where popovers are not supported */
+  inset: auto;
+  width: 15.5rem;
+  margin: 0;
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--drawer-shadow);
+  font-size: .85rem;
+  line-height: 1.4;
+}
+.menu-section + .menu-section {
+  margin-top: .75rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--border);
+}
+.menu-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 .45rem;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.menu-value { color: var(--accent-text); letter-spacing: normal; text-transform: none; }
+
+.theme-options { display: grid; gap: 2px; }
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .4rem .5rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.theme-option:hover { background: var(--hover); }
+.theme-option input { margin: 0; accent-color: var(--accent); }
+.theme-option:has(input:checked) { color: var(--heading); font-weight: 600; }
+
+.accent-options {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: .45rem;
+  padding: 3px;              /* room for the ring around the chosen swatch */
+}
+.accent-option {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);  /* data-accent on the swatch gives it its own colour */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .1);
+  cursor: pointer;
+  transition: transform var(--speed);
+}
+.accent-option:hover { transform: scale(1.1); }
+.accent-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.accent-option:has(input:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.accent-option:has(input:focus-visible) { outline: 2px solid var(--heading); outline-offset: 5px; }
 
 /* contents (menu) button: only shown on narrow screens, where the sidebar is a drawer */
 .toc-toggle { display: none; flex: none; }
@@ -806,6 +909,7 @@ body {
   .sidebar,
   .sidebar-backdrop,
   .drop-overlay,
+  .theme-menu,
   .skip-link { display: none; }
   .layout { display: block; }
   .content { padding: 0; }

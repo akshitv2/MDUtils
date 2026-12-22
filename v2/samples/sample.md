@@ -1,6 +1,8 @@
 ---
 title: Sample document
 icon: book-open        # any icon name from https://lucide.dev/icons
+# theme: paper         # a theme from themes/themes.js (?theme= in the URL wins)
+# accent: violet       # one of the theme's accents (?accent= in the URL wins)
 note: this front matter is not rendered
 ---
 

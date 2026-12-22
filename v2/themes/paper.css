@@ -1,0 +1,34 @@
+/*
+ * Paper theme, light: a PLACEHOLDER, to try switching between themes; it will be
+ * replaced. Its dark counterpart is paper-dark.css.
+ *
+ * It reuses the default theme's layout and rules (imported below) and changes only the
+ * palette, the font and the corners: warm paper colours, a serif font, and its own
+ * accents (listed in themes/themes.js).
+ */
+
+@import url("default.css");
+
+:root {
+  --font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --radius: 3px;
+  --radius-lg: 4px;
+
+  --bg: #f4eee3;
+  --surface: #fffcf5;
+  --hover: #ebe3d4;
+  --text: #2e2823;
+  --heading: #1c1712;
+  --lead: #5c5248;
+  --muted: #7a6e62;
+  --border: #e2d7c4;
+  --code-bg: #ece4d4;
+  --code-text: #4a3f35;
+  --code-block-bg: #fffcf5;
+  --code-header-bg: #f7f1e6;
+}
+
+[data-accent="terracotta"] { --accent: #c2562f; --accent-hover: #a3441f; --accent-text: #a3441f; --accent-strong: #a3441f; --accent-soft: #f8e3d8; --on-accent: #ffffff; }
+[data-accent="forest"]     { --accent: #2f7a4f; --accent-hover: #235f3c; --accent-text: #235f3c; --accent-strong: #235f3c; --accent-soft: #dcefe2; --on-accent: #ffffff; }
+[data-accent="ink"]        { --accent: #2b4c7e; --accent-hover: #1f3a63; --accent-text: #1f3a63; --accent-strong: #1f3a63; --accent-soft: #dfe6f2; --on-accent: #ffffff; }
+[data-accent="plum"]       { --accent: #8a3f74; --accent-hover: #6e2f5c; --accent-text: #6e2f5c; --accent-strong: #6e2f5c; --accent-soft: #f1e0ec; --on-accent: #ffffff; }

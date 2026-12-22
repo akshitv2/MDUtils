@@ -1,21 +1,40 @@
 /*
- * theme.js: picks the theme stylesheet for the light or dark color scheme before the
- * page renders.
+ * theme.js: picks the theme stylesheet, the accent colour and the light or dark colour
+ * scheme before the page renders.
  *
  * Themes come in pairs of CSS files in themes/:
  *   <name>.css        light
  *   <name>-dark.css   dark (optional; without it the light file is used in dark mode)
+ * and are listed, with their accent colours, in themes/themes.js (loaded before this).
  *
- * The theme name is chosen, first match wins, by
- *   1. the URL:                     index.html?theme=<name>   (?theme=<name>-dark also forces dark)
- *   2. the <html data-theme="...">  attribute in index.html
- *   3. "default"
+ * The theme is chosen, first match wins, by
+ *   1. the URL:          index.html?theme=<name>    (?theme=<name>-dark also forces dark)
+ *   2. the document's front matter:   theme: <name>   (a listed theme)
+ *   3. the user's pick in the theme menu, remembered in localStorage
+ *   4. the <html data-theme="..."> attribute in index.html
+ *   5. "default"
  * A theme that fails to load falls back to the default theme.
  *
+ * The accent is one of the theme's accents, chosen the same way:
+ *   1. the URL:          index.html?accent=<name>
+ *   2. the front matter: accent: <name>
+ *   3. the user's pick for this theme, remembered
+ *   4. the <html data-accent="..."> attribute
+ *   5. the theme's own default accent
+ * An accent the theme does not have is skipped, with a warning in the console.
+ *
+ * The URL and the front matter set the theme for that visit and that document only; they
+ * do not change what is remembered. Picking in the menu does, and wins over the front
+ * matter until another document is shown; it also updates ?theme= and ?accent= if the URL
+ * has them, so a refresh keeps the pick.
+ *
  * Color scheme: light or dark. It follows the system setting until the user picks one
- * with the toggle; that choice is remembered in localStorage. The current values are
- * mirrored on <html data-theme="<name>" data-color-scheme="light|dark">, and changes
- * fire a "mdview:colorschemechange" event on document.
+ * with the toggle; that choice is remembered in localStorage.
+ *
+ * The current values are mirrored on
+ *   <html data-theme="<name>" data-accent="<name>" data-color-scheme="light|dark">
+ * and changes fire "mdview:themechange" (detail: { theme, accent }) and
+ * "mdview:colorschemechange" (detail: { scheme }) on document.
  *
  * This script is loaded synchronously in <head> (no defer) so that the stylesheet is
  * requested before the body is drawn.
@@ -26,6 +45,8 @@
   const FALLBACK = 'default';
   const DARK_SUFFIX = '-dark';
   const SCHEME_KEY = 'mdview.colorScheme';
+  const THEME_KEY = 'mdview.theme';
+  const ACCENTS_KEY = 'mdview.accents';      // { theme: accent }, the pick for each theme
   const root = document.documentElement;
   const api = window.MDView || (window.MDView = {});
   const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -33,12 +54,69 @@
   const valid = (name) => typeof name === 'string' && /^[\w-]+$/.test(name);
   const fileFor = (name, scheme) => `themes/${name}${scheme === 'dark' ? DARK_SUFFIX : ''}.css`;
 
+  // ------------------------------------------------------------------ the theme list
+
+  const themes = () => api.themes || {};
+  const listed = (theme) => Object.prototype.hasOwnProperty.call(themes(), theme);
+  const accentsOf = (theme) => Object.keys((themes()[theme] || {}).accents || {});
+  const hasAccent = (theme, accent) => valid(accent) && accentsOf(theme).includes(accent);
+  function defaultAccent(theme) {
+    const list = accentsOf(theme);
+    const own = (themes()[theme] || {}).accent;
+    return list.includes(own) ? own : list[0] || null;
+  }
+  // the first of the wanted accents the theme has, else its default
+  const pickAccent = (theme, wanted) => wanted.find((a) => hasAccent(theme, a)) || defaultAccent(theme);
+  const accentList = (theme) => {
+    const list = accentsOf(theme);
+    return list.length ? `its accents are ${list.join(', ')}.` : 'it has no accents.';
+  };
+
+  // ------------------------------------------------------------------ remembered choices
+
+  const read = (key) => {
+    try { return localStorage.getItem(key); } catch { return null; } // storage can be off (privacy settings)
+  };
+  const write = (key, value) => {
+    try {
+      if (value == null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch { /* not remembered, still applied */ }
+  };
+  const storedScheme = () => {
+    const s = read(SCHEME_KEY);
+    return s === 'light' || s === 'dark' ? s : null;
+  };
+  // a remembered theme counts only while it is still listed
+  const storedTheme = () => {
+    const t = read(THEME_KEY);
+    return valid(t) && listed(t) ? t : null;
+  };
+  const storedAccents = () => {
+    try { return JSON.parse(read(ACCENTS_KEY)) || {}; } catch { return {}; }
+  };
+
+  // ------------------------------------------------------------------ the choices
+
+  // where the theme and accent can come from, strongest first (see the top of the file)
+  const fromUrl = { theme: null, accent: null };
+  const fromDoc = { theme: null, accent: null };
+  const fromPage = { theme: valid(root.dataset.theme) ? root.dataset.theme : null, accent: root.dataset.accent || null };
+
   let themeName = FALLBACK;
+  let accent = null;
   let scheme = 'light';
-  let loadSeq = 0;
-  let firstLoad = true;
+
+  function resolve() {
+    themeName = fromUrl.theme || fromDoc.theme || storedTheme() || fromPage.theme || FALLBACK;
+    accent = pickAccent(themeName, [fromUrl.accent, fromDoc.accent, storedAccents()[themeName], fromPage.accent]);
+  }
 
   // ------------------------------------------------------------------ stylesheet loading
+
+  let loadSeq = 0;
+  let firstLoad = true;
+  let ready = Promise.resolve();   // settles once the current theme's stylesheet is in
 
   // Files to try, in order: the wanted file, the theme's light file, then the default theme.
   function candidates() {
@@ -55,49 +133,75 @@
     const seq = ++loadSeq;
     const list = candidates();
     const active = document.getElementById('theme-stylesheet');
-    if (active && active.getAttribute('href') === list[0]) return;
+    const pending = document.querySelector('link[data-theme-link]:not(#theme-stylesheet)');
+    if (active && active.getAttribute('href') === list[0] && !pending) { ready = Promise.resolve(); return; }
 
-    const attempt = (k) => {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.dataset.themeLink = '';
-      if (firstLoad) link.setAttribute('blocking', 'render'); // no flash of unstyled content
-      link.onload = () => {
-        if (seq !== loadSeq) { link.remove(); return; } // a newer switch has started
-        for (const old of document.querySelectorAll('link[data-theme-link]')) {
-          if (old !== link) old.remove();
-        }
-        link.id = 'theme-stylesheet';
+    ready = new Promise((done) => {
+      const attempt = (k) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.dataset.themeLink = '';
+        if (firstLoad) link.setAttribute('blocking', 'render'); // no flash of unstyled content
+        link.onload = () => {
+          if (seq !== loadSeq) { link.remove(); done(); return; } // a newer switch has started
+          for (const old of document.querySelectorAll('link[data-theme-link]')) {
+            if (old !== link) old.remove();
+          }
+          link.id = 'theme-stylesheet';
+          done();
+        };
+        link.onerror = () => {
+          link.remove();
+          if (seq !== loadSeq || k + 1 >= list.length) { done(); return; }
+          console.warn(`[mdview] ${list[k]} could not be loaded, trying ${list[k + 1]}.`);
+          attempt(k + 1);
+        };
+        link.href = list[k];
+        document.head.appendChild(link);
       };
-      link.onerror = () => {
-        link.remove();
-        if (seq !== loadSeq || k + 1 >= list.length) return;
-        console.warn(`[mdview] ${list[k]} could not be loaded, trying ${list[k + 1]}.`);
-        attempt(k + 1);
-      };
-      link.href = list[k];
-      document.head.appendChild(link);
-    };
-    attempt(0);
+      attempt(0);
+    });
     firstLoad = false;
   }
 
   function apply() {
     root.dataset.theme = themeName;
+    if (accent) root.dataset.accent = accent;
+    else delete root.dataset.accent;
     root.dataset.colorScheme = scheme;
     loadStylesheet();
   }
 
-  // ------------------------------------------------------------------ color scheme
-
-  const storedScheme = () => {
-    try {
-      const s = localStorage.getItem(SCHEME_KEY);
-      return s === 'light' || s === 'dark' ? s : null;
-    } catch {
-      return null; // storage can be unavailable (privacy settings)
+  // A pick in the menu also rewrites ?theme= and ?accent= where the URL has them, so the
+  // URL never brings back what the user just changed.
+  function syncUrl() {
+    const url = new URL(location.href);
+    const p = url.searchParams;
+    if (!p.has('theme') && !p.has('accent')) return;
+    if (p.has('theme')) {
+      const keepDark = p.get('theme').endsWith(DARK_SUFFIX) && scheme === 'dark';
+      p.set('theme', themeName + (keepDark ? DARK_SUFFIX : ''));
     }
-  };
+    if (p.has('accent')) {
+      if (accent) p.set('accent', accent);
+      else p.delete('accent');
+    }
+    // (slashes stay readable: ?file=docs/guide.md, not docs%2Fguide.md)
+    const search = p.toString().replace(/%2F/gi, '/');
+    history.replaceState(history.state, '', `${url.pathname}?${search}${url.hash}`);
+  }
+
+  // re-applies after a change of source; fires themechange if anything changed
+  function update() {
+    const before = themeName + '/' + accent;
+    resolve();
+    if (themeName + '/' + accent === before) return false;
+    apply();
+    document.dispatchEvent(new CustomEvent('mdview:themechange', { detail: { theme: themeName, accent } }));
+    return true;
+  }
+
+  // ------------------------------------------------------------------ color scheme
 
   function setScheme(next) {
     if (next === scheme && document.getElementById('theme-stylesheet')) return;
@@ -108,20 +212,78 @@
 
   // ------------------------------------------------------------------ public API
 
-  /** Switch to another theme by name (the light/dark choice is kept). */
+  /** The listed themes: { name: { label, accents: { name: label }, accent } }. */
+  api.getThemes = () => themes();
+  api.getTheme = () => themeName;
+  api.getAccent = () => accent;
+
+  /**
+   * The user picks a theme (the theme menu): applied and remembered; the light/dark
+   * choice is kept. Its accent is the one last picked for it, else the current accent if
+   * the theme has it too, else the theme's default.
+   */
   api.setTheme = (name) => {
-    themeName = valid(name) ? name : FALLBACK;
-    apply();
+    const next = valid(name) ? name : FALLBACK;
+    if (next === themeName) return;
+    const nextAccent = pickAccent(next, [storedAccents()[next], accent]);
+    write(THEME_KEY, listed(next) ? next : null);
+    if (nextAccent) write(ACCENTS_KEY, JSON.stringify({ ...storedAccents(), [next]: nextAccent }));
+    // the pick wins over this document's front matter, and over the URL (which follows it)
+    fromDoc.theme = fromDoc.accent = null;
+    if (fromUrl.theme) fromUrl.theme = next;
+    if (fromUrl.accent) fromUrl.accent = nextAccent;
+    if (!listed(next)) fromUrl.theme = next;   // an unlisted theme is not remembered
+    update();
+    syncUrl();
   };
+
+  /** The user picks one of the current theme's accents: applied, remembered for the theme. */
+  api.setAccent = (name) => {
+    if (!hasAccent(themeName, name)) {
+      console.warn(`[mdview] The "${themeName}" theme has no accent "${name}"; ${accentList(themeName)}`);
+      return false;
+    }
+    write(ACCENTS_KEY, JSON.stringify({ ...storedAccents(), [themeName]: name }));
+    // the pick wins over this document's front matter, and over the URL (which follows it)
+    fromDoc.accent = null;
+    if (fromUrl.accent) fromUrl.accent = name;
+    update();
+    syncUrl();
+    return true;
+  };
+
+  /**
+   * The document's front matter asks for a theme and/or accent (pass null for none; the
+   * next document without them goes back to the remembered pick). ?theme= and ?accent=
+   * still win. Returns a promise that settles once the theme's stylesheet is in, so the
+   * document can be shown in its own theme straight away.
+   */
+  api.setDocumentTheme = (theme, wantedAccent) => {
+    const clean = (v) => (v == null || String(v).trim() === '' ? null : String(v).trim().toLowerCase());
+    theme = clean(theme);
+    wantedAccent = clean(wantedAccent);
+    if (theme && !(valid(theme) && listed(theme))) {
+      console.warn(`[mdview] front matter: "${theme}" is not a theme; the themes are ${Object.keys(themes()).join(', ')}.`);
+      theme = null;
+    }
+    fromDoc.theme = theme;
+    fromDoc.accent = wantedAccent;
+    update();
+    // an accent this theme does not have (unless the URL chose another theme)
+    if (wantedAccent && !fromUrl.theme && !hasAccent(themeName, wantedAccent)) {
+      console.warn(`[mdview] front matter: the "${themeName}" theme has no accent "${wantedAccent}"; ${accentList(themeName)}`);
+    }
+    return ready;
+  };
+
+  /** Settles once the current theme's stylesheet has loaded (or failed to). */
+  api.themeReady = () => ready;
 
   api.getColorScheme = () => scheme;
 
   /** Set 'light' or 'dark' and remember it; pass null to follow the system again. */
   api.setColorScheme = (next) => {
-    try {
-      if (next) localStorage.setItem(SCHEME_KEY, next);
-      else localStorage.removeItem(SCHEME_KEY);
-    } catch { /* not remembered, still applied */ }
+    write(SCHEME_KEY, next || null);
     setScheme(next || (systemDark.matches ? 'dark' : 'light'));
   };
 
@@ -150,13 +312,24 @@
 
   // ------------------------------------------------------------------ start
 
-  let requested = new URLSearchParams(location.search).get('theme');
+  const params = new URLSearchParams(location.search);
+  let requested = params.get('theme');
   let forcedScheme = null;
-  if (valid(requested) && requested.endsWith(DARK_SUFFIX) && requested.length > DARK_SUFFIX.length) {
+  if (requested != null && !valid(requested)) {
+    console.warn(`[mdview] "${requested}" is not a theme name (letters, digits, - and _ only).`);
+    requested = null;
+  }
+  if (requested && requested.endsWith(DARK_SUFFIX) && requested.length > DARK_SUFFIX.length) {
     requested = requested.slice(0, -DARK_SUFFIX.length);
     forcedScheme = 'dark';
   }
-  themeName = valid(requested) ? requested : valid(root.dataset.theme) ? root.dataset.theme : FALLBACK;
+  fromUrl.theme = requested || null;
+  fromUrl.accent = params.get('accent');
+  resolve();
+  if (fromUrl.accent != null && !hasAccent(themeName, fromUrl.accent)) {
+    console.warn(`[mdview] The "${themeName}" theme has no accent "${fromUrl.accent}"; ${accentList(themeName)}`);
+  }
+
   scheme = forcedScheme || storedScheme() || (systemDark.matches ? 'dark' : 'light');
   apply();
 })();
