@@ -27,7 +27,7 @@ This is a small website made of Markdown files. The panel on the left lists its 
 the column on the right lists the headings of the page you are reading. The block above
 is a [splash](tags/splash.md): an opening for an intro page.
 
-One file, [`index.yaml`](../index.yaml), names the site and lists its pages. The viewer
+One file, `index.yaml`, names the site and lists its pages. The viewer
 reads it, shows the site's name in the header and builds the panel from it. Each page is
 an ordinary Markdown file.
 
@@ -35,8 +35,8 @@ an ordinary Markdown file.
   the index file.
 - Sections fold open and shut. The section holding the page you are on is opened for you.
 - Back and Forward move between the pages you have read.
-- **Home**, at the top right, and the site's name both lead to the home page: the index
-  file itself, shown as a list of every page.
+- **Home**, at the top right, and the site's name both lead back here: the first page
+  the index lists is the site's home page.
 
 ## Where to next
 

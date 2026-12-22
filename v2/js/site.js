@@ -12,8 +12,8 @@
  *
  * Paths are relative to the index file.
  *
- * The index is also the site's home page: its name, an optional `description:`, then
- * every page, by section (toMarkdown below).
+ * The first page listed is the site's home page: the viewer opens it when the URL names
+ * no page, and the header's site name and Home button lead to it.
  *
  * Other top-level keys are front matter for every page (a page's own front matter wins,
  * and ?theme= / ?accent= in the URL win over both):
@@ -38,11 +38,12 @@
  * multi-line values are not.
  *
  * MDView.site:
- *   parse(text, indexUrl)        -> { name, description, pages: [page], nav: [item], meta,
+ *   parse(text, indexUrl)        -> { name, pages: [page], home, nav: [item], meta,
  *                                     defaults, base, indexUrl }
+ *                                   pages: the site's own pages, in order (no outside links)
+ *                                   home: the first of them, the home page
  *                                   item: { title, url } (page) or { title, items } (section)
  *                                   defaults: the front matter for every page
- *   toMarkdown(site)             -> the home page: the index as Markdown
  *   renderNav(container, site, href)   builds the page tree; href(page) gives each link's href
  *   setActive(container, url)    highlights the page whose url is url (absolute, no #),
  *                                opens the sections around it and scrolls it into view
@@ -163,37 +164,8 @@
     if (!pages.length) throw new Error('the index lists no pages');
     return {
       name: meta.site_name || meta.name || meta.title || null,
-      description: meta.description || null,
-      pages, nav, meta, defaults, base, indexUrl: new URL(indexUrl).href,
+      pages, home: pages[0], nav, meta, defaults, base, indexUrl: new URL(indexUrl).href,
     };
-  }
-
-  // ------------------------------------------------------------------ the index as a page
-
-  /**
-   * The index as a Markdown page, the site's home: its name, its description, then every
-   * page as a link, each top-level section under a heading of its own (so the headings
-   * column lists the sections). Links are relative to the index file.
-   */
-  function toMarkdown(site) {
-    const esc = (s) => String(s).replace(/([\\`*_[\]<>#|~])/g, '\\$1');
-    const dest = (p) => p.replace(/ /g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29');
-    const link = (page) => `[${esc(page.title)}](${dest(page.path)})`;
-    const list = (items, indent) => items.flatMap((item) => (item.items
-      ? [`${indent}- **${esc(item.title)}**`, ...list(item.items, `${indent}  `)]
-      : [`${indent}- ${link(item)}`]));
-
-    const out = [`# ${esc(site.name || 'Contents')}`, ''];
-    if (site.description) out.push(esc(site.description), '');
-    let loose = [];   // top-level pages between sections, listed together
-    const flush = () => { if (loose.length) out.push(...list(loose, ''), ''); loose = []; };
-    for (const item of site.nav) {
-      if (!item.items) { loose.push(item); continue; }
-      flush();
-      out.push(`## ${esc(item.title)}`, '', ...list(item.items, ''), '');
-    }
-    flush();
-    return out.join('\n');
   }
 
   // ------------------------------------------------------------------ the page tree
@@ -266,7 +238,7 @@
     return active;
   }
 
-  const api = { parse, parseYaml, renderNav, setActive, titleFromPath, toMarkdown };
+  const api = { parse, parseYaml, renderNav, setActive, titleFromPath };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global.MDView) global.MDView.site = api;
 })(typeof window !== 'undefined' ? window : globalThis);

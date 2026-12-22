@@ -59,7 +59,6 @@ The viewer shows a whole website of Markdown files, described by one index file:
 
 ```yaml
 site_name: Personal notes
-description: What I keep track of.  # optional, shown on the home page
 theme: paper                      # any other key: front matter for every page
 
 nav:
@@ -81,9 +80,8 @@ too; `js/site.js` describes the format in full.
   right, under "On this page" (`toc: left` moves them between the panel and the page).
 - Clicking a page, or a link to one in the text, loads it in place: the panel keeps its
   state, and Back and Forward work.
-- The home page (no `?page=`) is the index itself, rendered: the site's name, its
-  `description`, then every page as a link, each top-level section under a heading.
-  The **Home** button at the top right and the site name in the header lead to it.
+- The home page (no `?page=`) is the first page listed (`Home: index.md` above). The
+  **Home** button at the top right and the site name in the header lead to it.
 - Other top-level keys of the index (`theme`, `accent`, `toc`, `icon`, any front-matter
   key) apply to every page, as if each page had them in its front matter. They can also
   be grouped under `defaults:`. Strongest first: the URL, the page's own front matter,

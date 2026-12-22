@@ -24,9 +24,8 @@ nav:
 - `site_name` is shown in the header, and after the page's title in the browser tab.
 - `nav` lists the pages in the order they appear in the panel. Paths are relative to
   the index file.
-- The index is also the home page, shown when no page is named: the site's name, its
-  `description:` if it has one, and every page, by section. **Home** at the top right
-  and the site's name lead to it.
+- The first page listed is the home page, shown when no page is named. **Home** at the
+  top right and the site's name lead to it.
 - A section holding only one page with the same name (`Habits:` with just
   `Habits: habits.md` under it) is shown as that page.
 

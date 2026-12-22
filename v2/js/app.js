@@ -8,7 +8,7 @@
  *   3. the <html data-site="...">            attribute in index.html: a website
  *   4. the <html data-file="...">            attribute: one document
  * On a website, ?page=path/to/page.md (relative to the index file) picks the page;
- * without it, the home page shows: the index itself, rendered as a list of every page.
+ * without it, the home page shows: the first page the index lists.
  * The header shows the site's name, and its Home button replaces "Open file". The index's
  * front matter (theme, accent, toc, icon, ...) applies to every page; a page's own front
  * matter wins, and ?theme= / ?accent= win over both. Moving between pages does not
@@ -641,33 +641,26 @@
   // ------------------------------------------------------------------ website
 
   // A page's link: the viewer's URL with ?page= relative to the index file (none for the
-  // home page, the index itself); the other parameters (?site=, ?theme=, ...) are kept.
+  // home page, the first page listed); the other parameters (?site=, ?theme=, ...) are kept.
   function pageHref(url) {
     const next = new URLSearchParams(location.search);
     next.delete('file');
-    const { base, indexUrl } = state.site;
-    if (url === indexUrl) next.delete('page');
+    const { base, home } = state.site;
+    if (url === home.url) next.delete('page');
     else next.set('page', decodeURI(url.startsWith(base) ? url.slice(base.length) : url));
     const search = next.toString().replace(/%2F/gi, '/').replace(/%3A/gi, ':');
     return location.pathname + (search ? `?${search}` : '');
   }
-  const homeHref = () => pageHref(state.site.indexUrl);
+  const homeHref = () => pageHref(state.site.home.url);
 
   // the page the URL asks for: absolute URL and the name to show; no ?page= (or the
-  // index file itself) is the home page, the index
+  // index file itself) is the home page, the first page listed
   function currentPage() {
     const page = new URLSearchParams(location.search).get('page');
-    const url = page ? new URL(page, state.site.base).href : state.site.indexUrl;
+    let url = page ? new URL(page, state.site.base).href : state.site.home.url;
+    if (url === state.site.indexUrl) url = state.site.home.url;
     const name = decodeURI(url.startsWith(state.site.base) ? url.slice(state.site.base.length) : url);
-    return { url, name, home: url === state.site.indexUrl };
-  }
-
-  // The home page: the index, rendered (its name, description and every page, by section).
-  function showHome() {
-    ++loadSeq;
-    const { indexUrl, base } = state.site;
-    setSource(decodeURI(indexUrl.slice(base.length)));
-    return show(MDView.site.toMarkdown(state.site), { name: decodeURI(indexUrl.slice(base.length)), baseUrl: indexUrl });
+    return { url, name };
   }
 
   // highlights the page in the panel (nothing when it is not listed)
@@ -689,7 +682,7 @@
       return false;
     }
     MDView.site.renderNav(els.siteNav, state.site, (page) => pageHref(page.url));
-    // the name in the header and the Home button lead to the home page, the index
+    // the name in the header and the Home button lead to the home page, the first page
     els.brand.href = homeHref();
     els.brand.title = 'Home';
     els.homeButton.href = homeHref();
@@ -716,8 +709,8 @@
   function route() {
     routedPage = new URLSearchParams(location.search).get('page');
     if (state.site) {
-      const { url, name, home } = currentPage();
-      return home ? showHome() : loadFromUrl(url, name);
+      const { url, name } = currentPage();
+      return loadFromUrl(url, name);
     }
     return loadFromUrl(params.get('file') || root.dataset.file || 'README.md');
   }
