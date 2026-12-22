@@ -15,7 +15,8 @@
  * reload the viewer, and Back and Forward work as usual.
  * Without a website, a local file can also be opened with the "Open file" button.
  *
- * Front matter `toc: left | right` puts the headings column on that side.
+ * Front matter `toc: left | right` puts the headings column on that side (default: right,
+ * set by data-toc in index.html).
  *
  * Links between Markdown files (e.g. [next](other.md)) open in this viewer (as pages of
  * the website, when it has them), and relative image paths are resolved against the
@@ -128,16 +129,20 @@
 
   // Front matter `toc: left | right` puts the headings column on that side of the page
   // (the theme reads html.toc-right). Also accepted: scroll_spy, toc_position, toc_side.
+  // Without it: <html data-toc="..."> in index.html, else the right.
   const TOC_KEYS = ['toc', 'scroll_spy', 'scroll-spy', 'scrollspy', 'toc_position', 'toc-position', 'toc_side', 'toc-side'];
+  const tocSide = (value) => {
+    value = String(value || '').trim().toLowerCase();
+    if (value === 'right' || value === 'end') return 'right';
+    if (value === 'left' || value === 'start') return 'left';
+    return null;
+  };
+  const DEFAULT_TOC_SIDE = tocSide(root.dataset.toc) || 'right';
   function setTocSide(meta) {
     const key = TOC_KEYS.find((k) => meta[k] != null && String(meta[k]).trim() !== '');
-    let side = 'left';
-    if (key) {
-      const value = String(meta[key]).trim().toLowerCase();
-      if (value === 'right' || value === 'end') side = 'right';
-      else if (value !== 'left' && value !== 'start') console.warn(`[mdview] front matter: ${key}: "${meta[key]}" is not left or right; using left.`);
-    }
-    root.classList.toggle('toc-right', side === 'right');
+    let side = key && tocSide(meta[key]);
+    if (key && !side) console.warn(`[mdview] front matter: ${key}: "${meta[key]}" is not left or right; using ${DEFAULT_TOC_SIDE}.`);
+    root.classList.toggle('toc-right', (side || DEFAULT_TOC_SIDE) === 'right');
   }
 
   let showSeq = 0;

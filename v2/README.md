@@ -40,7 +40,8 @@ too; `js/site.js` describes the format in full.
 - The header shows `site_name`; the browser tab shows "Page · Site".
 - The pages are listed in a panel at the far left, in the index's order. Sections fold
   open and shut; the one holding the page you are reading opens by itself, and that page
-  is highlighted. The page's own headings are in the next column, under "On this page".
+  is highlighted. The page itself comes next, and its own headings are in a column on the
+  right, under "On this page" (`toc: left` moves them between the panel and the page).
 - Clicking a page, or a link to one in the text, loads it in place: the panel keeps its
   state, and Back and Forward work.
 - The home page (no `?page=`) is the index itself, rendered: the site's name, its
@@ -140,7 +141,7 @@ icon: rocket
 | `icon` | Replaces the "M" in the header with an icon from [Lucide](https://lucide.dev/icons). Use the name from the icon's Lucide page (`book-open`, `chef-hat`); `Book Open` and `bookOpen` work too. If the name is unknown, or the icon cannot be downloaded (offline), the "M" stays and the console says why. |
 | `theme` | Shows the document in that theme (one listed in `themes/themes.js`, e.g. `paper`). `?theme=` in the URL wins. |
 | `accent` | Uses that accent colour (one the theme has, e.g. `violet`). `?accent=` in the URL wins. |
-| `toc` | `left` (default) or `right`: the side of the page the headings column ("On this page") is on. `scroll_spy`, `toc_position` and `toc_side` work too. |
+| `toc` | `right` (default) or `left`: the side of the page the headings column ("On this page") is on. `scroll_spy`, `toc_position` and `toc_side` work too. The default for documents without it is `data-toc` on `<html>` in `index.html`. |
 
 On a website, keys at the top of `index.yaml` apply to every page; the page's own
 front matter wins over them (see [Websites](#websites)).

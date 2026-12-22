@@ -9,8 +9,8 @@
  *
  * Elements a theme can style:
  *   html[data-color-scheme="light"|"dark"]   the current scheme, set by js/theme.js
- *   html.toc-right                           front matter `toc: right`: the headings column
- *                                            goes to the right of the page
+ *   html.toc-right                           the headings column goes to the right (the
+ *                                            default; front matter `toc: left` removes it)
  *   html.scheme-transition                   while the light/dark switch is animated
  *   .topbar > .topbar-inner                  header: .toc-toggle (contents button: show it on
  *                                            narrow screens to make the sidebar a drawer;
@@ -465,7 +465,7 @@ body {
   padding: 0 var(--page-pad);
 }
 
-/* front matter `toc: right`: the page first, its headings to the right */
+/* html.toc-right (the default; not with front matter `toc: left`): the page first, its headings to the right */
 .toc-right .layout { grid-template-columns: minmax(0, 1fr) var(--sidebar-width); }
 .toc-right .sidebar { grid-column: 2; grid-row: 1; margin-left: 0; }
 .toc-right .content { grid-column: 1; grid-row: 1; }

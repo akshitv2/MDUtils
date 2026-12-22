@@ -5,7 +5,6 @@ description: A small website of Markdown pages. Pick a page below, or from the p
 
 # front matter for every page (a page's own front matter wins)
 icon: book-open
-toc: left
 
 nav:
   Welcome: pages/welcome.md

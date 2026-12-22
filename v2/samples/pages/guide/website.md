@@ -38,7 +38,7 @@ Any other key at the top of the index is front matter for every page:
 site_name: Personal notes
 theme: paper        # every page in the Paper theme...
 accent: ink
-toc: right          # ...with its headings on the right
+toc: left           # ...with its headings on the left
 icon: notebook
 
 nav:
@@ -51,7 +51,7 @@ win over both. The keys can also be grouped under `defaults:`, indented.
 | Key | Effect |
 |-----|--------|
 | `theme`, `accent` | the theme and accent colour |
-| `toc` | `left` or `right`: the side of the page its headings are on |
+| `toc` | `right` (default) or `left`: the side of the page its headings are on |
 | `icon` | the header's icon, from [Lucide](https://lucide.dev/icons) |
 
 The MkDocs style, with `- ` before each entry, works too:

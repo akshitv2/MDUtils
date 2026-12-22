@@ -1,6 +1,6 @@
 ---
 icon: workflow
-toc: right          # this page's headings are on the right
+toc: left           # this page's headings are on the left (the default is the right)
 ---
 
 # Flowcharts

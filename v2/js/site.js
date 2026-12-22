@@ -19,7 +19,7 @@
  * and ?theme= / ?accent= in the URL win over both):
  *   theme: paper
  *   accent: ink
- *   toc: right
+ *   toc: left
  *   icon: book-open
  * They can also be grouped under `defaults:` (or `front_matter:`), indented.
  *

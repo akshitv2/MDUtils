@@ -6,10 +6,13 @@
     data-file   the document shown when there is no website        (relative to this page)
     data-theme  the theme used when the URL has no ?theme=      (a file in themes/)
     data-accent the accent used when the URL has no ?accent=    (one the theme lists)
+    data-toc    the side of the headings column ("On this page"): right or left, for
+                documents whose front matter has no toc: (keep class="toc-right" in
+                step with it, so the first paint is already right)
   The user's picks in the theme menu win over data-theme and data-accent.
   All styling lives in the theme file; this page holds structure only.
 -->
-<html lang="en" data-site="samples/index.yaml" data-file="samples/sample.md" data-theme="default">
+<html lang="en" data-site="samples/index.yaml" data-file="samples/sample.md" data-theme="default" data-toc="right" class="toc-right">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
