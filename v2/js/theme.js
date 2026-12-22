@@ -54,6 +54,11 @@
   const valid = (name) => typeof name === 'string' && /^[\w-]+$/.test(name);
   const fileFor = (name, scheme) => `themes/${name}${scheme === 'dark' ? DARK_SUFFIX : ''}.css`;
 
+  // The single-file build (build.py) carries the stylesheets inside the page, and
+  // window.MDViewBundle.url(path) hands out a URL for one of its files (null if it has
+  // no such file). Without the build, the file itself.
+  const assetUrl = (url) => (window.MDViewBundle && window.MDViewBundle.url(url)) || url;
+
   // ------------------------------------------------------------------ the theme list
 
   const themes = () => api.themes || {};
@@ -134,7 +139,7 @@
     const list = candidates();
     const active = document.getElementById('theme-stylesheet');
     const pending = document.querySelector('link[data-theme-link]:not(#theme-stylesheet)');
-    if (active && active.getAttribute('href') === list[0] && !pending) { ready = Promise.resolve(); return; }
+    if (active && active.dataset.file === list[0] && !pending) { ready = Promise.resolve(); return; }
 
     ready = new Promise((done) => {
       const attempt = (k) => {
@@ -156,7 +161,8 @@
           console.warn(`[mdview] ${list[k]} could not be loaded, trying ${list[k + 1]}.`);
           attempt(k + 1);
         };
-        link.href = list[k];
+        link.dataset.file = list[k];
+        link.href = assetUrl(list[k]);
         document.head.appendChild(link);
       };
       attempt(0);
@@ -295,15 +301,19 @@
   /**
    * Load an extra stylesheet, such as a custom tag's (tags/<name>.css), once. It goes in
    * before the theme's, so a theme's own rules for the same elements win.
-   * href may be relative to `base` (e.g. a tag script's document.currentScript.src).
+   * href may be relative to `base` (e.g. a tag script's document.currentScript.src). A
+   * script inlined by the single-file build has no src; its data-src stands in for it.
    */
   api.addStylesheet = (href, base) => {
-    const url = new URL(href, base || location.href).href;
-    const existing = [...document.querySelectorAll('link[data-extra-stylesheet]')].find((l) => l.href === url);
+    const script = document.currentScript;
+    const from = base || (script && script.dataset.src && new URL(script.dataset.src, location.href).href) || location.href;
+    const url = new URL(href, from).href;
+    const existing = [...document.querySelectorAll('link[data-extra-stylesheet]')].find((l) => l.dataset.file === url);
     if (existing) return existing;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = url;
+    link.dataset.file = url;
+    link.href = assetUrl(url);
     link.dataset.extraStylesheet = '';
     document.head.insertBefore(link, document.querySelector('link[data-theme-link]'));
     return link;

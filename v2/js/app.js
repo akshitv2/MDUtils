@@ -84,7 +84,9 @@
       next.set('file', decodeURI(file));
       return `?${next}${abs.hash}`;
     }
-    return abs.href;
+    // a picture or file carried inside the single-file build (build.py --embed)
+    const bundled = window.MDViewBundle && window.MDViewBundle.url(abs.href);
+    return bundled ? bundled + abs.hash : abs.href;
   }
 
   // ------------------------------------------------------------------ loading

@@ -1,8 +1,8 @@
 # Markdown Viewer
 
-A web page that renders a Markdown file, with the document's headings listed on the
-left. It is plain HTML, CSS and JavaScript, with no npm, no build step and no
-third-party libraries.
+A web page that renders a Markdown file, with the document's headings listed beside
+it. It is plain HTML, CSS and JavaScript, with no npm, no build step and no
+third-party libraries. To hand it on as one file, see [One-file build](#one-file-build).
 
 ## Running it
 
@@ -15,6 +15,43 @@ python -m http.server 8000
 
 Then open <http://localhost:8000/>. Opened from disk, the page still works with
 **Open file** (which shows when no website is open).
+
+## One-file build
+
+`build.py` packs the viewer into a single minified page, `dist/index.html`: every
+script, theme and tag stylesheet goes inside it. Copy that one file next to your
+Markdown and serve the folder; nothing else is needed. It needs Python 3.8 or later and
+nothing else (no packages, no npm). Run it again after changing the viewer.
+
+```
+python build.py                          # the viewer; opens README.md next to it
+python build.py --site index.yaml        # opens the website index.yaml by default
+python build.py --file notes.md          # opens notes.md by default
+python build.py --embed docs --site docs/index.yaml
+                                         # docs/ goes inside the page too
+python build.py --demo                   # the viewer with its sample website inside
+```
+
+| Option | |
+|--------|-|
+| `--site PATH`, `--file PATH` | what the page opens by default (its `data-site` / `data-file`); the URL's `?site=`, `?file=` and `?page=` still work |
+| `--embed PATH` | a file or folder to carry inside the page (repeatable): Markdown, YAML, text, SVG and pictures. A page with its website inside works even opened straight from disk, with no server. |
+| `--demo` | `--embed samples`, opening the sample website |
+| `--theme NAME`, `--accent NAME` | the default theme and accent |
+| `--out DIR`, `--name FILE` | where to write (default `dist/index.html`) |
+| `--gzip` | also write `index.html.gz` for servers that send precompressed files |
+| `--no-minify` | keep the code readable, to debug the build |
+| `--no-check` | skip the checks below |
+
+It prints what went in and how big the page is (about 190 KB, 56 KB gzipped, for the
+viewer alone). Minifying removes comments and needless whitespace, and leaves strings,
+template literals and regular expressions as written. Every script is checked before
+anything is written: its tokens must match the original's, and `node --check` must
+accept it when Node is installed. If a check fails, the build stops and writes nothing.
+
+Stylesheets and embedded files are served to the page from inside it (as `blob:` URLs,
+and through `fetch()`), so the viewer's code works the same in both forms. Lucide icons
+still come from their CDN and need a connection.
 
 ## Websites
 
@@ -175,6 +212,7 @@ themes/           <name>.css (light) + <name>-dark.css (dark); default is the de
                   themes.js lists the themes and their accents
 tags/             custom tags: one script (+ stylesheet) per tag, see tags/README.md
 samples/          a sample website: index.yaml, pages/, and sample.md (the feature tour)
+build.py          packs all of the above into one file, dist/index.html
 ```
 
 ## Code blocks
