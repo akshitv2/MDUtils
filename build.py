@@ -588,7 +588,7 @@ def main():
     m = re.search(r'<html[^>]*>', html)
     tag = m.group(0)
     if args.demo:
-        site, file = args.site or 'samples/index.yaml', args.file or 'samples/sample.md'
+        site, file = args.site or 'samples/index.yaml', args.file or 'samples/guide/writing-markdown.md'
     elif args.file and not args.site:
         site, file = None, args.file             # one document only
     else:

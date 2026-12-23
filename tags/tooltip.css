@@ -184,3 +184,6 @@ html[data-theme="paper"] .markdown-body kbd { border-color: var(--pencil); backg
 html[data-theme="paper"] .markdown-body mark { background: var(--highlight, #fde68a); }
 html[data-theme="glass"] .markdown-body kbd, html[data-theme="superglass"] .markdown-body kbd { border-color: var(--glass-border, var(--border)); background: var(--glass, var(--surface)); }
 html[data-theme="report"] .markdown-body kbd { border-radius: 3px; }
+
+html[data-theme="research"] .tooltip-bubble { --tip-radius: 0; --tip-shadow: none; }
+html[data-theme="research"] .markdown-body kbd { border-radius: 2px; }

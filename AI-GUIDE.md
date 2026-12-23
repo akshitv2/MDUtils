@@ -24,7 +24,7 @@ this guide is the reference.
     - landing pages: splash, hero, features;
     - other: embed (videos, maps, designs), search-box.
   - Search across the website (off until `search: true`, §4).
-  - Ten themes with accent colours, light/dark mode.
+  - Eleven themes with accent colours, light/dark mode.
   - A headings column, the "scroll spy".
   - A reading-progress bar.
   - Section links that survive a refresh.
@@ -61,7 +61,7 @@ this guide is the reference.
 | `?file=docs/guide.md` | show one document (relative to `index.html`, or a full URL) |
 | `?site=docs/index.yaml` | show a website (relative, or a full URL; the server must allow CORS) |
 | `?page=guide/install.md` | which page of the website, relative to the index file |
-| `?theme=default` (or `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`) | theme; `<name>-dark`, e.g. `retro-dark`, opens it in dark mode |
+| `?theme=default` (or `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research`) | theme; `<name>-dark`, e.g. `retro-dark`, opens it in dark mode |
 | `?accent=violet` | accent colour (one the theme has, see §3) |
 | `#section-id` | open scrolled to that heading (ids: §4) |
 
@@ -181,6 +181,18 @@ this guide is the reference.
     steps inked rings, code a notepad with a margin line.
   - Dark mode: lamplight on a dark sheet.
   - Accents (inks): `terracotta` (default), `ink`, `forest`, `plum`, `ochre`, `graphite`.
+- **`research` theme.** A typeset research paper, after LaTeX's article class: a white
+  sheet on a PDF reader's grey, a Roman serif at 18px, justified lines, indented
+  paragraphs. For papers, technical reports, essays with references.
+  - The title is centred and the first paragraph after it is the abstract. To name
+    authors, write them in that paragraph and put the abstract in a `>` quote right after it.
+  - `##`, `###` and `####` are numbered (1, 1.1, 1.1.1), also in "On this page", so don't
+    type numbers. `## References`, `## Bibliography` and `## Acknowledgements` get none.
+  - A picture with `*its caption*` on the very next line is a numbered figure. A numbered
+    list straight after `## References` gets [1], [2] labels; cite them by typing `[1]`.
+  - Tables have booktabs rules; code is a listing between two rules.
+  - Dark mode: a PDF reader's night mode. Prints without the sheet and navigation.
+  - Accents (the link colour): `blue` (default), `crimson`, `green`, `purple`, `teal`, `black`.
 - **Remembered choices.** The reader's own theme, accent and dark-mode picks are
   remembered in their browser. A page never forces dark mode.
   - On a website with `change-theme: true`, a reader's pick replaces the `theme` and
@@ -231,7 +243,7 @@ toc: left
 | Key | Values | Effect |
 |---|---|---|
 | `icon` | a [Lucide](https://lucide.dev/icons) name: `book-open`, `rocket`, `chef-hat` (`Book Open`/`bookOpen` also work) | replaces the "M" in the header. An unknown name or no network keeps the "M". |
-| `theme` | `default`, `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper` | the theme for this document |
+| `theme` | `default`, `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research` | the theme for this document |
 | `accent` | an accent of that theme | the accent for this document |
 | `toc` | `right` (default), `left` | side of the "On this page" column |
 | `change-theme` | `true`, `false` (default) | shows the header's palette button so readers can change the theme and accent; set it once in `index.yaml` for a site |
@@ -748,75 +760,112 @@ A sentence or two of intro.
   | `<cards>` | a row of feature cards |
   | `![background](img.jpg)` or `![background](#1e1b4b)` | the background picture or colour |
 
-- **`flavor`:**
-  - `aurora` (default): soft accent glows on a faint grid, gradient title.
-  - `split`: text beside a small picture (logo, drawing) in a soft glow. Picture on
-    the right; `side="left"` swaps.
-  - `photo`: a tall picture fills one half, edge to edge (cropped to fit); text on the
-    other half. `side="left"` puts the photo left. On phones the photo goes on top.
-  - `cover`: a calm, full-width picture from `![background](url)`, shaded behind the
-    text only. The text colour is picked from the picture's brightness (`text="auto"`,
-    the default); force it with `text="light"` or `text="dark"`. Left-aligned by
-    default.
-  - `poster`: a busy, full-width picture from `![background](url)` and a huge title
-    (one or two words, up to ~18rem). The title uses `mix-blend-mode: difference`, so it
-    inverts whatever is under it. The tagline and buttons sit on dark frosted glass.
-  - `solid`: a solid accent-colour fill (or `![background](#hex)`), the lone image
-    large and floating in the centre over faint rings, then centred text. Text and
-    buttons switch to the colour that reads on the fill.
-  - `glass`: everything but the cards sits on a pane of frosted glass. Without a
-    picture, three glossy orbs in the accent colours drift behind the pane. With
-    `![background](url)` or `image="..."`, the pane goes over the picture, which the blur
-    softens; the pane is a little more opaque there. Its text follows light and dark mode,
-    and cards go in a row under the pane. Centred by default; `align="left"` puts the
-    pane on the left. Works in every theme and fits the Glass theme best.
-  - Flavors made for the newer themes. Each works in every theme, but fits its own
-    theme best:
-    - `fluted` (SuperGlass): light text straight on reeded glass, over deep accent
-      colours that drift. With `![background](url)` or `image="..."`, the reeds go over
-      the picture instead. Centred.
-    - `prism` (SuperGlass): text on the left; a stack of tilted, almost clear glass cards
-      over glossy orbs on the right. A picture goes on the front card.
-    - `soft` (Neumorphic): moulded from the page colour. A picture sits in a raised disc
-      above the title (without one, a glowing bead); embossed title; soft shapes float at
-      the edges. Centred.
-    - `controls` (Neumorphic): text on the left; a soft control panel on the right (a
-      turning dial, a switch, round buttons, a slider), drawn in CSS. On phones the
-      panel goes above the text.
-    - `brutal` (Neobrutalist): the palette's first colour (or `color="..."`), a huge
-      uppercase title whose `*emphasis*` becomes a sticker, the tagline in a speech box,
-      ink-outlined stickers and a band of stars along the bottom. A picture goes beside
-      the text on a tilted card.
-    - `bento` (Neobrutalist): every part in its own outlined tile of the palette: title,
-      picture (without one, a turning sunburst), tagline, features, text and buttons.
-      Pills become a sticker on the title tile.
-    - `vapor` (Retro): a synthwave sunset with a striped sun, mountains, a rolling neon
-      grid and stars; chrome title, neon script tagline. Always light text. Centred.
-    - `window` (Retro): the text in a bevelled window on a dotted desktop with icons,
-      another window, a progress dialog, a pointer and a taskbar. Features become ticked
-      checkboxes.
-    - `arcade` (Retro): a pixel title screen: stars, a city skyline, a spinning coin,
-      scores in the corners, scanlines. The features become a menu with a blinking
-      cursor. Always light text. Centred.
-    - `magazine` (Editorial): a cover. The title is the masthead (keep it to one or two
-      words), the tagline the cover story, features numbered cover lines, the picture
-      tall beside them with a roundel (without one, a big outlined numeral).
-    - `swiss` (Editorial): an International Style poster: a huge tight grotesk title, a
-      disc of the accent, black bars, the column grid, an arrow. A picture goes in the
-      right column in black and white.
-    - `broadsheet` (Editorial): a newspaper front page. The title is a blackletter
-      masthead (where Old English Text MT or a similar font is installed), pills the
-      dateline, the tagline the headline, a picture in halftone, the paragraphs in ruled
-      columns with a drop cap (write 2–3 paragraphs), the features a row at the bottom.
-  - `spotlight`: always dark, with a light beam.
-  - `minimal`: page colours, dot grid.
-  - `image`: a picture behind a dark veil. Set it with `image="..."`.
+- **`flavor`:** 30 looks, listed below by group. Every flavor works in every theme and takes
+  its accent (or `color="..."`). How to read the tables:
+  - **Text** is where the text sits by default; `align=` changes it.
+  - **Tone:** *follows* means light or dark with the page; *dark* means always dark, with
+    light text.
+  - **Picture** is what a lone `![](...)` does. *Logo* means it is shown small above the
+    title and is optional. *Background* means it needs `![background](url)` or
+    `image="..."`.
+  - Movement stops for readers who prefer reduced motion.
+
+  **General purpose**
+
+  | Flavor | What it looks like | Text | Tone | Picture |
+  |---|---|---|---|---|
+  | `aurora` (default) | three large blurred glows in the accent's colours drift behind a faint square grid; the title runs through a gradient of the accent | centre | follows | logo |
+  | `split` | text on one side, a small picture floating in a soft round glow on the other; gradient title | left | follows | beside the text (a logo or drawing) |
+  | `photo` | the window cut in two: a tall photo fills one half edge to edge, plain background and text on the other. On phones the photo goes on top | left | follows | beside the text, cropped to fit (needed) |
+  | `cover` | one calm photo across the whole splash, shaded only behind the text | left | from the photo's brightness, or `text="light"` / `text="dark"` | background (needed) |
+  | `poster` | a busy photo across everything and one gigantic title that inverts the colours under each letter; tagline and buttons on dark frosted glass. Title of 1–2 words | centre | dark | background (needed) |
+  | `image` | a photo behind an even dark veil, white text. Used when `image="..."` is set and no flavor | centre | dark | background (needed) |
+  | `solid` | flat accent colour (or `![background](#hex)`), a large picture floating in the middle over faint rings, the text under it; white-on-colour buttons | centre | text suits the colour | large, in the middle |
+  | `glass` | a rounded pane of frosted glass holds the text; three glossy 3D orbs drift behind it, or a photo blurred by the pane. Cards go under the pane | centre | follows | logo; optional background |
+  | `spotlight` | near-black stage: a cone of accent light from above, a faint grid, a thin glowing line along the bottom; white title fading into the accent | centre | dark | logo |
+  | `minimal` | the page's own background with a fine dot grid that fades out, and a short accent bar above the title. The quietest one | centre | follows | logo |
+
+  **Scenes** (drawn and animated; no picture needed)
+
+  | Flavor | What it looks like | Text | Tone | Picture |
+  |---|---|---|---|---|
+  | `circuitry` | a circuit board seen from above. The text is printed on a black chip with metal pins in the middle; copper traces fan out from the pins to the edges, ending in round pads, and pulses of light run along them. `*emphasis*` glows; features are chips with a lit LED. `color="green"` is the classic board | centre | dark | logo |
+  | `pipes` | thick glossy 3D pipes in several colours, like the old screensaver, build themselves around the edges when the page opens: ball joints, elbows, a red valve wheel that turns, a pressure gauge. The middle stays clear | centre | follows | logo |
+  | `waves` | four layers of flat waves roll along the bottom, pale at the back to full accent in front, with a big pale sun behind them and empty sky above. Needs height: prefer `height="full"` | centre | follows | logo |
+  | `contours` | a topographic map: thin rings around a summit on the right, tinted deeper towards the top, with a dotted trail past two stops up to a triangle | left | follows | logo |
+  | `mosaic` | a wall of square tiles with quarter circles, stripes, dots and triangles in five colours fills the right 42%; some tiles turn. `side="left"` moves it; a band along the top on phones | left | follows | logo |
+
+  **Software documentation** (libraries, frameworks, APIs, tools). In these three a code
+  block of **one line** is a command: a rounded box with a `$` in front (do not write one)
+  and a copy button.
+
+  | Flavor | What it looks like | Text | Tone | Picture |
+  |---|---|---|---|---|
+  | `workbench` | the pitch on the left; on the right a floating code editor window with three coloured dots, a language label, highlighted code and an accent status bar. Features are a plain ticked list in two columns | left | follows | logo |
+  | `launchpad` | a documentation home: a big centred title on a fine square grid with a glow from the top, two vertical rails and a few lit squares; under it `<cards>` joined into one ruled table of sections | centre | follows | logo |
+  | `blueprint` | blueprint paper: blue with a white grid and a drawn frame, capitals in a technical face, `*emphasis*` in outline. On the right an exploded isometric drawing of stacked slabs, one per feature, with numbered callouts that match the numbered list | left | dark | logo |
+
+  - `workbench`: the first block of **several lines** goes into the editor, wherever it is
+    written in the splash; write 8–14 short lines and name the language. `side="left"` puts
+    the editor left. Under the text on small windows.
+  - `launchpad`: use 3 or 6 cards with `columns="3"`, each with a link; leave the features out.
+  - `blueprint`: list 2–5 features from the top layer down, as `Name: what it does`. Without
+    a list it draws 3 slabs.
+
+  **Made for a theme** (they work in all, and look best in their own)
+
+  | Flavor | Theme | What it looks like | Text | Tone | Picture |
+  |---|---|---|---|---|---|
+  | `fluted` | SuperGlass | light text straight on ribbed glass; deep accent colours drift behind the ribs and a sheen sweeps across | centre | dark | logo; optional background, seen through the ribs |
+  | `prism` | SuperGlass | a stack of tilted, almost clear glass cards over glossy orbs on the right | left | follows | on the front card |
+  | `soft` | Neumorphic | everything moulded from the page colour: an embossed title, soft raised shapes at the edges, a raised disc above the title | centre | follows | in the disc (else a glowing bead) |
+  | `controls` | Neumorphic | a soft plastic control panel on the right: a turning dial, a switch, round buttons, a slider. Above the text on phones | left | follows | logo |
+  | `brutal` | Neobrutalist | one flat loud colour, a huge uppercase title with `*emphasis*` as a sticker, the tagline in a speech box, ink outlines, a band of stars along the bottom | left | the palette's colour | beside the text, on a tilted card |
+  | `bento` | Neobrutalist | a grid of ink-outlined tiles in the palette's colours, one for each part: title, picture, tagline, features, text, buttons | left | the palette's colours | in its own tile (else a turning sunburst) |
+  | `vapor` | Retro | a synthwave sunset: a striped sun, mountains, a neon grid rolling towards you, stars; chrome title, neon script tagline | centre | dark | logo |
+  | `window` | Retro | an old desktop: the text in a bevelled window among icons, another window, a progress dialog, a pointer and a taskbar; features are ticked checkboxes | centre | follows | logo |
+  | `arcade` | Retro | a pixel title screen: stars, a city skyline, a spinning coin, scores in the corners, scanlines; features are a game menu with a blinking cursor | centre | dark | logo |
+  | `magazine` | Editorial | a magazine cover: the title as masthead (1–2 words), the tagline as cover story, features as numbered cover lines | left | follows | tall, beside the text, with a roundel (else a big outlined numeral) |
+  | `swiss` | Editorial | a Swiss poster: a huge tight grotesk title, an accent disc, black bars, an arrow, lots of space | left | follows | right column, black and white |
+  | `broadsheet` | Editorial | a newspaper front page: a blackletter masthead, pills as the dateline, the tagline as headline, paragraphs in ruled columns with a drop cap (write 2–3), features in a row at the bottom | centre | follows | in halftone |
+
+- **Example: a framework's home page.**
+
+  ````markdown
+  <splash workbench height="full">
+  <pill blue>v3.2 is out</pill>
+
+  # Routes that explain *themselves*
+
+  > A small, typed router for the web.
+
+  ```bash
+  npm install waypoint
+  ```
+
+  - Fully typed
+  - No dependencies
+
+  [Get started](guide/start.md) [API reference](api/index.md)
+
+  ```ts
+  import { createRouter, route } from 'waypoint';
+
+  const router = createRouter({
+    home: route('/'),
+    post: route('/posts/:id'),
+  });
+
+  router.go('post', { id: 'hello-world' });
+  ```
+  </splash>
+  ````
 - **Other attributes:**
   - `height`: `half` (default), `full` (whole window, with a scroll-down arrow) or
     `auto`.
   - `align`: `center` or `left` (default `left` for split, photo, cover, prism,
-    controls, brutal, bento, magazine and swiss).
-  - `side`: `right` (default) or `left`, for split, photo and brutal.
+    controls, brutal, bento, magazine, swiss, contours, mosaic, workbench and blueprint).
+  - `side`: `right` (default) or `left`, for split, photo, brutal, workbench and mosaic.
   - `text`: `auto`, `light` or `dark`, for cover.
   - `color`: a colour name or `#hex` for this splash's accent.
   - Bare words work for flavor, height and align: `<splash spotlight full>`. `side`
@@ -849,6 +898,7 @@ sequenceDiagram
   - Editorial: thin ink outlines and rules, barely tinted, straight arrows.
   - Report: white boxes, softly raised, tinted by kind; grey arrows.
   - Paper: sketched by hand.
+  - Research: thin black outlines, barely tinted, straight arrows, like a TikZ figure.
 
   Boxes are coloured by flowchart shape, so pick shapes by meaning: `[..]` a step,
   `{..}` a decision, `([..])` the start or end, `[(..)]` a data store, `[/../]` an
@@ -913,7 +963,12 @@ sequenceDiagram
   - a colourful or detailed picture that should stay calm behind the text, or a modern
     product launch: `glass`;
   - no picture: `aurora`, `glass` (orbs behind frosted glass), `spotlight` (dramatic)
-    or `minimal` (internal docs).
+    or `minimal` (internal docs);
+  - no picture, but something to look at: `waves` (calm, suits anything), `contours`
+    (guides, roadmaps), `mosaic` (design), `pipes` (pipelines, integrations), `circuitry`
+    (hardware, performance);
+  - the documentation of software: `workbench` (show the code), `launchpad` (an index of the
+    sections) or `blueprint` (the layers of a system);
   - with one of the newer themes, its own flavors suit it best: SuperGlass `fluted` or
     `prism`; Neumorphic `soft` (a small icon) or `controls`; Neobrutalist `brutal`
     (a bold flat drawing) or `bento`; Retro `vapor`, `window` or `arcade`; Editorial

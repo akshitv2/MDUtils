@@ -1,5 +1,12 @@
 # The sample website: its name and its pages, in order. Paths are relative to this file.
-# See samples/pages/guide/website.md (or js/site.js) for the format.
+# See samples/guide/website.md (or js/site.js) for the format.
+#
+#   guide/      how to use the viewer
+#   tags/       one page per custom tag, grouped here by what the tags are for
+#   splash/     full-height splash pages: for any theme, scenes, software docs, and a folder
+#               for each theme with flavors of its own
+#   examples/   whole documents, each in a theme that suits it
+#   media/      the pictures they use
 site_name: Markdown Viewer Guide
 
 # front matter for every page (a page's own front matter wins)
@@ -8,59 +15,78 @@ change-theme: true      # show the palette button, so readers can try the themes
 search: true            # the Search button (Ctrl K); pages are read when it is first opened
 
 nav:
-  Welcome: pages/welcome.md
+  Welcome: welcome.md
   Guide:
-    Making a website: pages/guide/website.md
-    Themes and accents: pages/guide/themes.md
-    A page in another theme: pages/guide/paper.md
-    Search: pages/guide/search.md
-  Custom tags:
-    Status pills: pages/tags/pills.md
-    Flowcharts: pages/tags/flowcharts.md
-    Splash pages: pages/tags/splash.md
-    Mermaid diagrams: pages/tags/mermaid.md
-    Beautiful Mermaid: pages/tags/mermaid-beautiful.md
-    Terminal: pages/tags/terminal.md
-    Jira tickets: pages/tags/jira.md
-    Side by side: pages/tags/left-right.md
-    Callouts and tooltips: pages/tags/callouts.md
-    Charts: pages/tags/charts.md
-    Stats and progress: pages/tags/stats.md
-    Timelines: pages/tags/timeline.md
-    Hero bands: pages/tags/hero.md
-    Questions and answers: pages/tags/faq.md
-    Embeds: pages/tags/embed.md
+    Writing Markdown: guide/writing-markdown.md
+    Making a website: guide/website.md
+    Themes and accents: guide/themes.md
+    Search: guide/search.md
+  Tags:
+    Text:
+      Status pills: tags/pills.md
+      Callouts and tooltips: tags/callouts.md
+    Layout:
+      Cards: tags/cards.md
+      Side by side: tags/left-right.md
+      Steps: tags/steps.md
+      Choices: tags/choices.md
+      Reveal: tags/reveal.md
+      Questions and answers: tags/faq.md
+    Data:
+      Charts: tags/charts.md
+      Stats and progress: tags/stats.md
+      Timelines: tags/timeline.md
+    Diagrams:
+      Flowcharts: tags/flowcharts.md
+      Mermaid diagrams: tags/mermaid.md
+      Beautiful Mermaid: tags/mermaid-beautiful.md
+    Tools and media:
+      Terminal: tags/terminal.md
+      Jira tickets: tags/jira.md
+      Embeds: tags/embed.md
+    Landing pages:
+      Hero bands: tags/hero.md
+      Splash pages: tags/splash.md
   Splash gallery:
-    Text and a picture: pages/splash/side.md
-    Half-page photo: pages/splash/photo.md
-    Calm cover picture: pages/splash/cover.md
-    Busy poster: pages/splash/poster.md
-    Solid colour: pages/splash/solid.md
-  Glass gallery:
-    Frosted glass: pages/glass/frosted.md
-    Glass over a picture: pages/glass/over-picture.md
-    A launch page: pages/glass/launch.md
-  Theme gallery:
+    Any theme:
+      Text and a picture: splash/side.md
+      Half-page photo: splash/photo.md
+      Calm cover picture: splash/cover.md
+      Busy poster: splash/poster.md
+      Solid colour: splash/solid.md
+    Scenes:
+      Circuit board: splash/scenes/circuitry.md
+      Pipes: splash/scenes/pipes.md
+      Waves: splash/scenes/waves.md
+      Contour map: splash/scenes/contours.md
+      Mosaic of tiles: splash/scenes/mosaic.md
+    Software docs:
+      Code beside the text: splash/software/workbench.md
+      Documentation home: splash/software/launchpad.md
+      Architecture drawing: splash/software/blueprint.md
+    Glass:
+      Frosted glass: splash/glass/frosted.md
+      Glass over a picture: splash/glass/over-picture.md
+      A launch page: splash/glass/launch.md
     SuperGlass:
-      Fluted glass: pages/themes/superglass/fluted.md
-      Glass, stacked: pages/themes/superglass/prism.md
-      Reeds over a picture: pages/themes/superglass/fluted-photo.md
+      Fluted glass: splash/superglass/fluted.md
+      Glass, stacked: splash/superglass/prism.md
+      Reeds over a picture: splash/superglass/fluted-photo.md
     Neumorphic:
-      Softly made: pages/themes/neumorphic/soft.md
-      A control panel: pages/themes/neumorphic/controls.md
+      Softly made: splash/neumorphic/soft.md
+      A control panel: splash/neumorphic/controls.md
     Neobrutalist:
-      Loud and flat: pages/themes/neobrutalist/brutal.md
-      Bento tiles: pages/themes/neobrutalist/bento.md
+      Loud and flat: splash/neobrutalist/brutal.md
+      Bento tiles: splash/neobrutalist/bento.md
     Retro:
-      Synthwave sunset: pages/themes/retro/vapor.md
-      A desktop window: pages/themes/retro/window.md
-      Arcade title screen: pages/themes/retro/arcade.md
+      Synthwave sunset: splash/retro/vapor.md
+      A desktop window: splash/retro/window.md
+      Arcade title screen: splash/retro/arcade.md
     Editorial:
-      Magazine cover: pages/themes/editorial/magazine.md
-      Swiss poster: pages/themes/editorial/swiss.md
-      Front page: pages/themes/editorial/broadsheet.md
-    Report:
-      Weekly status report: pages/themes/report/status-report.md
-    Paper:
-      A notebook page: pages/themes/paper/notebook.md
-  Feature tour: sample.md
+      Magazine cover: splash/editorial/magazine.md
+      Swiss poster: splash/editorial/swiss.md
+      Front page: splash/editorial/broadsheet.md
+  Example pages:
+    Status report: examples/status-report.md
+    Field journal: examples/field-journal.md
+    Research paper: examples/research-paper.md

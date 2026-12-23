@@ -113,7 +113,7 @@ allow it (GitHub Pages does).
 | URL                                   | Effect                                       |
 |---------------------------------------|----------------------------------------------|
 | `index.html?file=docs/guide.md`       | shows one file, without a website, relative to `index.html` |
-| `index.html` without `data-site`      | shows `data-file`'s document: `samples/sample.md` |
+| `index.html` without `data-site`      | shows `data-file`'s document: `samples/guide/writing-markdown.md` |
 | `index.html?theme=paper`              | uses `themes/paper.css` (`paper-dark.css` in dark mode) |
 | `index.html?theme=default-dark`       | opens the default theme in dark mode         |
 | `index.html?accent=violet`            | uses the theme's violet accent colour        |
@@ -157,6 +157,7 @@ the URL has them, so a refresh keeps it.
 | `editorial` | `red` (default), `cobalt`, `forest`, `ochre`, `magenta`, `ink`. Swiss / magazine: a book serif with a display serif for headings, rules instead of boxes, numbered sections, a drop cap, pull quotes, booktabs tables, one spot colour; a "night edition" in dark mode |
 | `report` | `blue` (default), `teal`, `purple`, `green`, `orange`, `slate`. Styled after a Confluence page, for plain reports: a system sans-serif, navy text, a grey page tree, gridded tables with grey header cells, status lozenges for pills, raised cards, the expand section for `<reveal>` and a tab strip for `<choices>`. Prints cleanly |
 | `paper` | `terracotta` (default), `ink`, `forest`, `plum`, `ochre`, `graphite`. A book page on a writing desk: a grained sheet with a stacked-paper shadow, a book serif with old-style figures, a brush stroke under the title, an italic standfirst and a drop cap, a hanging § for sections, a highlighter in the contents. Cards are index cards, pills rubber stamps, code a notepad with a margin line. Dark mode reads by lamplight |
+| `research` | `blue` (default), `crimson`, `green`, `purple`, `teal`, `black`. A typeset research paper, after LaTeX's article class: a white sheet on a PDF reader's grey, a Roman serif, justified text with indented paragraphs, a centred title and an abstract, sections numbered 1, 1.1, 1.1.1, numbered figure captions, booktabs tables, [1] labels in the reference list. Conventions at the top of `themes/research.css` |
 
 Links from one Markdown file to another open in the viewer, and relative images resolve
 against the Markdown file's folder.
@@ -191,7 +192,7 @@ the list and for how to add one.
 | `<embed>` | `<embed src="https://youtu.be/…" />`, `src="map:Paris"`, a Figma or Google Slides link, `video.mp4` | videos, maps, designs, slides or any page in a frame; other sites load only after a click |
 | `<search-box>` | `<search-box placeholder="Search the docs" />` | a large search field in the page (see `search` below) |
 | `<flowchart>` | `<flowchart><node-1 title="A">…</node-1><arrows>1 -> 2</arrows></flowchart>` | card-like nodes, laid out automatically and joined by arrows |
-| `<splash>` | `<splash full>` + title, tagline, buttons `</splash>` at the start of a page | a showcase opening across the whole window, above the page and its headings; 22 flavors, among them `glass` (the text on frosted glass) and a few made for each theme: `fluted`, `prism`, `soft`, `controls`, `brutal`, `bento`, `vapor`, `window`, `arcade`, `magazine`, `swiss`, `broadsheet` (they work in any theme) |
+| `<splash>` | `<splash full>` + title, tagline, buttons `</splash>` at the start of a page | a showcase opening across the whole window, above the page and its headings; 30 flavors, among them `glass` (the text on frosted glass), scenes (`circuitry`, `pipes`, `waves`, `contours`, `mosaic`), three for software documentation (`workbench`, `launchpad`, `blueprint`) and a few made for each theme: `fluted`, `prism`, `soft`, `controls`, `brutal`, `bento`, `vapor`, `window`, `arcade`, `magazine`, `swiss`, `broadsheet` (they work in any theme) |
 | Mermaid | a code block marked ` ```mermaid ` | any [Mermaid](https://mermaid.js.org) diagram, in the theme's colours (front matter `beautiful-mermaid: true` gives them a polished, theme-made look); Mermaid loads from a CDN on pages that have one |
 
 Block tags hold any Markdown, other tags included, so they nest (a card can hold
@@ -217,7 +218,7 @@ icon: rocket
 | `toc` | `right` (default) or `left`: the side of the page the headings column ("On this page") is on. `scroll_spy`, `toc_position` and `toc_side` work too. The default for documents without it is `data-toc` on `<html>` in `index.html`. |
 | `change-theme` | `true` shows the header's palette button, so readers can pick another theme and accent. Off by default: the page keeps its theme (`?theme=` and `?accent=` still work). Put it at the top of `index.yaml` for a whole website. |
 | `search` | `true` adds a Search button to the header (and Ctrl K or `/`) that finds words across every page of the website and opens the page at that section; `page` searches only the page shown. Off by default. Pages are fetched only the first time a reader opens search, never when the site loads. Put it at the top of `index.yaml`. |
-| `beautiful-mermaid` | `true` draws the page's Mermaid diagrams in a polished style that fits the theme: tinted cards coloured by shape, curved arrows, labels in pills, donut pies. Default draws crisp cards on a dotted canvas, Material tonal pills, Glass frosted boxes, SuperGlass clear glass, Neumorphic soft raised shapes, Neobrutalist outlined palette blocks, Retro bevelled boxes with stepped arrows, Editorial thin ink rules, and Paper sketches them by hand. See `tags/README.md`. |
+| `beautiful-mermaid` | `true` draws the page's Mermaid diagrams in a polished style that fits the theme: tinted cards coloured by shape, curved arrows, labels in pills, donut pies. Default draws crisp cards on a dotted canvas, Material tonal pills, Glass frosted boxes, SuperGlass clear glass, Neumorphic soft raised shapes, Neobrutalist outlined palette blocks, Retro bevelled boxes with stepped arrows, Editorial thin ink rules, Research thin black outlines, and Paper sketches them by hand. See `tags/README.md`. |
 
 On a website, keys at the top of `index.yaml` apply to every page; the page's own
 front matter wins over them (see [Websites](#websites)).
@@ -249,7 +250,8 @@ js/app.js         loads the page or website, renders it, builds the heading side
 themes/           <name>.css (light) + <name>-dark.css (dark); default is the default;
                   themes.js lists the themes and their accents
 tags/             custom tags: one script (+ stylesheet) per tag, see tags/README.md
-samples/          a sample website: index.yaml, pages/, and sample.md (the feature tour)
+samples/          a sample website: index.yaml, guide/, tags/ (a page per tag), splash/ (a gallery),
+                  examples/ (whole documents) and media/
 build.py          packs all of the above into one file, dist/index.html
 ```
 

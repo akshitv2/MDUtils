@@ -262,3 +262,8 @@ html[data-theme="report"] .markdown-body .hero-soft { background: var(--sunken);
 html[data-theme="report"] .markdown-body .hero-title { font-weight: 600; letter-spacing: -.015em; }
 html[data-theme="report"] .markdown-body .hero-eyebrow { border-radius: 3px; text-transform: uppercase; font-size: .68rem; font-weight: 700; }
 html[data-theme="report"] .markdown-body .feature-icon { border-radius: 4px; }
+
+html[data-theme="research"] .markdown-body .hero-title { font-weight: 400; letter-spacing: 0; }
+html[data-theme="research"] .markdown-body .hero-title em { font-style: italic; }
+html[data-theme="research"] .markdown-body .hero-eyebrow { padding: 0; border-radius: 0; background: none; font-size: 1rem; font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; }
+html[data-theme="research"] .markdown-body .feature-icon { border-radius: 0; background: none; }

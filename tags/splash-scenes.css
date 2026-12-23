@@ -1,0 +1,327 @@
+/*
+ * tags/splash-scenes.css: <splash> flavors that are a scene of their own, for any page and
+ * any theme (tags/splash.js; the parts are described in tags/splash.css).
+ *
+ *   circuitry  the text on a chip in the middle of a circuit board: traces fan out from its
+ *              pins and pulses of light run along them. Light text.
+ *   pipes      glossy pipes that build themselves around the text, after the old screensaver,
+ *              with ball joints, a valve that turns and a gauge. Follows light and dark mode.
+ *   waves      layers of water in the accent's colours rolling along the bottom, under a
+ *              pale sun.
+ *   contours   a topographic map: height lines around a summit, and a dashed trail up to it.
+ *   mosaic     the text beside a wall of geometric tiles, some of which turn now and then.
+ *
+ * Their drawings are inline SVG (.splash-art, made by ART in tags/splash.js), in the splash's
+ * .splash-decor; that of circuitry is in .splash-main, as it starts from the chip.
+ * Colours come from --splash-accent and --splash-accent-2, so they follow the theme, its
+ * accent and color="...".
+ */
+
+/* the new flavors style *emphasis* in a title themselves, without a theme's sticker (this
+   goes for those of splash-software.css too) */
+.markdown-body .splash:is(.splash-circuitry, .splash-pipes, .splash-waves, .splash-contours, .splash-mosaic,
+  .splash-workbench, .splash-launchpad, .splash-blueprint) .splash-title em {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.splash-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+@media print { .splash-art { display: none; } }
+
+/* ------------------------------------------------------------------ circuitry */
+
+.splash-circuitry {
+  --ci-copper: color-mix(in oklab, var(--splash-accent) 42%, #0a1a18);
+  --ci-light: color-mix(in oklab, var(--splash-accent) 45%, #ffffff);
+  --splash-bg:
+    radial-gradient(ellipse 60% 70% at 50% 50%, color-mix(in srgb, var(--splash-accent) 20%, transparent), transparent 75%),
+    radial-gradient(circle, rgb(255 255 255 / .045) 1px, transparent 1.4px) 0 0 / 24px 24px,
+    color-mix(in oklab, var(--splash-accent) 13%, #050d0f);
+}
+.splash-circuitry .splash-inner { max-width: 60rem; }
+
+/* the chip: the text's box, its body (::before) over its pins (::after), over the board */
+.splash-circuitry .splash-main {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: min(100%, 44rem);
+  margin-inline: auto;
+  padding: clamp(2rem, 1.4rem + 2.4vw, 3.4rem) clamp(1.3rem, .8rem + 2.6vw, 3.2rem);
+}
+.splash-circuitry .splash-main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid rgb(255 255 255 / .13);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 26px 26px, rgb(0 0 0 / .55) 0 6px, rgb(255 255 255 / .16) 6px 7px, transparent 7.5px),
+    linear-gradient(145deg, #1c2328, #0c1114 60%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 0 0 7px rgb(0 0 0 / .22), 0 26px 70px -18px #000, 0 0 70px -22px var(--splash-accent);
+}
+.splash-circuitry .splash-main::after {   /* pins, 24px apart, 12px either side of the middle */
+  --ci-pin: #b9c4c6;
+  content: "";
+  position: absolute;
+  inset: -13px;
+  z-index: -2;
+  background:
+    linear-gradient(90deg, var(--ci-pin) 3px, transparent 3px 21px, var(--ci-pin) 21px) 50% 0 / 24px 13px repeat-x,
+    linear-gradient(90deg, var(--ci-pin) 3px, transparent 3px 21px, var(--ci-pin) 21px) 50% 100% / 24px 13px repeat-x,
+    linear-gradient(var(--ci-pin) 3px, transparent 3px 21px, var(--ci-pin) 21px) 0 50% / 13px 24px repeat-y,
+    linear-gradient(var(--ci-pin) 3px, transparent 3px 21px, var(--ci-pin) 21px) 100% 50% / 13px 24px repeat-y;
+  --ci-ends: transparent 34px, #000 34px calc(100% - 34px), transparent calc(100% - 34px);   /* none at the corners */
+  -webkit-mask: linear-gradient(90deg, var(--ci-ends)), linear-gradient(var(--ci-ends));
+  mask: linear-gradient(90deg, var(--ci-ends)), linear-gradient(var(--ci-ends));
+}
+.splash-circuitry.splash-left .splash-main { margin-inline: 0; }
+.markdown-body .splash-circuitry .splash-main > .splash-art {   /* at its true size, from the chip's middle */
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  z-index: -3;
+  width: 2400px;
+  height: 1400px;
+  margin: -700px 0 0 -1200px;
+  animation: none;
+}
+.splash-circuitry .ci-trace { fill: none; stroke: var(--ci-copper); stroke-width: 3; stroke-linejoin: round; }
+.splash-circuitry .ci-via { fill: #071012; stroke: var(--ci-light); stroke-width: 3; }
+.splash-circuitry .ci-pad { fill: #b9c4c6; }
+.splash-circuitry .ci-part { fill: #12181b; stroke: rgb(255 255 255 / .14); }
+.splash-circuitry .ci-mark { fill: rgb(255 255 255 / .16); }
+.splash-circuitry .ci-pulse {
+  fill: none;
+  stroke: var(--ci-light);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 5 120;
+  stroke-dashoffset: -62;
+  animation: circuitry-pulse 5s linear infinite;
+}
+.splash-circuitry .ci-pulse:nth-of-type(3n) { animation-duration: 7s; animation-delay: -2.6s; }
+.splash-circuitry .ci-pulse:nth-of-type(3n + 1) { animation-duration: 6s; animation-delay: -4.1s; }
+.splash-circuitry .ci-pulse:nth-of-type(4n) { animation-direction: reverse; }
+.splash-circuitry .ci-pulse:nth-of-type(5n) { animation-delay: -1.3s; }
+@keyframes circuitry-pulse { from { stroke-dashoffset: 6; } to { stroke-dashoffset: -101; } }
+
+.markdown-body .splash.splash-circuitry .splash-title { font-size: clamp(2.3rem, 1.4rem + 3.6vw, 4rem); letter-spacing: -.035em; }
+.markdown-body .splash.splash-circuitry .splash-title em { color: var(--ci-light); text-shadow: 0 0 26px var(--splash-accent); }
+.splash-circuitry .splash-tagline { color: rgb(255 255 255 / .9); }
+.markdown-body .splash.splash-circuitry .splash-features > li {
+  border-color: rgb(255 255 255 / .14);
+  border-radius: 5px;
+  font-family: var(--font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace);
+  font-size: .82rem;
+}
+.markdown-body .splash.splash-circuitry .splash-features > li::before {   /* a lit LED */
+  width: .5rem;
+  height: .5rem;
+  margin: 0 .15rem;
+  background: var(--ci-light);
+  box-shadow: 0 0 9px 2px var(--splash-accent);
+}
+.markdown-body .splash.splash-circuitry a.splash-button { border-radius: 7px; }
+.markdown-body .splash.splash-circuitry .splash-main > .code-block { border-color: rgb(255 255 255 / .14); background: #0a0f12; color: #e2e8f0; }
+.markdown-body .splash.splash-circuitry .splash-main > .code-block pre { background: none; color: inherit; }
+.markdown-body .splash.splash-circuitry .splash-main > .code-block .code-header { border-color: rgb(255 255 255 / .1); background: none; }
+.markdown-body .splash.splash-circuitry .splash-main > .code-block code * { color: inherit; }
+.splash-circuitry .splash-extra { margin-top: 4rem; }
+.markdown-body .splash.splash-circuitry .splash-extra .card { border-color: rgb(255 255 255 / .14); background: rgb(14 20 23 / .92); }
+
+/* ------------------------------------------------------------------ pipes */
+
+.splash-pipes {
+  --pi-1: var(--splash-accent);
+  --pi-2: var(--splash-accent-2);
+  --pi-3: color-mix(in oklab, var(--splash-accent) 7%, #f5b82e);
+  --pi-4: #94a3b8;
+  --pi-ground: color-mix(in oklab, var(--bg, #f6f8fa) 93%, var(--splash-accent));
+  --splash-bg: var(--pi-ground);
+}
+.splash-pipes .splash-decor::after {   /* the ground shows through behind the text */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse min(36rem, 62%) 52% at 50% 48%, var(--pi-ground) 48%, transparent);
+}
+.splash-pipes.splash-left .splash-decor::after { background: radial-gradient(ellipse min(44rem, 80%) 60% at 34% 48%, var(--pi-ground) 55%, transparent); }
+.splash-pipes .pi-c1 { --pi: var(--pi-1); }
+.splash-pipes .pi-c2 { --pi: var(--pi-2); }
+.splash-pipes .pi-c3 { --pi: var(--pi-3); }
+.splash-pipes .pi-c4 { --pi: var(--pi-4); }
+.splash-pipes .pi-pipe path,
+.splash-pipes .pi-reveal { fill: none; stroke-linejoin: round; }
+.splash-pipes .pi-shadow { stroke: rgb(15 23 42 / .13); }
+.splash-pipes .pi-edge { stroke: color-mix(in oklab, var(--pi) 62%, #0b1020); }
+.splash-pipes .pi-body { stroke: var(--pi); }
+.splash-pipes .pi-light { stroke: color-mix(in oklab, var(--pi) 68%, #fff); }
+.splash-pipes .pi-gloss { stroke: rgb(255 255 255 / .82); }
+.splash-pipes .pi-edge-fill { fill: color-mix(in oklab, var(--pi) 55%, #0b1020); }
+.splash-pipes .pi-body-fill { fill: var(--pi); }
+.splash-pipes .pi-light-fill { fill: color-mix(in oklab, var(--pi) 68%, #fff); }
+.splash-pipes .pi-gloss-fill { fill: rgb(255 255 255 / .9); }
+.splash-pipes .pi-reveal {   /* 1 is the whole pipe */
+  stroke: #fff;
+  stroke-linecap: square;   /* past the end, over the last joint */
+  stroke-dasharray: 1.02 1.1;
+  animation: pipes-build 2.4s cubic-bezier(.45, .1, .35, 1) both;
+}
+.splash-pipes .pi-n1 { animation-delay: .5s; }
+.splash-pipes .pi-n2 { animation-delay: 1s; }
+.splash-pipes .pi-n3 { animation-delay: 1.5s; }
+@keyframes pipes-build { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+.splash-pipes .pi-glint {   /* a gleam that travels along the pipe now and then */
+  stroke: rgb(255 255 255 / .55);
+  stroke-linecap: round;
+  stroke-dasharray: 4 200;
+  stroke-dashoffset: 5;
+  animation: pipes-glint 9s ease-in-out 4.5s infinite;
+}
+.splash-pipes .pi-glint.pi-n1 { animation-delay: 6.5s; }
+.splash-pipes .pi-glint.pi-n2 { animation-delay: 8.5s; }
+.splash-pipes .pi-glint.pi-n3 { animation-delay: 10.5s; }
+@keyframes pipes-glint { from { stroke-dashoffset: 5; } 45%, to { stroke-dashoffset: -101; } }
+.splash-pipes .pi-fitted { animation: pipes-fit .5s ease-out 2.6s both; }   /* the valve and the gauge, once their pipe is there */
+.splash-pipes .pi-gauge { animation-delay: 1.5s; }
+@keyframes pipes-fit { from { opacity: 0; } }
+.splash-pipes .pi-valve { fill: none; stroke: #dc3a3a; stroke-width: 9; stroke-linecap: round; animation: pipes-valve 12s ease-in-out infinite; }
+.splash-pipes .pi-valve path { stroke-width: 6; }
+.splash-pipes .pi-valve .pi-hub { fill: #f4f6f8; stroke: #a82323; stroke-width: 4; }
+@keyframes pipes-valve { 0%, 40% { transform: rotate(0); } 60%, 90% { transform: rotate(140deg); } 100% { transform: rotate(0); } }
+.splash-pipes .pi-rim { fill: #6b7787; stroke: #3b4554; stroke-width: 3; }
+.splash-pipes .pi-face { fill: #fbfcfd; }
+.splash-pipes .pi-ticks { fill: none; stroke: #334155; stroke-width: 6; stroke-dasharray: 1.6 10.7; }
+.splash-pipes .pi-needle { stroke: #dc3a3a; stroke-width: 4; stroke-linecap: round; transform: rotate(38deg); animation: pipes-needle 5s ease-in-out infinite; }
+.splash-pipes .pi-pin { fill: #334155; }
+@keyframes pipes-needle { 0%, 100% { transform: rotate(38deg); } 30% { transform: rotate(62deg); } 55% { transform: rotate(48deg); } 75% { transform: rotate(74deg); } }
+html[data-color-scheme="dark"] .splash-pipes .pi-shadow { stroke: rgb(0 0 0 / .4); }
+.markdown-body .splash.splash-pipes .splash-features > li { background: var(--surface, #fff); }
+.markdown-body .splash.splash-pipes a.splash-button-secondary { background: var(--surface, #fff); }
+
+/* ------------------------------------------------------------------ waves */
+
+.splash-waves {
+  --wa-sky: var(--bg, #f6f8fa);
+  --splash-bg: linear-gradient(180deg, var(--wa-sky) 20%, color-mix(in oklab, var(--wa-sky) 82%, var(--splash-accent)) 75%);
+  padding-bottom: clamp(9rem, 26vh, 15rem);
+}
+.splash-waves.splash-full { padding-bottom: clamp(11rem, 30vh, 17rem); }
+.splash-waves .splash-art { inset: auto 0 0; height: clamp(12rem, 38%, 23rem); }
+.splash-waves .splash-decor > span:nth-child(1) {   /* the sun */
+  bottom: clamp(6rem, 17%, 11rem);
+  left: 68%;
+  width: clamp(9rem, 20vw, 18rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--splash-accent-2) 55%, var(--wa-sky)), color-mix(in oklab, var(--splash-accent-2) 12%, var(--wa-sky)) 90%);
+  opacity: .75;
+}
+.splash-waves .wa-wave { animation: waves-roll 26s linear infinite; }
+.splash-waves .wa-1 { fill: color-mix(in oklab, var(--splash-accent) 26%, var(--wa-sky)); animation-duration: 44s; }
+.splash-waves .wa-2 { fill: color-mix(in oklab, var(--splash-accent) 48%, var(--wa-sky)); animation-duration: 34s; animation-direction: reverse; }
+.splash-waves .wa-3 { fill: color-mix(in oklab, var(--splash-accent) 74%, var(--wa-sky)); }
+.splash-waves .wa-4 { fill: var(--splash-accent); animation-duration: 19s; }
+@keyframes waves-roll { to { transform: translateX(-1600px); } }
+.splash-host > .splash-waves { border-bottom-color: transparent; }
+/* a banner: lower waves, and room for them under the text */
+.content .splash-waves { padding-bottom: 9.5rem; }
+.content .splash-waves .splash-art { height: 9rem; }
+.content .splash-waves .splash-decor > span:nth-child(1) { bottom: 5rem; left: 76%; width: 7rem; }
+
+/* ------------------------------------------------------------------ contours */
+
+.splash-contours {
+  --co-paper: color-mix(in oklab, var(--bg, #f6f8fa) 95%, var(--splash-accent));
+  --splash-bg: var(--co-paper);
+}
+.splash-contours .splash-inner { max-width: var(--page-width, 72rem); }
+.splash-contours.splash-left .splash-main { max-width: min(38rem, 62%); }
+.splash-contours .co-ring {   /* the fills add up: deeper towards the summit */
+  fill: color-mix(in srgb, var(--splash-accent) 1.7%, transparent);
+  stroke: color-mix(in srgb, var(--splash-accent) 30%, transparent);
+  stroke-width: 1.2;
+}
+.splash-contours .co-index { stroke: color-mix(in srgb, var(--splash-accent) 62%, transparent); stroke-width: 2.4; }
+.splash-contours .co-trail {
+  fill: none;
+  stroke: var(--splash-title);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 12;
+  animation: contours-walk 1.8s linear infinite;
+}
+@keyframes contours-walk { to { stroke-dashoffset: -14; } }
+.splash-contours .co-stop { fill: var(--co-paper); stroke: var(--splash-title); stroke-width: 4; }
+.splash-contours .co-summit { fill: var(--splash-accent); stroke: var(--co-paper); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+.splash-contours .splash-decor::after {   /* fainter under the text */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--co-paper) 80%, transparent) 12%, color-mix(in srgb, var(--co-paper) 62%, transparent) 38%, color-mix(in srgb, var(--co-paper) 22%, transparent) 60%, transparent 78%);
+}
+.splash-contours.splash-center .splash-decor::after { background: radial-gradient(ellipse 55% 60% at 50% 50%, color-mix(in srgb, var(--co-paper) 86%, transparent) 40%, transparent); }
+
+/* ------------------------------------------------------------------ mosaic */
+
+.splash-mosaic {
+  --mo-1: var(--splash-accent);
+  --mo-2: var(--splash-accent-2);
+  --mo-3: color-mix(in oklab, var(--splash-accent) 6%, #ffc857);
+  --mo-4: color-mix(in oklab, var(--splash-accent) 40%, #101828);
+  --mo-5: color-mix(in oklab, var(--splash-accent) 14%, #fbf7ef);
+}
+.splash-mosaic .splash-inner { max-width: var(--page-width, 72rem); }
+.splash-mosaic .splash-main { max-width: min(36rem, 50%); }
+.splash-mosaic .splash-extra { max-width: 50%; }
+.splash-mosaic .splash-art { inset: 0 0 0 auto; width: 42%; }
+.splash-mosaic.splash-side-left .splash-art { inset: 0 auto 0 0; }
+.splash-mosaic.splash-side-left :is(.splash-main, .splash-extra) { margin-left: auto; }
+.splash-mosaic .mo-p0 { --a: var(--mo-1); --b: var(--mo-3); --c: var(--mo-5); }
+.splash-mosaic .mo-p1 { --a: var(--mo-5); --b: var(--mo-2); --c: var(--mo-4); }
+.splash-mosaic .mo-p2 { --a: var(--mo-4); --b: var(--mo-1); --c: var(--mo-3); }
+.splash-mosaic .mo-p3 { --a: var(--mo-3); --b: var(--mo-4); --c: var(--mo-2); }
+.splash-mosaic .mo-p4 { --a: var(--mo-2); --b: var(--mo-5); --c: var(--mo-1); }
+.splash-mosaic .mo-a { fill: var(--a); }
+.splash-mosaic .mo-b { fill: var(--b); }
+.splash-mosaic .mo-c { fill: var(--c); }
+.splash-mosaic g:nth-child(7n + 3) > .mo-tile,
+.splash-mosaic g:nth-child(11n + 5) > .mo-tile { transform-origin: 50px 50px; animation: mosaic-turn 14s cubic-bezier(.7, 0, .3, 1) infinite; }
+.splash-mosaic g:nth-child(11n + 5) > .mo-tile { animation-delay: -6s; }
+@keyframes mosaic-turn {
+  0%, 18% { transform: rotate(0); }
+  25%, 43% { transform: rotate(90deg); }
+  50%, 68% { transform: rotate(180deg); }
+  75%, 93% { transform: rotate(270deg); }
+  100% { transform: rotate(360deg); }
+}
+html[data-color-scheme="dark"] .splash-mosaic .splash-art { filter: brightness(.86); }
+.markdown-body .splash.splash-mosaic a.splash-button { border-radius: 4px; }
+.markdown-body .splash.splash-mosaic .splash-features > li { border-radius: 4px; }
+.markdown-body .splash.splash-mosaic .splash-features > li::before { border-radius: 0 50% 50% 50%; }
+
+/* ------------------------------------------------------------------ narrow screens */
+
+@media (max-width: 900px) {
+  .splash-pipes .splash-decor::after { background: linear-gradient(180deg, transparent 2%, var(--pi-ground) 20% 82%, transparent 98%); }
+  .splash-contours.splash-left .splash-main { max-width: none; }
+  .markdown-body .splash.splash-contours a.splash-button-secondary { background: var(--surface, #fff); }   /* the trail runs under it */
+  .splash-contours .splash-decor::after { background: color-mix(in srgb, var(--co-paper) 72%, transparent); }
+  /* mosaic: a band of tiles along the top */
+  .splash-mosaic .splash-main,
+  .splash-mosaic .splash-extra { max-width: none; }
+  .splash-mosaic .splash-art,
+  .splash-mosaic.splash-side-left .splash-art { inset: 0 0 auto; width: 100%; height: clamp(8rem, 28vw, 13rem); }
+  .splash-mosaic { padding-top: calc(clamp(8rem, 28vw, 13rem) + 2.25rem); }
+  .content .splash-mosaic { padding-top: calc(clamp(8rem, 28vw, 13rem) + 1.75rem); }
+}
+@media (max-width: 600px) {
+  .splash-pipes { padding-block: 6rem; }
+  .splash-circuitry { padding-block: 4rem; }
+  .splash-waves { padding-bottom: 10rem; }
+}

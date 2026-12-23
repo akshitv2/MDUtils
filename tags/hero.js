@@ -13,7 +13,7 @@
  *
  *   <features columns="3">
  *   <feature icon="zap" title="Fast">Pages load in a blink.</feature>
- *   <feature icon="palette" title="Themed">Ten themes, light and dark.</feature>
+ *   <feature icon="palette" title="Themed">Eleven themes, light and dark.</feature>
  *   <feature icon="search" title="Searchable" href="guide/search.md">Find any page.</feature>
  *   </features>
  *

@@ -235,3 +235,13 @@ html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-ques
 html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-example,
 html[data-theme="report"][data-color-scheme="dark"] .markdown-body .callout-quote     { --co: #8c9bab; --co-bg: #2c333a; }
 html[data-theme="report"] .markdown-body .callout-head { color: var(--heading); font-weight: 600; }
+
+html[data-theme="research"] .markdown-body .callout {
+  padding: .75rem 1rem .85rem;
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--co);
+  border-radius: 0;
+  background: none;
+}
+html[data-theme="research"] .markdown-body .callout-head { color: var(--heading); font-weight: 700; }
+html[data-theme="research"] .markdown-body .callout-icon { width: 1.05rem; height: 1.05rem; stroke-width: 1.7; }

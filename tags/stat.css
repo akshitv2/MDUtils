@@ -198,3 +198,7 @@ html[data-theme="report"] .markdown-body .stat-label { color: var(--lead); font-
 html[data-theme="report"] .markdown-body .stat-value { --stat-size: 1.75rem; font-weight: 600; letter-spacing: -.01em; }
 html[data-theme="report"] .markdown-body .stat-change { border-radius: 3px; }
 html[data-theme="report"] .markdown-body .stat-icon { border-radius: 3px; }
+
+html[data-theme="research"] .markdown-body .stat-value { font-weight: 400; letter-spacing: 0; }
+html[data-theme="research"] .markdown-body .stat-change { padding: 0; border-radius: 0; background: none !important; }
+html[data-theme="research"] .markdown-body .stat-icon { border-radius: 0; }

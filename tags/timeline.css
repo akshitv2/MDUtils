@@ -231,3 +231,8 @@ html[data-theme="report"] .markdown-body .tl-status { border-radius: 3px; font-s
 html[data-theme="report"] .markdown-body .tl-title { font-weight: 600; font-size: 1rem; }
 html[data-theme="report"] .markdown-body .tl-vertical > .tl-event::before,
 html[data-theme="report"] .markdown-body .tl-alternate > .tl-event::before { border-left-style: solid; }
+
+html[data-theme="research"] .markdown-body .timeline { --tl-dot: .8rem; }
+html[data-theme="research"] .markdown-body .tl-date { font-style: italic; font-weight: 400; font-size: .95rem; letter-spacing: 0; }
+html[data-theme="research"] .markdown-body .tl-title { font-weight: 700; font-size: 1.02rem; }
+html[data-theme="research"] .markdown-body .tl-status { border: 1px solid currentColor; border-radius: 0; background: none; }

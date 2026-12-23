@@ -155,5 +155,18 @@
         graphite: 'Graphite',
       },
     },
+    // a typeset paper, after LaTeX's article class, in a PDF reader (themes/research.css)
+    research: {
+      label: 'Research',
+      accent: 'blue',
+      accents: {
+        blue: 'Blue',
+        crimson: 'Crimson',
+        green: 'Green',
+        purple: 'Purple',
+        teal: 'Teal',
+        black: 'Black',
+      },
+    },
   });
 })();

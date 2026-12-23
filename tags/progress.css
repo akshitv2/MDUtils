@@ -153,3 +153,8 @@ html[data-theme="report"] .markdown-body .progress-lg { --pb-h: 10px; }
 html[data-theme="report"] .markdown-body .progress-track { border-radius: 3px; }
 html[data-theme="report"] .markdown-body .progress-fill { rx: 3px; ry: 3px; }
 html[data-theme="report"] .markdown-body .progress-segmented .progress-fill { rx: 0; ry: 0; }
+
+html[data-theme="research"] .markdown-body .progress { --pb-h: 7px; }
+html[data-theme="research"] .markdown-body .progress-track { border-radius: 0; }
+html[data-theme="research"] .markdown-body .progress-fill { rx: 0; ry: 0; }
+html[data-theme="research"] .markdown-body .progress-ring-fill { stroke-linecap: butt; }

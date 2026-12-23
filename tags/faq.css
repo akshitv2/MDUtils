@@ -146,3 +146,6 @@ html[data-theme="report"] .markdown-body .faq-chevron { transform: rotate(-90deg
 html[data-theme="report"] .markdown-body .faq-item[open] > .faq-q .faq-chevron { transform: none; }
 html[data-theme="report"] .markdown-body .faq-item[open] > .faq-q { color: var(--heading); }
 html[data-theme="report"] .markdown-body .faq-filter, html[data-theme="report"] .markdown-body .faq-toggle { border-radius: 3px; }
+
+html[data-theme="research"] .markdown-body .faq-q { font-size: 1rem; font-weight: 700; }
+html[data-theme="research"] .markdown-body .faq-num { border-radius: 0; background: none; }

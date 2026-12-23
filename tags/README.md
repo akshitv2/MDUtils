@@ -296,10 +296,10 @@ The body is ordinary Markdown, and each part is recognised by what it is:
 
 | Attribute | |
 |-----------|-|
-| `flavor` | `aurora` (default: soft glows in the accent colour that drift slowly, over a faint grid), `split` (the text beside a picture, a logo or drawing, in a soft glow), `photo` (a tall picture fills one half edge to edge, the text the other), `cover` (a calm picture across the splash, shaded behind the text only; light or dark text to suit the picture), `poster` (a busy picture and a huge title in `difference` blending: each letter shows the opposite colours of what is under it), `solid` (a solid colour, the accent by default; the picture large in the middle, the text under it), `glass` (the text on a pane of frosted glass, over glossy orbs of the accent colours that drift behind it, or over a picture from `image=` / `![background](url)`, softened by the blur), `spotlight` (always dark: a beam of light and a grid), `minimal` (the page's colours, a dot grid, an accent rule over the title), `image` (a picture behind a dark veil). Made for the newer themes, but working in all of them: `fluted` and `prism` (SuperGlass), `soft` and `controls` (Neumorphic), `brutal` and `bento` (Neobrutalist), `vapor`, `window` and `arcade` (Retro), `magazine`, `swiss` and `broadsheet` (Editorial); see below. `style` and `variant` work too. |
+| `flavor` | `aurora` (default: soft glows in the accent colour that drift slowly, over a faint grid), `split` (the text beside a picture, a logo or drawing, in a soft glow), `photo` (a tall picture fills one half edge to edge, the text the other), `cover` (a calm picture across the splash, shaded behind the text only; light or dark text to suit the picture), `poster` (a busy picture and a huge title in `difference` blending: each letter shows the opposite colours of what is under it), `solid` (a solid colour, the accent by default; the picture large in the middle, the text under it), `glass` (the text on a pane of frosted glass, over glossy orbs of the accent colours that drift behind it, or over a picture from `image=` / `![background](url)`, softened by the blur), `spotlight` (always dark: a beam of light and a grid), `minimal` (the page's colours, a dot grid, an accent rule over the title), `image` (a picture behind a dark veil). Scenes: `circuitry`, `pipes`, `waves`, `contours`, `mosaic`. For software documentation: `workbench`, `launchpad`, `blueprint`. Made for the newer themes, but working in all of them: `fluted` and `prism` (SuperGlass), `soft` and `controls` (Neumorphic), `brutal` and `bento` (Neobrutalist), `vapor`, `window` and `arcade` (Retro), `magazine`, `swiss` and `broadsheet` (Editorial); see below. `style` and `variant` work too. |
 | `height` | `half` (default: at least half the window), `full` (the whole window under the header, with an arrow down to the page), `auto` (as tall as its content) |
-| `align` | `center` or `left` (the default for `split`, `photo`, `cover`, `prism`, `controls`, `brutal`, `bento`, `magazine` and `swiss`) |
-| `side` | `right` (default) or `left`: where the picture goes in `split`, `photo` and `brutal` |
+| `align` | `center` or `left` (the default for `split`, `photo`, `cover`, `prism`, `controls`, `brutal`, `bento`, `magazine`, `swiss`, `contours`, `mosaic`, `workbench` and `blueprint`) |
+| `side` | `right` (default) or `left`: where the picture goes in `split`, `photo` and `brutal`, the editor in `workbench` and the tiles in `mosaic` |
 | `text` | `cover` only: `auto` (default: the picture's brightness behind the text is measured, and the text is light on a dark shade or dark on a pale one), `light` or `dark`. A picture from another site that does not allow reading it keeps light text. |
 | `color` | an accent for this splash only: a pill colour name or a `#hex` colour. Without it, the theme's accent. |
 | `image` | the picture: the background of `image`, `cover` and `poster`; the side picture of `split` and `photo`. `image="..."` with no flavor means `image`. |
@@ -313,8 +313,29 @@ browser tab when the page has no other top-level heading first. The parts rise i
 place when the page opens (not with reduced motion), and the splash follows dark mode
 and the theme's accent. On phones the buttons fill the width and the `split` and `photo`
 pictures go above the text. The sample site's "Splash gallery" has a page for each of
-`split`, `photo`, `cover`, `poster` and `solid`, and its "Glass gallery" three `glass`
-splashes: over orbs, over a picture and left-aligned.
+`split`, `photo`, `cover`, `poster` and `solid` (under "Any theme"), and three `glass`
+splashes (under "Glass"): over orbs, over a picture and left-aligned.
+
+### Scenes, and flavors for software documentation
+
+These work in any theme, take its accent, and need no picture. Their drawings are inline
+SVG made by `splash.js` (`ART`) and coloured by `splash-scenes.css` and
+`splash-software.css`. The sample site's "Splash gallery" has a page for each, under
+"Scenes" and "Software docs".
+
+| Flavor | Looks like |
+|---|---|
+| `circuitry` | the text on a chip in the middle of a circuit board: traces fan out from its pins, pulses of light run along them. Always dark. |
+| `pipes` | glossy pipes that build themselves around the text, after the old screensaver: ball joints, a valve that turns, a gauge |
+| `waves` | four layers of water in the accent's colours rolling along the bottom, under a pale sun. Give it height. |
+| `contours` | a topographic map: height lines around a summit, a dashed trail up to it; text on the left |
+| `mosaic` | the text beside a wall of geometric tiles, some of which turn; `side="left"` moves the wall; a band along the top on phones |
+| `workbench` | for a library or framework: the text beside a code editor holding the first code block of several lines; the features a plain ticked list. `side="left"` moves the editor. |
+| `launchpad` | for a documentation home: a centred title on a faint grid; `<cards>` joined into one ruled index |
+| `blueprint` | for architecture and design: a technical drawing with one layer for each feature (2 to 5, or 3 without a list), numbered to match the list. Always light text on blueprint blue. |
+
+In `workbench`, `launchpad` and `blueprint`, a code block of **one line** is a command: it is
+shown with a `$` and a copy button (`.splash-command`).
 
 ### Flavors for the newer themes
 
@@ -322,7 +343,7 @@ Each of these is styled in its own stylesheet (`splash-<theme>.css`, loaded by
 `splash.js`) and fits its theme best, but works in any theme. Their decorations are
 drawn in CSS on six empty `<span>`s in `.splash-decor` (other flavors use the first
 three). Consecutive paragraphs of a splash merge into one `.splash-text` block, which
-`broadsheet` sets in columns. The sample site's "Theme gallery" has a page for each.
+`broadsheet` sets in columns. The sample site's "Splash gallery" has a page for each.
 
 | Flavor | Theme | Looks like |
 |---|---|---|
@@ -405,6 +426,7 @@ the top of the beautiful section of `mermaid.css`. The main ones are:
 | Editorial | thin ink outlines and rules, barely tinted, square corners, no shadows; straight arrows |
 | Report | white boxes with a soft raised shadow, tinted by kind, 3px corners, grey arrows, labels in white chips; no grid |
 | Paper | sketched by hand in ink (Mermaid's hand-drawn look) with earthy washes, square corners and no shadows |
+| Research | thin black outlines, barely tinted, no shadows; straight arrows, like a TikZ figure |
 
 Each has its own dark-mode values. A beautiful diagram's SVG has an id starting with
 `mmdb-`, and its figure has the `is-beautiful` class (and `is-hand-drawn` with

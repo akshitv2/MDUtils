@@ -225,3 +225,9 @@ html[data-theme="report"][data-color-scheme="dark"] .markdown-body .chart { --ch
 html[data-theme="report"] .chart-grid line { stroke-dasharray: none; }
 html[data-theme="report"] .markdown-body .chart { --chart-radius: 2px; }
 html[data-theme="report"] .markdown-body .chart-title { font-size: .95rem; font-weight: 600; }
+
+html[data-theme="research"] .markdown-body .chart { --chart-1: var(--accent); --chart-2: #a3172a; --chart-3: #1d6b35; --chart-4: #b87a00; --chart-5: #64308f; --chart-6: #0b6470; --chart-7: #6b6b6b; --chart-8: #a65a2a; --chart-radius: 0; }
+html[data-theme="research"][data-color-scheme="dark"] .markdown-body .chart { --chart-2: #f28b97; --chart-3: #7fcb95; --chart-4: #e5b872; --chart-5: #cfabf0; --chart-6: #7fcbd6; --chart-7: #a3a6ac; --chart-8: #dda07a; }
+html[data-theme="research"] .markdown-body .chart-plot { font-family: var(--font-body); font-size: 13px; }
+html[data-theme="research"] .markdown-body .chart-title { font-size: 1.02rem; font-weight: 700; }
+html[data-theme="research"] .markdown-body .chart-swatch { border-radius: 0; }
