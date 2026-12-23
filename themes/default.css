@@ -70,7 +70,12 @@
   --column-gap: 3rem;
   --content-width: 760px;           /* about 75 characters per line */
   --page-pad: 2rem;
-  --page-width: calc(var(--sidebar-width) + var(--column-gap) + var(--content-width) + 2 * var(--page-pad));
+  /* wide windows: past 1440px the text column takes 3/4 of the extra width, on top of the
+     theme's --content-width, and the type grows a little with it so lines stay readable */
+  --content-grow: clamp(0px, (100vw - 1440px) * .75, 640px);
+  --type-grow: clamp(0px, (100vw - 1440px) * .0036, 4px);
+  --content-max: calc(var(--content-width) + var(--content-grow));
+  --page-width: calc(var(--sidebar-width) + var(--column-gap) + var(--content-max) + 2 * var(--page-pad));
 
   --radius: 6px;
   --radius-lg: 8px;
@@ -157,7 +162,7 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; font-size: calc(100% + var(--type-grow)); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .scroll-progress { transition: none; }
@@ -678,8 +683,10 @@ body {
   padding: 2.5rem 0 6rem;
 }
 
+.content > .markdown-body { font-size: calc(1em + var(--type-grow)); }   /* body's size is in px */
+
 .markdown-body {
-  max-width: var(--content-width);
+  max-width: var(--content-max);
   outline: none;
   overflow-wrap: break-word;
 }

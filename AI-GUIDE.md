@@ -93,7 +93,7 @@ this guide is the reference.
     fetch takes longer than ~150ms). The first load shows shimmering placeholder lines.
 - **Body: three columns.**
   - Website page panel: 264px, far left, website mode only.
-  - Content column: up to ~760px.
+  - Content column: up to ~760px, growing on windows wider than 1440px (to ~1400px).
   - **"On this page"**: every heading of the page (h1–h6, indented by level). The
     current section is highlighted as you scroll, and the URL `#hash` follows it.
 - **Narrow windows:** the side columns move into a drawer behind a menu button, below
@@ -975,7 +975,7 @@ sequenceDiagram
     `magazine` (a tall picture), `swiss` or `broadsheet` (a wide picture and 2–3
     paragraphs).
 - Prefer tables for comparisons of more than 4 items, and cards for 2–4. Always give
-  code blocks a language. Keep paragraphs short, because the column is ~760px.
+  code blocks a language. Keep paragraphs short, because the column is ~760px (wider on big screens).
 - Images: SVG or optimised PNG/JPG next to the `.md`, referenced relatively, with alt
   text.
 - Don't use raw HTML. It shows as text.
