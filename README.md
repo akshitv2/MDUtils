@@ -15,7 +15,8 @@ folder:
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000/>. Opened from disk, the page still works with
+Then open <http://localhost:8000/>. On localhost the Markdown and `index.yaml` files are
+never cached, so a refresh always shows your latest edits. Opened from disk, the page still works with
 **Open file** (which shows when no website is open).
 
 ## One-file build

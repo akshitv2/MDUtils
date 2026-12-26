@@ -29,7 +29,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.2.0';
+  const VERSION = '1.3.0';
   const APP_NAME = 'Markdown Viewer';
 
   const MDView = window.MDView;
@@ -39,6 +39,12 @@
   // or null for a single document), and the address that opens one of its pages here.
   MDView.getSite = () => state.site;
   MDView.pageHref = (url) => (state.site ? pageHref(url) : null);
+
+  // Reads a Markdown or index file. On localhost the browser's cache is skipped, so a
+  // refresh always shows the files as they are on disk; elsewhere it works as usual.
+  const isLocalhost = /^(localhost|.+\.localhost|127(\.\d+){3}|\[::1\])$/.test(location.hostname);
+  MDView.fetchFile = (url) => fetch(url, isLocalhost ? { cache: 'no-store' } : undefined);
+
   const root = document.documentElement;
   const params = new URLSearchParams(location.search);
 
@@ -128,7 +134,7 @@
     markPage(url.href);   // the panel follows the click straight away
     setSource(name);
     try {
-      const res = await fetch(url);
+      const res = await MDView.fetchFile(url);
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
       const text = await res.text();
       if (seq !== loadSeq) return;   // another page was asked for meanwhile
@@ -725,7 +731,7 @@
     const indexUrl = new URL(value, location.href).href;
     try {
       if (!MDView.site) throw new Error('js/site.js is not loaded');
-      const res = await fetch(indexUrl);
+      const res = await MDView.fetchFile(indexUrl);
       if (!res.ok) throw Object.assign(new Error(`${res.status} ${res.statusText}`), { status: res.status });
       state.site = MDView.site.parse(await res.text(), indexUrl);
     } catch (err) {

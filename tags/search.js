@@ -150,7 +150,7 @@
         const page = queue.shift();
         if (!siteCache.has(page.url)) {
           try {
-            const res = await fetch(page.url);
+            const res = await MDView.fetchFile(page.url);
             if (!res.ok) throw new Error(res.status);
             const tpl = document.createElement('template');
             tpl.innerHTML = renderQuiet(await res.text());
