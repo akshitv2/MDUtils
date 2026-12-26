@@ -1,0 +1,365 @@
+/*
+ * Sundry theme, light: a tabbed notebook for a site about many different things. Its dark
+ * counterpart is sundry-dark.css.
+ *
+ * It builds on the default theme (imported below: the layout and every rule). Its idea is
+ * that on a website every topic has a colour of its own:
+ *   - each entry at the top level of the index (a page or a section) takes the next of twelve
+ *     colours, shown as an index tab beside it in the page panel;
+ *   - the page being read takes the colour of the entry it is in: the ribbon hanging from
+ *     the top of the sheet, the flags its sections leave on the sheet's edge, list marks,
+ *     quotations and the current entries. Nothing has to be set for it; moving a section
+ *     in the index moves the colours along.
+ * Links and buttons keep the accent, so they look the same in every topic. Without a website
+ * (or in a browser without :has()) the topic's colour is the accent's.
+ *
+ * The rest is quiet: a white sheet with a few dots at its head, soft humanist lettering for
+ * the headings, a handwritten "On this page".
+ * Accents, the notebook's cover: indigo (default), teal, tomato, marigold, plum and slate.
+ * Fonts: SF Pro Rounded / Nunito / Candara for display, the system's own sans for text, Ink
+ * Free / Bradley Hand for the handwriting; nothing is downloaded.
+ *
+ * Variables (besides the default theme's): --topic-1 ... --topic-12 (the colours), --topic
+ * (the one that applies), --topic-ink (readable as text), --topic-soft (a tint), --sheet-x
+ * (the sheet's side padding), --sheet-shadow, --font-display, --font-hand.
+ */
+
+@import url("default.css");
+
+:root {
+  --font-body: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", Nunito, Candara, "Trebuchet MS", system-ui, sans-serif;
+  --font-hand: "Ink Free", "Bradley Hand", "Segoe Print", "Comic Neue", cursive;
+
+  --header-height: 58px;
+  --content-width: 860px;          /* the sheet; the text inside it is ~750px */
+  --column-gap: 2.5rem;
+  --radius: 7px;
+  --radius-lg: 11px;
+  --sheet-x: 3.4rem;
+
+  --bg: color-mix(in oklab, var(--accent) 7%, #f0f0f1);
+  --surface: #ffffff;
+  --hover: #eeeff3;
+  --text: #2a2c38;
+  --heading: #191b27;
+  --lead: #4f5264;
+  --muted: #626577;
+  --border: #dcdee6;
+  --code-bg: #eef0f4;
+  --code-text: #363a4d;
+  --code-block-bg: #f7f8fa;
+  --code-header-bg: transparent;
+  --success: #2c7a34;
+  --error: #c23a2b;
+
+  --shadow: 0 1px 2px rgb(25 27 39 / .1);
+  --sheet-shadow: 0 1px 2px rgb(25 27 39 / .1), 0 14px 34px -18px rgb(25 27 39 / .28);
+  --drawer-shadow: 0 14px 36px rgb(25 27 39 / .2);
+  --backdrop: rgb(25 27 39 / .36);
+
+  --topic-1: #5a5fd0; --topic-2: #0f8577; --topic-3: #d24a2c; --topic-4: #4a8a2a;
+  --topic-5: #2374b5; --topic-6: #cf6a0a; --topic-7: #bd3a7c; --topic-8: #a67c00;
+  --topic-9: #8a52c0; --topic-10: #2f7350; --topic-11: #53708a; --topic-12: #cc4f66;
+  --topic: var(--accent);
+  --topic-mix: #14151f;            /* mixed into a colour to make it readable as text */
+
+  /* indigo, the default cover */
+  --accent: #4f54c7;
+  --accent-hover: #4045b0;
+  --accent-text: #3c41a8;
+  --accent-strong: #3c41a8;
+  --accent-soft: #e3e4f8;
+  --on-accent: #ffffff;
+}
+
+/* ------------------------------------------------------------------ covers */
+
+[data-accent="indigo"]   { --accent: #4f54c7; --accent-hover: #4045b0; --accent-text: #3c41a8; --accent-strong: #3c41a8; --accent-soft: #e3e4f8; --on-accent: #ffffff; }
+[data-accent="teal"]     { --accent: #0e7f72; --accent-hover: #0a695e; --accent-text: #0a655b; --accent-strong: #0a655b; --accent-soft: #d5ece8; --on-accent: #ffffff; }
+[data-accent="tomato"]   { --accent: #c8432a; --accent-hover: #ab3520; --accent-text: #a4331f; --accent-strong: #a4331f; --accent-soft: #f8dfd8; --on-accent: #ffffff; }
+[data-accent="marigold"] { --accent: #e0a21a; --accent-hover: #c78c0b; --accent-text: #7f5600; --accent-strong: #7f5600; --accent-soft: #f9ebc8; --on-accent: #241900; }
+[data-accent="plum"]     { --accent: #87408f; --accent-hover: #713377; --accent-text: #6e3275; --accent-strong: #6e3275; --accent-soft: #efdff1; --on-accent: #ffffff; }
+[data-accent="slate"]    { --accent: #4d5b70; --accent-hover: #3d495b; --accent-text: #3a4658; --accent-strong: #3a4658; --accent-soft: #e0e5ec; --on-accent: #ffffff; }
+
+.accent-option { border-radius: 4px 9px 9px 4px; }
+
+/* ------------------------------------------------------------------ a colour for each topic */
+
+.site-nav > .nav-list > .nav-item:nth-child(12n + 1) { --topic: var(--topic-1); }
+.site-nav > .nav-list > .nav-item:nth-child(12n + 2) { --topic: var(--topic-2); }
+.site-nav > .nav-list > .nav-item:nth-child(12n + 3) { --topic: var(--topic-3); }
+.site-nav > .nav-list > .nav-item:nth-child(12n + 4) { --topic: var(--topic-4); }
+.site-nav > .nav-list > .nav-item:nth-child(12n + 5) { --topic: var(--topic-5); }
+.site-nav > .nav-list > .nav-item:nth-child(12n + 6) { --topic: var(--topic-6); }
+.site-nav > .nav-list > .nav-item:nth-child(12n + 7) { --topic: var(--topic-7); }
+.site-nav > .nav-list > .nav-item:nth-child(12n + 8) { --topic: var(--topic-8); }
+.site-nav > .nav-list > .nav-item:nth-child(12n + 9) { --topic: var(--topic-9); }
+.site-nav > .nav-list > .nav-item:nth-child(12n + 10) { --topic: var(--topic-10); }
+.site-nav > .nav-list > .nav-item:nth-child(12n + 11) { --topic: var(--topic-11); }
+.site-nav > .nav-list > .nav-item:nth-child(12n) { --topic: var(--topic-12); }
+
+/* the page takes the colour of the entry it is in */
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 1) .nav-link.active) { --topic: var(--topic-1); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 2) .nav-link.active) { --topic: var(--topic-2); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 3) .nav-link.active) { --topic: var(--topic-3); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 4) .nav-link.active) { --topic: var(--topic-4); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 5) .nav-link.active) { --topic: var(--topic-5); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 6) .nav-link.active) { --topic: var(--topic-6); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 7) .nav-link.active) { --topic: var(--topic-7); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 8) .nav-link.active) { --topic: var(--topic-8); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 9) .nav-link.active) { --topic: var(--topic-9); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 10) .nav-link.active) { --topic: var(--topic-10); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n + 11) .nav-link.active) { --topic: var(--topic-11); }
+html:has(.site-nav > .nav-list > .nav-item:nth-child(12n) .nav-link.active) { --topic: var(--topic-12); }
+
+html,
+.site-nav > .nav-list > .nav-item {
+  --topic-ink: color-mix(in oklab, var(--topic) 78%, var(--topic-mix));
+  --topic-soft: color-mix(in oklab, var(--topic) 13%, var(--surface));
+}
+
+/* ------------------------------------------------------------------ header */
+
+.topbar { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+.scroll-progress,
+.page-loader::before { background: var(--topic); }
+.scroll-progress { height: 3px; }
+.brand { gap: .7rem; font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; letter-spacing: 0; font-variant-numeric: lining-nums; }
+/* the logo: a small notebook, its spine darker */
+.brand-mark {
+  width: 27px;
+  height: 30px;
+  border-radius: 3px 7px 7px 3px;
+  background: linear-gradient(90deg, rgb(0 0 0 / .24) 0 5px, transparent 5px), var(--accent);
+  color: var(--on-accent);
+}
+.brand-mark.has-icon::before { left: 5px; width: 15px; height: 15px; }
+.brand-mark:not(.has-icon) { padding-left: 5px; }
+.button { border-radius: 9px; font-weight: 600; }
+
+/* ------------------------------------------------------------------ the page panel: index tabs */
+
+.nav-link,
+.nav-section-title,
+.has-site .nav-link,
+.has-site .nav-section-title { position: relative; padding-left: 1.35rem; }
+.nav-section > .nav-list { margin-left: 1.15rem; padding-left: .3rem; border-left-color: color-mix(in srgb, var(--topic) 35%, var(--border)); }
+.nav-section > .nav-list .nav-link,
+.nav-section > .nav-list .nav-section-title,
+.has-site .nav-section > .nav-list .nav-link,
+.has-site .nav-section > .nav-list .nav-section-title { padding-left: .65rem; }
+.site-nav > .nav-list > .nav-item > .nav-link { color: var(--heading); font-weight: 600; }
+.site-nav > .nav-list > .nav-item > .nav-link::before,
+.site-nav > .nav-list > .nav-item > .nav-section > .nav-section-title::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: .4rem;
+  width: 8px;
+  height: 1.05rem;
+  border-radius: 2px 4px 4px 2px;
+  background: var(--topic);
+  transform: translateY(-50%);
+  transition: width var(--speed);
+}
+.site-nav > .nav-list > .nav-item > .nav-link:hover::before,
+.site-nav > .nav-list > .nav-item > .nav-section > .nav-section-title:hover::before { width: 11px; }
+.nav-link.active,
+.nav-link.active:hover { background: var(--topic-soft); color: var(--topic-ink); }
+
+/* "On this page", in handwriting */
+.has-site .toc-heading {
+  margin-bottom: .35rem;
+  color: var(--topic-ink);
+  font-family: var(--font-hand);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.toc-level-1 > .toc-link { color: var(--heading); font-family: var(--font-display); font-size: .95rem; font-weight: 700; font-variant-numeric: lining-nums; letter-spacing: 0; text-transform: none; }
+.toc-link.active,
+.toc-link.active:hover,
+.toc-item > .toc-link.active { background: var(--topic-soft); color: var(--topic-ink); }
+
+/* ------------------------------------------------------------------ the sheet */
+
+.content { padding-top: 2rem; }
+.content > .markdown-body {
+  position: relative;
+  padding: 3rem var(--sheet-x) 3.5rem;
+  border-radius: 6px 14px 14px 6px;
+  /* dots at its head, gone before the text needs quiet */
+  background:
+    linear-gradient(180deg, transparent, var(--surface) 11rem),
+    radial-gradient(circle, color-mix(in srgb, var(--topic) 26%, transparent) 1px, transparent 1.4px) 11px 11px / 22px 22px,
+    var(--surface);
+  box-shadow: var(--sheet-shadow);
+}
+/* the ribbon */
+.content > .markdown-body::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: 2.4rem;
+  width: 22px;
+  height: 58px;
+  background: linear-gradient(180deg, rgb(0 0 0 / .22), transparent 10px), var(--topic);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%);
+}
+.markdown-body > h1:first-child { padding-right: 3rem; }   /* clear of the ribbon */
+
+/* ------------------------------------------------------------------ type */
+
+::selection { background: color-mix(in srgb, var(--topic) 24%, transparent); }
+
+.markdown-body :is(h1, h2, h3, h4, h5) { font-family: var(--font-display); font-weight: 700; font-variant-numeric: lining-nums; }
+.markdown-body h1 { font-size: clamp(2.2rem, 1.6rem + 1.8vw, 3rem); letter-spacing: -.015em; line-height: 1.08; }
+.markdown-body h1 em { color: var(--topic-ink); }
+.markdown-body h2 { position: relative; margin-top: 3rem; padding-bottom: 0; border-bottom: 0; font-size: 1.72rem; letter-spacing: -.008em; }
+.markdown-body h3 { font-size: 1.34rem; letter-spacing: 0; }
+.markdown-body h4 { font-size: 1.14rem; }
+/* each section leaves a flag on the sheet's edge */
+.content > .markdown-body > h2::before {
+  content: "";
+  position: absolute;
+  top: .12em;
+  left: calc(-1 * var(--sheet-x));
+  width: 13px;
+  height: 1.05em;
+  border-radius: 0 5px 5px 0;
+  background: var(--topic);
+}
+
+.markdown-body a { text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.markdown-body li::marker { color: var(--topic); }
+.markdown-body ol > li::marker { color: var(--topic-ink); font-weight: 600; }
+
+.markdown-body blockquote {
+  padding: .85rem 1.2rem;
+  border-left: 0;
+  border-radius: 4px 12px 12px 4px;
+  background: linear-gradient(90deg, var(--topic) 4px, transparent 4px), var(--topic-soft);
+  color: var(--text);
+}
+
+/* a break: five of the colours */
+.markdown-body hr {
+  width: 104px;
+  height: 8px;
+  margin: 2.75rem auto;
+  border: 0;
+  background:
+    radial-gradient(circle, var(--topic-3) 3.6px, transparent 4px) 0 0 / 8px 8px no-repeat,
+    radial-gradient(circle, var(--topic-8) 3.6px, transparent 4px) 24px 0 / 8px 8px no-repeat,
+    radial-gradient(circle, var(--topic-2) 3.6px, transparent 4px) 48px 0 / 8px 8px no-repeat,
+    radial-gradient(circle, var(--topic-1) 3.6px, transparent 4px) 72px 0 / 8px 8px no-repeat,
+    radial-gradient(circle, var(--topic-7) 3.6px, transparent 4px) 96px 0 / 8px 8px no-repeat;
+}
+
+/* tables: the head in the topic's tint, plain words rather than small capitals */
+.markdown-body th { border-bottom: 2px solid color-mix(in srgb, var(--topic) 55%, var(--surface)); background: var(--topic-soft); color: var(--heading); font-size: .88rem; font-weight: 650; letter-spacing: 0; text-transform: none; }
+.markdown-body tbody tr:hover td { background: color-mix(in srgb, var(--topic) 4%, transparent); }
+
+.markdown-body .code-block { box-shadow: none; }
+
+/* ------------------------------------------------------------------ the tags */
+
+/* cards and features go through the colours, a tab at the top of each */
+.card { position: relative; box-shadow: var(--shadow); }
+.cards-grid > .card { --tab: var(--topic); padding-top: 1.35rem; }
+.cards-grid > .card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 1.1rem;
+  width: 2.1rem;
+  height: 7px;
+  border-radius: 0 0 5px 5px;
+  background: var(--tab);
+}
+.cards-grid > .card:nth-child(6n + 2) { --tab: var(--topic-8); }
+.cards-grid > .card:nth-child(6n + 3) { --tab: var(--topic-2); }
+.cards-grid > .card:nth-child(6n + 4) { --tab: var(--topic-7); }
+.cards-grid > .card:nth-child(6n + 5) { --tab: var(--topic-5); }
+.cards-grid > .card:nth-child(6n) { --tab: var(--topic-3); }
+.card-title { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; font-variant-numeric: lining-nums; }
+.card-highlight { border-color: var(--topic); box-shadow: 0 0 0 1px var(--topic); }
+
+.pill { border-radius: 6px; }
+
+.step::before { background: var(--topic-soft); color: var(--topic-ink); }
+.step:not(:last-child)::after { background: color-mix(in srgb, var(--topic) 25%, var(--surface)); }
+.step-title { font-family: var(--font-display); font-size: 1.1rem; }
+
+/* choices: dividers, the one in front joined to its page */
+.choices-tabs { gap: .3rem; }
+.choices-tab { padding: .45rem 1rem .5rem; border: 1px solid transparent; border-radius: 9px 9px 0 0; background: var(--hover); }
+.choices-tab:hover { border-bottom-color: transparent; }
+.choices-tab[aria-selected="true"] {
+  border-color: var(--border);
+  border-bottom-color: var(--surface);
+  background: linear-gradient(180deg, var(--topic) 3px, transparent 3px), var(--surface);
+  color: var(--heading);
+}
+
+.reveal-summary { border-radius: 9px; }
+
+.markdown-body .splash a.splash-button { border-radius: 10px; }
+.markdown-body .splash .splash-title { letter-spacing: -.025em; }
+
+/* ------------------------------------------------------------------ narrow screens */
+
+@media (max-width: 1280px) { :root { --sheet-x: 2.6rem; } }
+@media (max-width: 900px) { :root { --sheet-x: 2rem; } .content { padding-top: 1.25rem; } }
+/* phones: the screen is the sheet */
+@media (max-width: 600px) {
+  :root { --sheet-x: 1rem; }
+  body { background: var(--surface); }
+  .content > .markdown-body { padding: .75rem 0 0; background: none; box-shadow: none; }
+  .content > .markdown-body::before { top: -1.25rem; right: .25rem; height: 46px; width: 18px; }
+  .content > .markdown-body > h2::before { width: 8px; }
+  .markdown-body h1 { font-size: clamp(1.9rem, 1.4rem + 3vw, 2.3rem); }
+  .markdown-body h2 { font-size: 1.5rem; }
+}
+
+@media print {
+  body { background: #fff; }
+  .content > .markdown-body { padding: 0; background: none; box-shadow: none; }
+  .content > .markdown-body::before,
+  .content > .markdown-body > h2::before { display: none; }
+}
+
+/* ------------------------------------------------------------------ beautiful Mermaid */
+/* Front matter `beautiful-mermaid: true` (tags/mermaid.css lists the variables): soft
+   shapes in the topics' colours. */
+html[data-color-scheme] {
+  --mmd-step: var(--topic);
+  --mmd-decision: var(--topic-8);
+  --mmd-terminal: var(--topic-4);
+  --mmd-data: var(--topic-9);
+  --mmd-io: var(--topic-2);
+  --mmd-note: var(--topic-8);
+  --mmd-crit: var(--topic-3);
+  --mmd-c1: var(--topic);
+  --mmd-c2: var(--topic-8);
+  --mmd-c3: var(--topic-2);
+  --mmd-c4: var(--topic-7);
+  --mmd-c5: var(--topic-5);
+  --mmd-c6: var(--topic-3);
+  --mmd-c7: var(--topic-4);
+  --mmd-c8: var(--topic-9);
+  --mmd-tint: 13%;
+  --mmd-stroke-mix: 45%;
+  --mmd-radius: 10px;
+  --mmd-shadow: none;
+  --mmd-canvas: color-mix(in srgb, var(--topic) 3%, var(--surface));
+}
+
+/* ------------------------------------------------------------------ boxes */
+/* How the content tags draw a box in this theme; see themes/default.css. */
+:root {
+  --box-radius: 11px;
+  --box-shadow: var(--shadow);
+}

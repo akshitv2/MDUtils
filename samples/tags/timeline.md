@@ -44,7 +44,7 @@ solid up to where the work has got to.
 <event date="2019" title="First release" icon="flag">One page, one theme, no tags.</event>
 <event date="2021" title="Websites" icon="globe">Many pages from one `index.yaml`.</event>
 <event date="2023" title="Custom tags" icon="puzzle">Pills, cards, steps and flowcharts.</event>
-<event date="2025" title="Themes" icon="palette">Eleven themes, light and dark.</event>
+<event date="2025" title="Themes" icon="palette">Thirteen themes, light and dark.</event>
 <event date="2026" title="Reports" icon="chart-column" status="current">Charts, stats and timelines.</event>
 </timeline>
 

@@ -62,6 +62,8 @@
  *            magazine   a magazine cover: a masthead, cover lines, the picture beside them
  *            swiss      a Swiss poster: huge grotesk type, a red disc, bars and an arrow
  *            broadsheet a newspaper's front page: a masthead, a headline, columns
+ *            backline   a guitar amplifier: the text on its grille cloth, a knob for each feature
+ *            sundry     an open notebook: the features are its index tabs, the picture taped in
  *            circuitry  the text on a chip, wired into a circuit board; pulses run along the
  *                       traces
  *            pipes      glossy pipes that build themselves around the text, with ball joints,
@@ -82,8 +84,8 @@
  *   height   half (default: at least half the window), full (the whole window, with an
  *            arrow down to the page), auto (as tall as its content)
  *   align    center or left. Default: left for split, photo, cover, prism, controls,
- *            brutal, bento, magazine, swiss, contours, mosaic, workbench and blueprint; else
- *            center
+ *            brutal, bento, magazine, swiss, backline, sundry, contours, mosaic,
+ *            workbench and blueprint; else center
  *   side     right (default) or left: where the picture goes in split and photo, the editor
  *            in workbench and the tiles in mosaic
  *   text     cover only: auto (default: measured from the picture), light or dark
@@ -95,11 +97,11 @@
  * ![background](url); those of split, photo, prism, brutal, bento, magazine and swiss go
  * beside the text.
  *
- * The flavors made for the themes (fluted ... broadsheet) are styled in their own sheets:
+ * The flavors made for the themes (fluted ... sundry) are styled in their own sheets:
  * tags/splash-superglass.css, splash-neumorphic.css, splash-neobrutalist.css,
- * splash-retro.css and splash-editorial.css. circuitry, pipes, waves, contours and mosaic are
- * in splash-scenes.css; workbench, launchpad and blueprint in splash-software.css. Those that
- * CSS alone cannot draw have an inline SVG (ART, below), coloured by the stylesheet.
+ * splash-retro.css, splash-editorial.css, splash-backline.css and splash-sundry.css. circuitry, pipes,
+ * waves, contours and mosaic are in splash-scenes.css; workbench, launchpad and blueprint in
+ * splash-software.css. Those that CSS alone cannot draw have an inline SVG (ART, below), coloured by the stylesheet.
  */
 (function (global) {
   'use strict';
@@ -109,7 +111,7 @@
 
   const FLAVORS = ['aurora', 'split', 'photo', 'cover', 'poster', 'solid', 'glass', 'spotlight', 'minimal', 'image',
     'fluted', 'prism', 'soft', 'controls', 'brutal', 'bento', 'vapor', 'window', 'arcade', 'magazine', 'swiss', 'broadsheet',
-    'circuitry', 'pipes', 'waves', 'contours', 'mosaic', 'workbench', 'launchpad', 'blueprint'];
+    'backline', 'sundry', 'circuitry', 'pipes', 'waves', 'contours', 'mosaic', 'workbench', 'launchpad', 'blueprint'];
   const HEIGHTS = ['half', 'full', 'auto'];
   const ALIGNS = ['center', 'left'];
   const SIDES = ['right', 'left'];
@@ -120,11 +122,11 @@
   const OPTIONAL = ['glass', 'fluted'];                  // ... which may also do without one
   const ALWAYS_DARK = ['spotlight', 'image', 'poster', 'fluted', 'vapor', 'arcade', 'circuitry', 'blueprint'];   // light text
   const LEFT_ALIGNED = ['split', 'photo', 'cover', 'prism', 'controls', 'brutal', 'bento', 'magazine', 'swiss',
-    'contours', 'mosaic', 'workbench', 'blueprint'];
+    'backline', 'sundry', 'contours', 'mosaic', 'workbench', 'blueprint'];
   const COMMANDS = ['workbench', 'launchpad', 'blueprint'];   // a one-line code block is a command to copy
   // each family of flavors has a stylesheet of its own
   const SHEETS = ['splash-superglass.css', 'splash-neumorphic.css', 'splash-neobrutalist.css', 'splash-retro.css', 'splash-editorial.css',
-    'splash-scenes.css', 'splash-software.css'];
+    'splash-backline.css', 'splash-sundry.css', 'splash-scenes.css', 'splash-software.css'];
   const COLORS = {
     red: '#ef4444', orange: '#f97316', yellow: '#eab308', lime: '#84cc16', green: '#22c55e',
     teal: '#14b8a6', blue: '#3b82f6', indigo: '#6366f1', purple: '#a855f7', violet: '#8b5cf6',

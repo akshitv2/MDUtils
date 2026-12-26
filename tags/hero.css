@@ -267,3 +267,22 @@ html[data-theme="research"] .markdown-body .hero-title { font-weight: 400; lette
 html[data-theme="research"] .markdown-body .hero-title em { font-style: italic; }
 html[data-theme="research"] .markdown-body .hero-eyebrow { padding: 0; border-radius: 0; background: none; font-size: 1rem; font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; }
 html[data-theme="research"] .markdown-body .feature-icon { border-radius: 0; background: none; }
+
+html[data-theme="backline"] .markdown-body .hero-title { font-family: var(--font-display); font-weight: 700; letter-spacing: -.015em; }
+html[data-theme="backline"] .markdown-body .hero-eyebrow { border-radius: 3px; font-family: var(--font-display); }
+html[data-theme="backline"] .markdown-body .feature-icon { border-radius: 50%; }
+html[data-theme="backline"] .markdown-body .feature-title { font-family: var(--font-display); font-size: 1.1rem; }
+
+/* sundry: the features go through the topics' colours */
+html[data-theme="sundry"] .markdown-body .hero-title { font-family: var(--font-display); font-weight: 700; font-variant-numeric: lining-nums; }
+html[data-theme="sundry"] .markdown-body .feature { --tab: var(--topic-1); }
+html[data-theme="sundry"] .markdown-body .feature:nth-child(8n + 2) { --tab: var(--topic-3); }
+html[data-theme="sundry"] .markdown-body .feature:nth-child(8n + 3) { --tab: var(--topic-7); }
+html[data-theme="sundry"] .markdown-body .feature:nth-child(8n + 4) { --tab: var(--topic-6); }
+html[data-theme="sundry"] .markdown-body .feature:nth-child(8n + 5) { --tab: var(--topic-2); }
+html[data-theme="sundry"] .markdown-body .feature:nth-child(8n + 6) { --tab: var(--topic-9); }
+html[data-theme="sundry"] .markdown-body .feature:nth-child(8n + 7) { --tab: var(--topic-8); }
+html[data-theme="sundry"] .markdown-body .feature:nth-child(8n) { --tab: var(--topic-5); }
+html[data-theme="sundry"] .markdown-body .feature-icon { border-radius: 4px 11px 11px 4px; background: color-mix(in oklab, var(--tab) 17%, var(--surface)); }
+html[data-theme="sundry"] .markdown-body .feature-icon::after { background: color-mix(in oklab, var(--tab) 82%, var(--topic-mix)); }
+html[data-theme="sundry"] .markdown-body .feature-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }

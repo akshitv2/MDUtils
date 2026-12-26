@@ -202,3 +202,9 @@ html[data-theme="report"] .markdown-body .stat-icon { border-radius: 3px; }
 html[data-theme="research"] .markdown-body .stat-value { font-weight: 400; letter-spacing: 0; }
 html[data-theme="research"] .markdown-body .stat-change { padding: 0; border-radius: 0; background: none !important; }
 html[data-theme="research"] .markdown-body .stat-icon { border-radius: 0; }
+
+html[data-theme="backline"] .markdown-body .stat-value { font-family: var(--font-display); letter-spacing: -.01em; }
+html[data-theme="backline"] .markdown-body .stat-label { font-family: var(--font-display); letter-spacing: .02em; }
+html[data-theme="backline"] .markdown-body .stat-change { border-radius: 3px; }
+
+html[data-theme="sundry"] .markdown-body .stat-value { font-family: var(--font-display); font-variant-numeric: lining-nums; color: var(--topic-ink); }

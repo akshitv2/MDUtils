@@ -14,7 +14,7 @@ icon: sparkles
 A `<splash>` at the very start of a page spans the whole window, above the page and its
 headings: a big title, a tagline, buttons and a picture.
 
-- 30 flavors
+- 32 flavors
 - Full or half height
 - Any accent
 
@@ -64,7 +64,7 @@ below.
 
 | Attribute | Values |
 |-----------|--------|
-| `flavor` | `aurora` (default), `split`, `photo`, `cover`, `poster`, `solid`, `glass`, `spotlight`, `minimal`, `image`; the scenes `circuitry`, `pipes`, `waves`, `contours`, `mosaic`; for software docs `workbench`, `launchpad`, `blueprint`; and for the newer themes `fluted`, `prism`, `soft`, `controls`, `brutal`, `bento`, `vapor`, `window`, `arcade`, `magazine`, `swiss`, `broadsheet` |
+| `flavor` | `aurora` (default), `split`, `photo`, `cover`, `poster`, `solid`, `glass`, `spotlight`, `minimal`, `image`; the scenes `circuitry`, `pipes`, `waves`, `contours`, `mosaic`; for software docs `workbench`, `launchpad`, `blueprint`; and for the newer themes `fluted`, `prism`, `soft`, `controls`, `brutal`, `bento`, `vapor`, `window`, `arcade`, `magazine`, `swiss`, `broadsheet`, `backline`, `sundry` |
 | `height` | `half` (default: at least half the window), `full` (the whole window, with an arrow down to the page), `auto` (its content) |
 | `align` | `center` or `left` (the default for `split`, `photo`, `cover` and most of the theme flavors) |
 | `side` | `right` (default) or `left`: where the picture goes in `split`, `photo` and `brutal`, the editor in `workbench` and the tiles in `mosaic` |
@@ -386,6 +386,8 @@ their own best. Each has a full-height page in the **Splash gallery**:
 | Neobrutalist | [brutal](../splash/neobrutalist/brutal.md) (stickers and a loud title), [bento](../splash/neobrutalist/bento.md) (coloured tiles) |
 | Retro | [vapor](../splash/retro/vapor.md) (synthwave sunset), [window](../splash/retro/window.md) (a Y2K desktop), [arcade](../splash/retro/arcade.md) (a pixel title screen) |
 | Editorial | [magazine](../splash/editorial/magazine.md) (a cover), [swiss](../splash/editorial/swiss.md) (a Swiss poster), [broadsheet](../splash/editorial/broadsheet.md) (a newspaper front page) |
+| Backline | [backline](../splash/backline/amplifier.md) (a guitar amplifier, with a knob for each feature) |
+| Sundry | [sundry](../splash/sundry/notebook.md) (an open notebook, with a tab for each feature) |
 
 They are written like any other splash, with the flavor's name:
 

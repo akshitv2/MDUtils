@@ -86,6 +86,10 @@ nav:
       Magazine cover: splash/editorial/magazine.md
       Swiss poster: splash/editorial/swiss.md
       Front page: splash/editorial/broadsheet.md
+    Backline:
+      Guitar amplifier: splash/backline/amplifier.md
+    Sundry:
+      Tabbed notebook: splash/sundry/notebook.md
   Example pages:
     Status report: examples/status-report.md
     Field journal: examples/field-journal.md

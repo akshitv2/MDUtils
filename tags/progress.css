@@ -158,3 +158,13 @@ html[data-theme="research"] .markdown-body .progress { --pb-h: 7px; }
 html[data-theme="research"] .markdown-body .progress-track { border-radius: 0; }
 html[data-theme="research"] .markdown-body .progress-fill { rx: 0; ry: 0; }
 html[data-theme="research"] .markdown-body .progress-ring-fill { stroke-linecap: butt; }
+
+/* backline: a level meter, lit in segments */
+html[data-theme="backline"] .markdown-body .progress-track { border-radius: 2px; }
+html[data-theme="backline"] .markdown-body .progress-fill { rx: 0; ry: 0; }
+html[data-theme="backline"] .markdown-body .progress-bar:not(.progress-segmented) .progress-track { -webkit-mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 9px); mask: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 9px); }
+html[data-theme="backline"] .markdown-body .progress-ring-fill { stroke-linecap: butt; }
+html[data-theme="backline"] .markdown-body .progress-ring-value { font-family: var(--font-display); }
+
+html[data-theme="sundry"] .markdown-body .progress-accent { --pc: var(--topic); }
+html[data-theme="sundry"] .markdown-body .progress-ring-value { font-family: var(--font-display); font-variant-numeric: lining-nums; }

@@ -236,3 +236,8 @@ html[data-theme="research"] .markdown-body .timeline { --tl-dot: .8rem; }
 html[data-theme="research"] .markdown-body .tl-date { font-style: italic; font-weight: 400; font-size: .95rem; letter-spacing: 0; }
 html[data-theme="research"] .markdown-body .tl-title { font-weight: 700; font-size: 1.02rem; }
 html[data-theme="research"] .markdown-body .tl-status { border: 1px solid currentColor; border-radius: 0; background: none; }
+
+html[data-theme="backline"] .markdown-body .tl-title { font-family: var(--font-display); font-size: 1.1rem; }
+html[data-theme="backline"] .markdown-body .tl-status { border-radius: 2px; font-family: var(--font-display); }
+
+html[data-theme="sundry"] .markdown-body .tl-title { font-family: var(--font-display); font-size: 1.12rem; font-weight: 700; }

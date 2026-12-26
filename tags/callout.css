@@ -245,3 +245,9 @@ html[data-theme="research"] .markdown-body .callout {
 }
 html[data-theme="research"] .markdown-body .callout-head { color: var(--heading); font-weight: 700; }
 html[data-theme="research"] .markdown-body .callout-icon { width: 1.05rem; height: 1.05rem; stroke-width: 1.7; }
+
+html[data-theme="backline"] .markdown-body .callout { border: 1px solid color-mix(in srgb, var(--co) 34%, var(--border)); border-left: 4px solid var(--co); border-radius: 5px; background: color-mix(in srgb, var(--co) 8%, var(--surface)); }
+html[data-theme="backline"] .markdown-body .callout-title { font-family: var(--font-display); font-size: 1.06rem; }
+
+html[data-theme="sundry"] .markdown-body .callout { border: 0; border-radius: 4px 12px 12px 4px; background: linear-gradient(90deg, var(--co) 4px, transparent 4px), color-mix(in srgb, var(--co) 11%, var(--surface)); }
+html[data-theme="sundry"] .markdown-body .callout-title { font-family: var(--font-display); font-size: 1.08rem; }

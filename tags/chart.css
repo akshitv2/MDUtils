@@ -231,3 +231,10 @@ html[data-theme="research"][data-color-scheme="dark"] .markdown-body .chart { --
 html[data-theme="research"] .markdown-body .chart-plot { font-family: var(--font-body); font-size: 13px; }
 html[data-theme="research"] .markdown-body .chart-title { font-size: 1.02rem; font-weight: 700; }
 html[data-theme="research"] .markdown-body .chart-swatch { border-radius: 0; }
+
+html[data-theme="backline"] .markdown-body .chart { --chart-2: #d6942c; --chart-3: #7d2039; --chart-4: #1b7f66; --chart-5: #cf3a29; --chart-6: #c4506f; --chart-7: #0b7a9c; --chart-8: #7c8a90; --chart-radius: 2px; }
+html[data-theme="backline"][data-color-scheme="dark"] .markdown-body .chart { --chart-2: #e9b152; --chart-3: #cf6581; --chart-4: #74cfb0; --chart-5: #f2705c; --chart-6: #f0a0b2; --chart-7: #4fb9dc; --chart-8: #8f9c9e; }
+html[data-theme="backline"] .markdown-body .chart-title { font-family: var(--font-display); font-size: 1.12rem; }
+
+html[data-theme="sundry"] .markdown-body .chart { --chart-1: var(--topic); --chart-2: var(--topic-8); --chart-3: var(--topic-2); --chart-4: var(--topic-7); --chart-5: var(--topic-5); --chart-6: var(--topic-3); --chart-7: var(--topic-9); --chart-8: var(--topic-11); --chart-radius: 5px; }
+html[data-theme="sundry"] .markdown-body .chart-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }

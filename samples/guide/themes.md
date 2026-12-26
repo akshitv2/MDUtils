@@ -13,7 +13,7 @@ site sets it once, at the top of its `index.yaml`. Without it, readers keep the 
 
 ## Themes
 
-Eleven themes come with the viewer:
+Thirteen themes come with the viewer:
 
 - **Default**: clean and crisp.
 - **Material**: soft and rounded, after Material You.
@@ -26,6 +26,8 @@ Eleven themes come with the viewer:
 - **Report**: a plain team-wiki page, styled after Confluence, for reports.
 - **Paper**: a book page on a writing desk, in a book face with ink accents.
 - **Research**: a typeset research paper, after LaTeX, with an abstract and numbered sections.
+- **Backline**: a guitar amplifier, with a brushed panel, knobs, lamps and grille cloth.
+- **Sundry**: a tabbed notebook, with a colour for each topic of the site.
 
 To see them at work:
 
@@ -35,8 +37,9 @@ To see them at work:
   [research paper](../examples/research-paper.md) in Research;
 - the **Splash gallery** has opening screens made for [Glass](../splash/glass/frosted.md),
   [SuperGlass](../splash/superglass/fluted.md), [Neumorphic](../splash/neumorphic/soft.md),
-  [Neobrutalist](../splash/neobrutalist/brutal.md), [Retro](../splash/retro/vapor.md) and
-  [Editorial](../splash/editorial/magazine.md).
+  [Neobrutalist](../splash/neobrutalist/brutal.md), [Retro](../splash/retro/vapor.md),
+  [Editorial](../splash/editorial/magazine.md), [Backline](../splash/backline/amplifier.md) and
+  [Sundry](../splash/sundry/notebook.md).
 
 Each also has a dark version, switched with the moon button.
 

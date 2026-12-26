@@ -168,5 +168,33 @@
         black: 'Black',
       },
     },
+    // a guitar amplifier: brushed panel, black vinyl, grille cloth, knobs; the accents are
+    // guitar finishes (themes/backline.css)
+    backline: {
+      label: 'Backline',
+      accent: 'sonic',
+      accents: {
+        sonic: 'Sonic blue',
+        surf: 'Surf green',
+        fiesta: 'Fiesta red',
+        butterscotch: 'Butterscotch',
+        shell: 'Shell pink',
+        burgundy: 'Burgundy',
+      },
+    },
+    // a tabbed notebook for a site about many things: each top-level entry of the index has
+    // a colour, which its pages take (themes/sundry.css)
+    sundry: {
+      label: 'Sundry',
+      accent: 'indigo',
+      accents: {
+        indigo: 'Indigo',
+        teal: 'Teal',
+        tomato: 'Tomato',
+        marigold: 'Marigold',
+        plum: 'Plum',
+        slate: 'Slate',
+      },
+    },
   });
 })();

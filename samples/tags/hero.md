@@ -51,7 +51,7 @@ Set `search: true` in `index.yaml` and press <kbd>Ctrl</kbd> <kbd>K</kbd>.
 
 <features columns="3">
 <feature icon="zap" title="Fast">Pages are plain files: nothing to build, nothing to wait for.</feature>
-<feature icon="palette" title="Themed">Eleven themes, each in light and dark, with accent colours.</feature>
+<feature icon="palette" title="Themed">Thirteen themes, each in light and dark, with accent colours.</feature>
 <feature icon="search" title="Searchable" href="../guide/search.md">Find any page, any section, as you type.</feature>
 <feature icon="chart-column" title="Charts" href="charts.md">Bars, lines and pies from a table in the page.</feature>
 <feature icon="shield-check" title="Private">Nothing is sent anywhere; embedded videos wait for a click.</feature>

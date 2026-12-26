@@ -24,7 +24,7 @@ this guide is the reference.
     - landing pages: splash, hero, features;
     - other: embed (videos, maps, designs), search-box.
   - Search across the website (off until `search: true`, §4).
-  - Eleven themes with accent colours, light/dark mode.
+  - Thirteen themes with accent colours, light/dark mode.
   - A headings column, the "scroll spy".
   - A reading-progress bar.
   - Section links that survive a refresh.
@@ -61,7 +61,7 @@ this guide is the reference.
 | `?file=docs/guide.md` | show one document (relative to `index.html`, or a full URL) |
 | `?site=docs/index.yaml` | show a website (relative, or a full URL; the server must allow CORS) |
 | `?page=guide/install.md` | which page of the website, relative to the index file |
-| `?theme=default` (or `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research`) | theme; `<name>-dark`, e.g. `retro-dark`, opens it in dark mode |
+| `?theme=default` (or `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research`, `backline`, `sundry`) | theme; `<name>-dark`, e.g. `retro-dark`, opens it in dark mode |
 | `?accent=violet` | accent colour (one the theme has, see §3) |
 | `#section-id` | open scrolled to that heading (ids: §4) |
 
@@ -193,6 +193,34 @@ this guide is the reference.
   - Tables have booktabs rules; code is a listing between two rules.
   - Dark mode: a PDF reader's night mode. Prints without the sheet and navigation.
   - Accents (the link colour): `blue` (default), `crimson`, `green`, `purple`, `teal`, `black`.
+- **`backline` theme.** The front of a guitar amplifier, for personal notes, music and
+  hobby sites. A brushed-aluminium page, a black vinyl header with white piping, headings
+  and labels in a narrow technical sans (DIN/Bahnschrift).
+  - Six strings, thin to thick, run under the title; `---` draws them too.
+  - A lit lamp marks the current page and the section being read.
+  - Code sits on a black panel in both modes, with close lines, so guitar tablature in a
+    ```` ```text ```` block joins up.
+  - Steps are knobs, `<choices>` a selector switch, `<progress>` a segmented level meter,
+    quotes have an edge of grille cloth.
+  - Dark mode: the black-panel amp, near-black with warm white lettering.
+  - Accents (guitar finishes): `sonic` (default, blue), `surf` (green), `fiesta` (red),
+    `butterscotch`, `shell` (pink), `burgundy`.
+  - Its splash flavor: `backline`.
+- **`sundry` theme.** A tabbed notebook, for a personal site or knowledge base whose pages
+  cover many different things. The page is a white sheet; headings are in a soft humanist
+  face, "On this page" in handwriting.
+  - Each entry at the top level of `index.yaml` (a page or a section) gets one of twelve
+    colours, in order, shown as an index tab in the page panel. A page takes the colour of
+    the entry it is in: its ribbon, the flags beside its `##` sections, list marks, table
+    heads, quotes, steps and default progress bars. Nothing to set; the order of the index
+    decides. After twelve entries the colours start again.
+  - Links and buttons keep the accent in every topic. Without a website, the topic's colour
+    is the accent.
+  - Cards and features go through the colours; `<choices>` are dividers; `---` draws five
+    coloured dots.
+  - Dark mode: a charcoal sheet with lighter shades of the colours.
+  - Accents (the cover): `indigo` (default), `teal`, `tomato`, `marigold`, `plum`, `slate`.
+  - Its splash flavor: `sundry`.
 - **Remembered choices.** The reader's own theme, accent and dark-mode picks are
   remembered in their browser. A page never forces dark mode.
   - On a website with `change-theme: true`, a reader's pick replaces the `theme` and
@@ -243,7 +271,7 @@ toc: left
 | Key | Values | Effect |
 |---|---|---|
 | `icon` | a [Lucide](https://lucide.dev/icons) name: `book-open`, `rocket`, `chef-hat` (`Book Open`/`bookOpen` also work) | replaces the "M" in the header. An unknown name or no network keeps the "M". |
-| `theme` | `default`, `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research` | the theme for this document |
+| `theme` | `default`, `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research`, `backline`, `sundry` | the theme for this document |
 | `accent` | an accent of that theme | the accent for this document |
 | `toc` | `right` (default), `left` | side of the "On this page" column |
 | `change-theme` | `true`, `false` (default) | shows the header's palette button so readers can change the theme and accent; set it once in `index.yaml` for a site |
@@ -760,7 +788,7 @@ A sentence or two of intro.
   | `<cards>` | a row of feature cards |
   | `![background](img.jpg)` or `![background](#1e1b4b)` | the background picture or colour |
 
-- **`flavor`:** 30 looks, listed below by group. Every flavor works in every theme and takes
+- **`flavor`:** 32 looks, listed below by group. Every flavor works in every theme and takes
   its accent (or `color="..."`). How to read the tables:
   - **Text** is where the text sits by default; `align=` changes it.
   - **Tone:** *follows* means light or dark with the page; *dark* means always dark, with
@@ -828,6 +856,8 @@ A sentence or two of intro.
   | `magazine` | Editorial | a magazine cover: the title as masthead (1–2 words), the tagline as cover story, features as numbered cover lines | left | follows | tall, beside the text, with a roundel (else a big outlined numeral) |
   | `swiss` | Editorial | a Swiss poster: a huge tight grotesk title, an accent disc, black bars, an arrow, lots of space | left | follows | right column, black and white |
   | `broadsheet` | Editorial | a newspaper front page: a blackletter masthead, pills as the dateline, the tagline as headline, paragraphs in ruled columns with a drop cap (write 2–3), features in a row at the bottom | centre | follows | in halftone |
+  | `backline` | Backline | a guitar amplifier as wide as the window: the text on woven grille cloth inside white piping, a speaker showing through on the right, and a control panel along the bottom with **one knob per feature**, a jack and a red lamp. The knobs turn to their settings as the page opens; the second is on full. `*emphasis*` is slanted with a tail under it | left | follows | in the middle of the speaker |
+  | `sundry` | Sundry | an open notebook as wide as the window: a dotted sheet on a cover in the accent's colour, **the features as coloured index tabs** along its edge, which slide out as the page opens (along the lower edge on phones). The tagline is handwritten, `*emphasis*` is marked with a highlighter | left | follows | taped in beside the text |
 
 - **Example: a framework's home page.**
 
@@ -864,7 +894,8 @@ A sentence or two of intro.
   - `height`: `half` (default), `full` (whole window, with a scroll-down arrow) or
     `auto`.
   - `align`: `center` or `left` (default `left` for split, photo, cover, prism,
-    controls, brutal, bento, magazine, swiss, contours, mosaic, workbench and blueprint).
+    controls, brutal, bento, magazine, swiss, backline, sundry, contours, mosaic,
+    workbench and blueprint).
   - `side`: `right` (default) or `left`, for split, photo, brutal, workbench and mosaic.
   - `text`: `auto`, `light` or `dark`, for cover.
   - `color`: a colour name or `#hex` for this splash's accent.
@@ -899,6 +930,8 @@ sequenceDiagram
   - Report: white boxes, softly raised, tinted by kind; grey arrows.
   - Paper: sketched by hand.
   - Research: thin black outlines, barely tinted, straight arrows, like a TikZ figure.
+  - Backline: a wiring diagram: firmly outlined panels, arrows with square turns.
+  - Sundry: soft rounded shapes in the topics' colours, no shadows.
 
   Boxes are coloured by flowchart shape, so pick shapes by meaning: `[..]` a step,
   `{..}` a decision, `([..])` the start or end, `[(..)]` a data store, `[/../]` an
@@ -973,7 +1006,10 @@ sequenceDiagram
     `prism`; Neumorphic `soft` (a small icon) or `controls`; Neobrutalist `brutal`
     (a bold flat drawing) or `bento`; Retro `vapor`, `window` or `arcade`; Editorial
     `magazine` (a tall picture), `swiss` or `broadsheet` (a wide picture and 2–3
-    paragraphs).
+    paragraphs); Backline
+    `backline` (3–5 features of one or two words each, as they label the knobs);
+    Sundry `sundry` (3–7 features of one or two words each, the notebook's index tabs, and an
+    optional picture with a transparent background).
 - Prefer tables for comparisons of more than 4 items, and cards for 2–4. Always give
   code blocks a language. Keep paragraphs short, because the column is ~760px (wider on big screens).
 - Images: SVG or optimised PNG/JPG next to the `.md`, referenced relatively, with alt

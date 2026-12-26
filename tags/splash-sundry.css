@@ -1,0 +1,285 @@
+/*
+ * tags/splash-sundry.css: the <splash> flavor made for the Sundry theme (tags/splash.js; the
+ * parts are described in tags/splash.css). It works in every theme.
+ *
+ *   sundry   an open notebook, as wide as the window, for a site about many things: the
+ *            cover in the accent's colour around a dotted sheet that holds the text, with
+ *            the features as coloured index tabs along its edge. They slide out from behind
+ *            the sheet when the page opens. A picture is taped in beside the text; the
+ *            tagline is handwritten; *emphasis* is marked with a highlighter.
+ *
+ * .splash is the cover. .splash-main is a grid: the text, the picture, and .splash-features
+ * (the tabs) in the last column, outside the sheet, which is .splash-main::before. Rows 2 to
+ * 9 hold the parts in their order; rows 1 and 10 share the free height.
+ */
+
+.splash-sundry {
+  --su-display: ui-rounded, "SF Pro Rounded", Nunito, Candara, "Trebuchet MS", system-ui, sans-serif;
+  --su-hand: "Ink Free", "Bradley Hand", "Segoe Print", "Comic Neue", cursive;
+  --su-cover: color-mix(in oklab, var(--splash-accent) 84%, #14151f);
+  --su-sheet: #ffffff;
+  --su-under: #e4e6ee;             /* the sheets below it */
+  --su-dot: rgb(40 44 70 / .17);
+  --su-marker: color-mix(in oklab, #ffd84d 82%, transparent);
+  --su-tape: rgb(255 226 130 / .8);
+  --su-tabs: 9.5rem;
+
+  --splash-title: #191b27;
+  --heading: #191b27;
+  --text: #2a2c38;
+  --lead: #4a4d5f;
+  --muted: #626577;
+  --border: #d3d6e0;
+  --surface: #ffffff;
+
+  padding: clamp(1.4rem, 4.5vh, 3rem) clamp(1rem, 3.5vw, 3.25rem);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / .2) 0 clamp(.5rem, 1.6vw, 1.5rem), transparent clamp(.5rem, 1.6vw, 1.5rem)),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / .028) 0 2px, transparent 2px 5px),
+    var(--su-cover);
+  color: var(--lead);
+}
+html[data-color-scheme="dark"] .splash-sundry {
+  --su-cover: color-mix(in oklab, var(--splash-accent) 34%, #14151b);
+  --su-sheet: #22242c;
+  --su-under: #181a20;
+  --su-dot: rgb(220 224 255 / .13);
+  --su-marker: rgb(255 208 60 / .3);
+  --su-tape: rgb(255 226 130 / .42);
+
+  --splash-title: #f6f6f9;
+  --heading: #f6f6f9;
+  --text: #dcdee6;
+  --lead: #c0c3cf;
+  --muted: #a0a4b3;
+  --border: #434754;
+  --surface: #2b2e38;
+}
+.splash-host > .splash-sundry { border-bottom-color: transparent; }
+.splash-sundry.splash-full { padding-bottom: 4.6rem; }
+.splash-sundry .splash-decor { display: none; }
+
+.splash-sundry .splash-inner {
+  container-type: inline-size;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  max-width: 92rem;
+}
+
+/* ------------------------------------------------------------------ the sheet */
+
+.splash-sundry .splash-main {
+  --su-side: clamp(1.4rem, 6cqw, 6rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: var(--su-side) minmax(0, 1.35fr) minmax(0, .75fr) calc(var(--su-side) * .7) var(--su-tabs);
+  grid-template-rows: minmax(2.75rem, 1fr) repeat(8, auto) minmax(2.75rem, 1fr);
+}
+.splash-sundry .splash-main:not(:has(> .splash-features)) { --su-tabs: 0px; }
+.splash-sundry .splash-main > * { grid-column: 2; grid-row: var(--su-row, auto); justify-self: start; }
+.splash-sundry .splash-main:not(:has(> .splash-media)) > :not(.splash-features) { grid-column: 2 / 4; }
+.splash-sundry .splash-main > :nth-child(1) { --su-row: 2; }
+.splash-sundry .splash-main > :nth-child(2) { --su-row: 3; }
+.splash-sundry .splash-main > :nth-child(3) { --su-row: 4; }
+.splash-sundry .splash-main > :nth-child(4) { --su-row: 5; }
+.splash-sundry .splash-main > :nth-child(5) { --su-row: 6; }
+.splash-sundry .splash-main > :nth-child(6) { --su-row: 7; }
+.splash-sundry .splash-main > :nth-child(7) { --su-row: 8; }
+.splash-sundry .splash-main > :nth-child(8) { --su-row: 9; }
+.splash-sundry .splash-main::before {
+  content: "";
+  position: absolute;
+  grid-area: 1 / 1 / 11 / 5;
+  inset: 0;
+  z-index: -1;
+  border-radius: 5px 16px 16px 5px;
+  background:
+    linear-gradient(90deg, rgb(20 22 40 / .12), transparent 1.6rem),   /* the fold */
+    radial-gradient(circle, var(--su-dot) 1.1px, transparent 1.5px) 12px 12px / 24px 24px,
+    var(--su-sheet);
+  box-shadow: 0 5px 0 -1px var(--su-under), 0 6px 0 -1px rgb(0 0 0 / .16), 0 10px 0 -3px var(--su-under), 0 11px 0 -3px rgb(0 0 0 / .16), 0 26px 44px -18px rgb(0 0 0 / .5);
+}
+
+/* ------------------------------------------------------------------ the index tabs */
+
+.markdown-body .splash.splash-sundry .splash-features {
+  grid-area: 1 / 5 / 11 / 6;
+  z-index: -2;                     /* they come out from behind the sheet */
+  justify-self: stretch;
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: .55rem;
+  max-width: none;
+  margin: 0;
+  padding: clamp(1.75rem, 4cqw, 3.25rem) 0 1.5rem;
+}
+.markdown-body .splash.splash-sundry .splash-features > li {
+  --su-tab: #8f94f2;
+  display: block;
+  margin: 0 0 0 -1.25rem;
+  padding: .72rem .9rem .72rem 2.2rem;
+  border: 0;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / .3) 1.25rem, transparent 1.75rem), var(--su-tab);
+  color: #1b1c28;
+  font-family: var(--su-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  text-transform: none;
+  box-shadow: 0 2px 5px rgb(0 0 0 / .22);
+  transform: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: sundry-tab .55s cubic-bezier(.2, .9, .3, 1.15) .45s backwards;
+}
+.markdown-body .splash.splash-sundry .splash-features > li::before { content: none; }
+.markdown-body .splash.splash-sundry .splash-features > li:nth-child(8n + 1) { --su-tab: #ff9d80; }
+.markdown-body .splash.splash-sundry .splash-features > li:nth-child(8n + 2) { --su-tab: #f7cf57; animation-delay: .53s; }
+.markdown-body .splash.splash-sundry .splash-features > li:nth-child(8n + 3) { --su-tab: #72d3bf; animation-delay: .61s; }
+.markdown-body .splash.splash-sundry .splash-features > li:nth-child(8n + 4) { --su-tab: #f59cc6; animation-delay: .69s; }
+.markdown-body .splash.splash-sundry .splash-features > li:nth-child(8n + 5) { --su-tab: #89c5f2; animation-delay: .77s; }
+.markdown-body .splash.splash-sundry .splash-features > li:nth-child(8n + 6) { --su-tab: #a9d67f; animation-delay: .85s; }
+.markdown-body .splash.splash-sundry .splash-features > li:nth-child(8n + 7) { --su-tab: #c8a6f0; animation-delay: .93s; }
+@keyframes sundry-tab { from { transform: translateX(-85%); } }
+
+/* ------------------------------------------------------------------ the text */
+
+.markdown-body .splash.splash-sundry .splash-title {
+  margin-bottom: .3em;
+  background: none;
+  color: var(--splash-title);
+  filter: none;
+  font-family: var(--su-display);
+  font-size: clamp(2.8rem, 1.2rem + 6cqw, 6.2rem);
+  font-style: normal;
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1;
+  text-shadow: none;
+  text-transform: none;
+}
+.markdown-body .splash.splash-sundry .splash-title em {   /* a highlighter, not quite straight */
+  margin: 0 -.1em;
+  padding: 0 .1em;
+  border: 0;
+  border-radius: .12em .3em .1em .26em;
+  background: linear-gradient(177.5deg, transparent 50%, var(--su-marker) 52% 90%, transparent 92%);
+  box-shadow: none;
+  color: inherit;
+  transform: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.splash-sundry .splash-tagline {
+  max-width: 36rem;
+  color: color-mix(in oklab, var(--splash-accent) 62%, var(--splash-title));
+  font-family: var(--su-hand);
+  font-size: clamp(1.4rem, 1.1rem + 1.3cqw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.splash-sundry .splash-text { max-width: 34rem; }
+.splash-sundry .splash-badge .pill { box-shadow: none; }
+.splash-sundry .splash-actions { margin-top: 1.1rem; }
+.markdown-body .splash.splash-sundry a.splash-button { border-radius: 11px; }
+.markdown-body .splash.splash-sundry a.splash-button-secondary { border-color: var(--border); background: var(--surface); color: var(--heading); }
+
+/* the picture, taped in */
+.splash-sundry .splash-media {
+  position: relative;
+  padding: clamp(1rem, 2.4cqw, 2rem);
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--splash-accent) 9%, var(--su-sheet));
+  box-shadow: 0 1px 2px rgb(0 0 0 / .16), 0 14px 26px -14px rgb(0 0 0 / .4);
+  rotate: 2.5deg;
+}
+.splash-sundry .splash-main > .splash-media { grid-area: 1 / 3 / 11 / 4; place-self: center end; margin: 0; }
+.splash-sundry .splash-media::before {
+  content: "";
+  position: absolute;
+  top: -.75rem;
+  left: 50%;
+  width: 6rem;
+  height: 1.55rem;
+  background: var(--su-tape);
+  box-shadow: 0 1px 1px rgb(0 0 0 / .08);
+  transform: translateX(-50%) rotate(-4deg);
+}
+.markdown-body .splash-sundry .splash-media img { max-width: 100%; max-height: clamp(9rem, 22cqw, 16rem); }
+
+/* cards: loose sheets on the cover */
+.splash-sundry .splash-extra { margin-top: 2.25rem; }
+.markdown-body .splash.splash-sundry .splash-extra .card { border-color: transparent; background: var(--su-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+.splash-sundry .splash-scroll { bottom: .8rem; border-color: rgb(255 255 255 / .5); background: rgb(0 0 0 / .18); color: #ffffff; }
+.splash-sundry .splash-scroll:hover { border-color: #ffffff; color: #ffffff; }
+
+/* ------------------------------------------------------------------ centred */
+
+/* the picture above the text */
+.splash-sundry.splash-center .splash-main { grid-template-columns: var(--su-side) minmax(0, 1fr) 0 var(--su-side) var(--su-tabs); }
+.splash-sundry.splash-center .splash-main > * { justify-self: center; }
+.splash-sundry.splash-center .splash-main > .splash-media { grid-column: 2; grid-row: var(--su-row, auto); margin-bottom: 1.6rem; }
+.markdown-body .splash-sundry.splash-center .splash-media img { max-height: 7.5rem; }
+.markdown-body .splash.splash-sundry.splash-center .splash-features { justify-self: stretch; }
+
+/* ------------------------------------------------------------------ inside a page, and narrow screens */
+
+.content .splash-sundry { padding: 1.4rem 1.2rem 1.6rem; border-color: transparent; border-radius: 6px 16px 16px 6px; }
+
+/* one column: the picture above the text, the tabs along the sheet's lower edge */
+@container (max-width: 46rem) {
+  .splash-sundry .splash-main,
+  .splash-sundry.splash-center .splash-main { grid-template-columns: var(--su-side) minmax(0, 1fr) 0 var(--su-side) 0; grid-template-rows: minmax(2rem, 1fr) repeat(8, auto) minmax(2rem, 1fr) auto; }
+  .splash-sundry .splash-main > .splash-media { grid-column: 2; grid-row: var(--su-row, auto); justify-self: start; margin: .5rem 0 1.5rem; }
+  .splash-sundry.splash-center .splash-main > .splash-media { justify-self: center; }
+  .markdown-body .splash-sundry .splash-media img { max-height: 6.5rem; }
+  .markdown-body .splash.splash-sundry .splash-features {
+    grid-area: 11 / 1 / 12 / 6;
+    flex-flow: row wrap;
+    gap: 0 .4rem;
+    padding: 0 .9rem .35rem;
+  }
+  .markdown-body .splash.splash-sundry .splash-features > li {
+    flex: 1 1 auto;
+    margin: -.5rem 0 0;
+    padding: 1.35rem .7rem .6rem;
+    border-radius: 0 0 10px 10px;
+    background: linear-gradient(180deg, rgb(0 0 0 / .3) .5rem, transparent 1.1rem), var(--su-tab);
+    font-size: .95rem;
+    text-align: center;
+    animation-name: sundry-tab-down;
+  }
+  /* a second row comes out from behind the first */
+  .markdown-body .splash.splash-sundry .splash-features > li:nth-child(1) { z-index: 8; }
+  .markdown-body .splash.splash-sundry .splash-features > li:nth-child(2) { z-index: 7; }
+  .markdown-body .splash.splash-sundry .splash-features > li:nth-child(3) { z-index: 6; }
+  .markdown-body .splash.splash-sundry .splash-features > li:nth-child(4) { z-index: 5; }
+  .markdown-body .splash.splash-sundry .splash-features > li:nth-child(5) { z-index: 4; }
+  .markdown-body .splash.splash-sundry .splash-features > li:nth-child(6) { z-index: 3; }
+  .markdown-body .splash.splash-sundry .splash-features > li:nth-child(7) { z-index: 2; }
+  .markdown-body .splash.splash-sundry .splash-features > li:nth-child(8) { z-index: 1; }
+}
+@container (max-width: 30rem) {
+  .markdown-body .splash.splash-sundry .splash-features { column-gap: .3rem; padding: 0 .5rem .35rem; }
+  .markdown-body .splash.splash-sundry .splash-features > li { padding-right: .5rem; padding-left: .5rem; font-size: .88rem; }
+}
+@keyframes sundry-tab-down { from { transform: translateY(-90%); } }
+@media (max-width: 600px) {
+  .splash-sundry { padding: 1rem .8rem 1.25rem 1.1rem; }
+  .splash-sundry.splash-full { padding-bottom: 4.2rem; }
+}
+
+@media print {
+  .splash-sundry .splash-main { display: block; }
+  .splash-sundry .splash-main::before { display: none; }
+}

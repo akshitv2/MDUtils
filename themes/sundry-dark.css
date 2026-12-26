@@ -1,0 +1,71 @@
+/*
+ * Sundry theme, dark: the same notebook in the evening. Its light counterpart is sundry.css.
+ *
+ * It builds on the light file (imported below: the topics' colours, the sheet and every
+ * rule) and changes the palette: a dim desk tinted by the cover, a charcoal sheet, and
+ * lighter shades of the twelve colours.
+ */
+
+@import url("sundry.css");
+
+:root {
+  color-scheme: dark;
+
+  --bg: color-mix(in oklab, var(--accent) 5%, #14151a);
+  --surface: #1f2128;
+  --hover: #2a2d36;
+  --text: #d9dbe3;
+  --heading: #f4f4f7;
+  --lead: #b6b9c6;
+  --muted: #9599a9;
+  --border: #353945;
+  --code-bg: #2c2f39;
+  --code-text: #dfe1ea;
+  --code-block-bg: #191b21;
+  --code-block-text: #dfe1ea;
+  --success: #93cc6c;
+  --error: #f58f73;
+  --tok-comment: #8b8fa0;
+  --tok-keyword: #c3a8f5;
+  --tok-string: #9bd08a;
+  --tok-number: #f0b26c;
+  --tok-function: #7cbcec;
+  --tok-type: #6fd0c2;
+  --tok-meta: #a9adf8;
+  --tok-property: #ee9cc0;
+  --tok-tag: #f593a3;
+  --tok-operator: #b2b6c4;
+  --tok-punctuation: #9599a9;
+  --tok-inserted: #9bd08a;
+  --tok-inserted-bg: rgb(120 200 100 / .14);
+  --tok-deleted: #f7a390;
+  --tok-deleted-bg: rgb(240 110 80 / .15);
+
+  --shadow: 0 1px 2px rgb(0 0 0 / .4);
+  --sheet-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 18px 40px -20px rgb(0 0 0 / .7);
+  --drawer-shadow: 0 14px 36px rgb(0 0 0 / .55);
+  --backdrop: rgb(0 0 0 / .55);
+
+  --topic-1: #a3a7fa; --topic-2: #5fcfbf; --topic-3: #f58f73; --topic-4: #93cc6c;
+  --topic-5: #7cbcec; --topic-6: #f3a65a; --topic-7: #ee8fbd; --topic-8: #e2bf4d;
+  --topic-9: #c39bec; --topic-10: #7cc79c; --topic-11: #a3bccf; --topic-12: #f593a3;
+  --topic-mix: #ffffff;
+
+  --accent: #9fa4f8;
+  --accent-hover: #b9bdfb;
+  --accent-text: #afb3fa;
+  --accent-strong: #afb3fa;
+  --accent-soft: rgb(159 164 248 / .16);
+  --on-accent: #14163d;
+}
+
+[data-accent="indigo"]   { --accent: #9fa4f8; --accent-hover: #b9bdfb; --accent-text: #afb3fa; --accent-strong: #afb3fa; --accent-soft: rgb(159 164 248 / .16); --on-accent: #14163d; }
+[data-accent="teal"]     { --accent: #5ccab9; --accent-hover: #83d8ca; --accent-text: #78d4c5; --accent-strong: #78d4c5; --accent-soft: rgb(92 202 185 / .16); --on-accent: #04241f; }
+[data-accent="tomato"]   { --accent: #f48c70; --accent-hover: #f7a78f; --accent-text: #f69c83; --accent-strong: #f69c83; --accent-soft: rgb(244 140 112 / .16); --on-accent: #2f0d04; }
+[data-accent="marigold"] { --accent: #edbf55; --accent-hover: #f3cf7d; --accent-text: #f0c768; --accent-strong: #f0c768; --accent-soft: rgb(237 191 85 / .16); --on-accent: #241900; }
+[data-accent="plum"]     { --accent: #d59bdc; --accent-hover: #e1b5e6; --accent-text: #dba8e1; --accent-strong: #dba8e1; --accent-soft: rgb(213 155 220 / .16); --on-accent: #2b0c30; }
+[data-accent="slate"]    { --accent: #a9b7cb; --accent-hover: #c0cbda; --accent-text: #b5c1d3; --accent-strong: #b5c1d3; --accent-soft: rgb(169 183 203 / .16); --on-accent: #111822; }
+
+/* dark theme: the button offers light mode */
+.icon-sun { display: block; }
+.icon-moon { display: none; }
