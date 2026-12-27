@@ -28,7 +28,8 @@
  *   text        light or dark: the text's colour on that background. Without it, the
  *               background's own brightness decides
  *   transition  how the slide comes in, and leaves again on the way back: slide (default),
- *               fade, wipe, page-turn, flip, dissolve, datamosh or none
+ *               fade, wipe, vertical-wipe, clean-wipe, page-turn, vertical-page-turn, flip,
+ *               middle-flip, cube-turn, unreveal, bounce, dissolve, datamosh or none
  *               (js/slide-transitions.js).
  *               Readers who ask for reduced motion get none
  *
@@ -295,11 +296,17 @@
     setTone(slide, values.length ? values.reduce((a, b) => a + b, 0) / values.length > 0.18 : null);
   }
 
-  // The colour of the back of a slide's page, when it turns: the slide's own, else that of
-  // the theme's page behind it.
+  // The colour of a slide's page, for its back or when it turns: the slide's own, else that
+  // of the theme's page behind it (--slides-paper, where the theme draws that some other way
+  // than with a background colour).
   function paperOf(slide) {
     const own = getComputedStyle(slide).backgroundColor;
     if (paint(own)[3] > 250) return own;
+    const drawn = getComputedStyle(root).getPropertyValue('--slides-paper').trim();
+    if (drawn) {
+      const [r, g, b] = paint(drawn);
+      return `rgb(${r} ${g} ${b})`;
+    }
     const behind = [];
     for (let el = slide.parentElement; el; el = el.parentElement) behind.unshift(getComputedStyle(el).backgroundColor);
     return behind.reduce((under, color) => {
@@ -518,11 +525,11 @@
       viewOf(to).scrollTop = 0;
       from.querySelectorAll('video, audio').forEach((m) => m.pause());
       const forward = i > deck.index;
-      const [early, late] = forward ? [from, to] : [to, from];
+      const late = forward ? to : from;
       const name = animate && !reduced() ? late.dataset.transition : 'none';
       if (name !== 'none') {
         endMove = transitions.play(name, {
-          stage: deck.stage, from, to, forward, paper: paperOf(early),
+          stage: deck.stage, from, to, forward, paperOf,
           done() { endMove = null; fitNeighbours(); },
         });
       }

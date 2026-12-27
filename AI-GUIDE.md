@@ -328,8 +328,17 @@ One line about it.
     - `slide` (default): pushes in from the side, 0.35s.
     - `fade`: one fades into the other, 0.45s.
     - `wipe`: a soft edge moves across from the right, the new slide behind it, 0.6s.
+    - `vertical-wipe`: the same, upwards from the bottom, 0.6s.
+    - `clean-wipe`: stripes (white in light mode, black in dark mode) wipe the page empty,
+      then move on and the new slide is there, 1.1s.
     - `page-turn`: the old page folds over from its lower right corner, like a book's, 0.85s.
+    - `vertical-page-turn`: the same, folding up to the top edge, like a notepad's, 0.85s.
     - `flip`: the old page swings up round its top edge, like a wall calendar's, 0.75s.
+    - `middle-flip`: the page turns over round its middle, the new slide on its back, 0.8s.
+    - `cube-turn`: the slides are two sides of a cube that makes a quarter turn, 0.85s.
+    - `unreveal`: the old slide closes to a circle that shrinks away, 0.75s.
+    - `bounce`: the new slide drops in from above and bounces as it lands (going back, it
+      comes up from below), 1s.
     - `dissolve`: fine grains of the new slide come through at random, 0.7s.
     - `datamosh`: a glitch, like a video that lost its keyframe: blocks of the old slide are
       dragged and smeared, the new one breaks through, then it snaps clean, 1.15s.
@@ -343,7 +352,7 @@ One line about it.
   chart, diagram or table. If a slide needs `fit` to shrink it, split it in two. Use
   `align="center"` for the title, section and closing slides, and a `background` on those
   only. Keep one transition for the deck, and at most one or two slides with a loud one
-  (`datamosh`, `page-turn`, `flip`). In `index.yaml`, `slideshow: true` would turn **every**
+  (`datamosh`, `cube-turn`, `bounce`, `clean-wipe`, a page turn or a flip). In `index.yaml`, `slideshow: true` would turn **every**
   page into slides: set it on the page.
 
 ## 5. Websites (`index.yaml`)

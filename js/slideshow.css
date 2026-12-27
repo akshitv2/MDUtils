@@ -13,13 +13,16 @@
  *       > .slide-frame        the content's size on screen
  *         > .slide-body       the content, laid out at --slide-w and scaled by --slide-scale
  *           .slide-box        on such a slide: what has a background of its own
- *   > .slide-fold, .slide-mosh  what a page turn, a flip and a datamosh add
- *                             while they run (js/slide-transitions.js; .slides[data-moving] names it)
+ *   > .slide-fold, .slide-mosh, .slide-stripes, .slide-room  what some transitions add
+ *                             while they run (js/slide-transitions.js; .slides[data-moving] names it);
+ *                             on a slide, .slide-sheet and .slide-shade
  * .slide-bar                  previous, "3 / 12", next, full screen
  *
  * A theme can set, on html:
  *   --slides-gap      room round the stage (themes whose page is a sheet or a card)
  *   --slides-inset    room inside the theme's page, round the slides (a window's frame)
+ *   --slides-paper    the page's colour, if it is not the background-color of #doc or what is
+ *                     behind it: slides that fold or turn show it
  *
  * This stylesheet comes before the theme's, so rules that must win over it repeat a class.
  */
@@ -100,13 +103,37 @@
   /* the other transitions: both slides in place, each showing in its own part of the stage */
   .slide.is-changing { transform: none; visibility: visible; }
   /* ... or adding up to one picture, with no dip in the middle of a fade */
-  .slides:is([data-moving="fade"], [data-moving="wipe"], [data-moving="dissolve"], [data-moving="datamosh"]) { isolation: isolate; }
-  .slides:is([data-moving="fade"], [data-moving="wipe"], [data-moving="dissolve"], [data-moving="datamosh"]) > .is-changing { mix-blend-mode: plus-lighter; }
+  .slides:is([data-moving="fade"], [data-moving="wipe"], [data-moving="vertical-wipe"], [data-moving="unreveal"], [data-moving="dissolve"], [data-moving="datamosh"]) { isolation: isolate; }
+  .slides:is([data-moving="fade"], [data-moving="wipe"], [data-moving="vertical-wipe"], [data-moving="unreveal"], [data-moving="dissolve"], [data-moving="datamosh"]) > .is-changing { mix-blend-mode: plus-lighter; }
 
   .slide-fold,
   .slide-fold :is(.slide-fold-shade, .slide-fold-lift, .slide-fold-back) { position: absolute; inset: 0; pointer-events: none; }
   .slide-fold-lift { filter: drop-shadow(-4px 2px 14px rgb(0 0 0 / .32)); }
   .slide-mosh { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /* clean-wipe: white by day, black by night. The shade at both ends shows them on a page of
+     the same colour. */
+  .slide-stripes { --stripe: #fff; --stripe-edge: rgb(0 0 0 / .16); position: absolute; inset: 0; pointer-events: none; }
+  :root[data-color-scheme="dark"] .slide-stripes { --stripe: #000; --stripe-edge: rgb(255 255 255 / .2); }
+  .slide-stripes > i { position: absolute; inset-inline: 0; background: var(--stripe); }
+  .slide-stripes > i::before,
+  .slide-stripes > i::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    width: 24px;
+    background: linear-gradient(270deg, var(--stripe-edge), transparent);
+  }
+  .slide-stripes > i::after { right: auto; left: 100%; background: linear-gradient(90deg, var(--stripe-edge), transparent); }
+
+  /* middle-flip and cube-turn: the dark behind them, a slide's own sheet, the shade on it */
+  .slide-room, .slide-sheet, .slide-shade { position: absolute; inset: 0; pointer-events: none; }
+  .slide-room { background: rgb(0 0 0 / .5); }
+  .slide-sheet { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5), 0 0 40px rgb(0 0 0 / .35); }
+  :root[data-color-scheme="dark"] .slide-sheet { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .22); }
+  .slide-shade { z-index: 10; background: #000; }
 
   .slide-view {
     position: absolute;
@@ -362,7 +389,7 @@
 /* themes whose page is a sheet, a card or a window keep it, with the slides inside */
 :root:is([data-theme="glass"], [data-theme="superglass"], [data-theme="neumorphic"]) { --slides-gap: var(--float-gap); }
 :root[data-theme="neobrutalist"] { --slides-gap: var(--gap); }
-:root[data-theme="retro"] { --slides-gap: var(--gap); --slides-inset: 32px 6px 6px; }
+:root[data-theme="retro"] { --slides-gap: var(--gap); --slides-inset: 32px 6px 6px; --slides-paper: var(--surface); }
 :root:is([data-theme="paper"], [data-theme="research"], [data-theme="sundry"]) { --slides-gap: clamp(.6rem, 1.5vw, 1.25rem); }
 /* the ribbon hangs over the slides */
 :root.slideshow[data-theme="sundry"] #doc::before { z-index: 1; }

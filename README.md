@@ -269,7 +269,7 @@ A `<slide ... />` tag on a slide's first line sets that slide:
 | `align` | `top` (default) or `center`: in the middle, with headings and text centred. `align:` in the front matter sets the default |
 | `background` | a colour (any CSS colour, or `accent`), a CSS gradient, or a picture's path, relative to the document. Under text, a picture gets a shade; on a slide with nothing else it shows as it is |
 | `text` | `light` or `dark`, for the text on that background. Without it, the background's brightness decides |
-| `transition` | how the slide comes in: `slide` (default, from the side), `fade`, `wipe`, `page-turn`, `flip`, `dissolve`, `datamosh` or `none`. Going back plays it the other way round. `transition:` in the front matter sets the default. Readers who ask for reduced motion get none |
+| `transition` | how the slide comes in: `slide` (default, from the side), `fade`, `wipe`, `vertical-wipe`, `clean-wipe`, `page-turn`, `vertical-page-turn`, `flip`, `middle-flip`, `cube-turn`, `unreveal`, `bounce`, `dissolve`, `datamosh` or `none` ([what each does](AI-GUIDE.md#slideshow)). Going back plays it the other way round. `transition:` in the front matter sets the default. Readers who ask for reduced motion get none |
 
 - **Moving:** the arrow keys, Space, Page Up / Down, Home / End, a swipe, or the buttons at
   the bottom right. On a slide that scrolls, the keys that go down scroll it first.
@@ -282,7 +282,8 @@ A `<slide ... />` tag on a slide's first line sets that slide:
 
 `js/slideshow.js` does this and `js/slideshow.css` lays it out. The transitions are in
 `js/slide-transitions.js`, which says at its top how to add one. A theme can set
-`--slides-gap` (room round the slides) and `--slides-inset` (room for a frame).
+`--slides-gap` (room round the slides), `--slides-inset` (room for a frame) and
+`--slides-paper` (the page's colour, when it is not its `background-color`).
 
 ## Layout
 

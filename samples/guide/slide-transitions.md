@@ -48,6 +48,31 @@ A soft edge moves across, with the next slide behind it.
 
 ---
 
+<slide transition="vertical-wipe" background="linear-gradient(160deg, #0f766e, #1e3a8a)" />
+
+## Vertical wipe
+
+```markdown
+<slide transition="vertical-wipe" />
+```
+
+The same soft edge, moving up from the bottom.
+
+---
+
+<slide transition="clean-wipe" />
+
+## Clean wipe
+
+```markdown
+<slide transition="clean-wipe" />
+```
+
+Stripes wipe the page empty, then move on, and the next slide is there. They are white in
+light mode and black in dark mode.
+
+---
+
 <slide transition="page-turn" />
 
 ## Page turn
@@ -72,6 +97,18 @@ Readers whose system asks for reduced motion get no transition.
 
 ---
 
+<slide transition="vertical-page-turn" />
+
+## Vertical page turn
+
+```markdown
+<slide transition="vertical-page-turn" />
+```
+
+The page folds up to its top edge, like a notepad's.
+
+---
+
 <slide transition="flip" background="#0f766e" />
 
 ## Flip
@@ -81,6 +118,55 @@ Readers whose system asks for reduced motion get no transition.
 ```
 
 The page swings up round its top edge, like a wall calendar's.
+
+---
+
+<slide transition="middle-flip" />
+
+## Middle flip
+
+```markdown
+<slide transition="middle-flip" />
+```
+
+The page turns over round its middle, with the next slide on its back.
+
+---
+
+<slide transition="cube-turn" background="#7c2d12" />
+
+## Cube turn
+
+```markdown
+<slide transition="cube-turn" />
+```
+
+The two slides are sides of a cube, which makes a quarter turn.
+
+---
+
+<slide transition="unreveal" />
+
+## Unreveal
+
+```markdown
+<slide transition="unreveal" />
+```
+
+The old slide closes to a circle that shrinks away, with the next one round it.
+
+---
+
+<slide transition="bounce" background="linear-gradient(120deg, #4c1d95, #be185d)" />
+
+## Bounce
+
+```markdown
+<slide transition="bounce" />
+```
+
+The next slide drops in from above, and bounces as it lands. Going back, it comes up from
+below.
 
 ---
 

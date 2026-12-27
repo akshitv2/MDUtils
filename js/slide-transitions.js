@@ -4,8 +4,16 @@
  *   slide       the next slide pushes in from the side (the default)
  *   fade        one slide fades into the other
  *   wipe        a soft edge moves across, with the next slide behind it
+ *   vertical-wipe       ... or up, from the bottom
+ *   clean-wipe  stripes, white by day and black by night, wipe the page empty; they then
+ *               move on, and the next slide is there
  *   page-turn   the page folds over from its lower corner, like a book's
+ *   vertical-page-turn  ... or up, like a notepad's, bound at the top
  *   flip        the page swings up round its top edge, like a wall calendar's
+ *   middle-flip the page turns over round its middle; the next slide is on its back
+ *   cube-turn   the two slides are sides of a cube, which makes a quarter turn
+ *   unreveal    the page closes to a circle that shrinks away, the next slide round it
+ *   bounce      the next slide drops in from above, and bounces as it lands
  *   dissolve    fine grains of the next slide come through, at random
  *   datamosh    a video that lost its keyframe: blocks of the old picture are dragged along
  *               and smeared, the new one breaks through, then it snaps clean
@@ -14,17 +22,18 @@
  * The transition belongs to the later one of the two slides: going back plays the same one
  * the other way round. Nothing here needs a picture of a slide: both are on the page, and
  * each shows only in its own part of the stage (clip-path, mask), so the theme's page
- * behind them never moves and slides without a background work like the others.
+ * behind them never moves and slides without a background work like the others. (Where a
+ * slide turns in space, middle-flip and cube-turn, it gets the page's colour meanwhile.)
  *
  *   MDView.slideTransitions.read(value)       the name a document gives, or undefined
  *   MDView.slideTransitions.prepare(names)    loads what those need, ahead of time
- *   MDView.slideTransitions.play(name, { stage, from, to, forward, paper, done })
- *       starts it; paper is the colour of the page's back. Returns a function that ends it
+ *   MDView.slideTransitions.play(name, { stage, from, to, forward, paperOf, done })
+ *       starts it; paperOf(slide) is the colour of a slide's page. Returns a function that ends it
  *       at once. done() is called when it is over, either way.
  *
  * To add one: an entry in TYPES, whose make(scene) returns { frame(t), end() }. t goes from
  * 0 to 1; frame draws that moment, and end removes every style it has set. scene has stage,
- * from, to, forward, paper, width and height, and early and late: the same two slides in
+ * from, to, forward, paperOf, width and height, and early and late: the same two slides in
  * the document's order. Styled by js/slideshow.css (.is-moving, .is-changing).
  */
 (function () {
@@ -36,8 +45,15 @@
     slide: { ms: 350 },                                   // slideshow.css: .slide.is-moving
     fade: { ms: 450, make: fade },
     wipe: { ms: 600, make: wipe },
+    'vertical-wipe': { ms: 600, make: (scene) => wipe(scene, true) },
+    'clean-wipe': { ms: 1100, make: cleanWipe },
     'page-turn': { ms: 850, make: pageTurn },
+    'vertical-page-turn': { ms: 850, make: (scene) => pageTurn(scene, true) },
     flip: { ms: 750, make: flip },
+    'middle-flip': { ms: 800, make: middleFlip },
+    'cube-turn': { ms: 850, make: cubeTurn },
+    unreveal: { ms: 750, make: unreveal },
+    bounce: { ms: 1000, make: bounce },
     dissolve: { ms: 700, make: dissolve },
     datamosh: { ms: 1150, make: datamosh },
     none: { ms: 0 },
@@ -60,7 +76,7 @@
     if (names.includes('dissolve')) grain();
   }
 
-  function play(name, { stage, from, to, forward, paper, done }) {
+  function play(name, { stage, from, to, forward, paperOf, done }) {
     const type = TYPES[name];
     const css = type.make ? 'is-changing' : 'is-moving';
     let request = 0;
@@ -84,7 +100,7 @@
     to.classList.add(css);
     if (type.make) {
       const [early, late] = forward ? [from, to] : [to, from];
-      act = type.make({ stage, from, to, early, late, forward, paper, ms: type.ms, width: stage.clientWidth, height: stage.clientHeight });
+      act = type.make({ stage, from, to, early, late, forward, paperOf, ms: type.ms, width: stage.clientWidth, height: stage.clientHeight });
       act.frame(0);
     }
     // The clock starts with the first frame and waits for slow ones (the first time a slide
@@ -118,20 +134,134 @@
 
   // ------------------------------------------------------------------ wipe
 
-  // Forward the edge goes from right to left, as the slides do. The two masks add up to one
-  // at every point of it.
-  function wipe({ early, late, forward, width }) {
-    const soft = clamp(width * 0.09, 30, 140);
+  // Forward the edge goes from right to left, as the slides do, or (up) from the bottom to
+  // the top. The two masks add up to one at every point of it.
+  function wipe({ early, late, forward, width, height }, up = false) {
+    const size = up ? height : width;
+    const soft = clamp(size * 0.09, 30, 140);
     return {
       frame(t) {
-        const x = mix(width + soft, -soft, smooth(forward ? t : 1 - t));
-        const mask = (left, right) => `linear-gradient(90deg, ${left} ${(x - soft / 2).toFixed(1)}px, ${right} ${(x + soft / 2).toFixed(1)}px)`;
+        const x = mix(size + soft, -soft, smooth(forward ? t : 1 - t));
+        const mask = (left, right) => `linear-gradient(${up ? 180 : 90}deg, ${left} ${(x - soft / 2).toFixed(1)}px, ${right} ${(x + soft / 2).toFixed(1)}px)`;
         early.style.webkitMaskImage = mask('#000', 'transparent');
         late.style.webkitMaskImage = mask('transparent', '#000');
       },
       end() {
         early.style.webkitMaskImage = '';
         late.style.webkitMaskImage = '';
+      },
+    };
+  }
+
+  // ------------------------------------------------------------------ clean wipe
+
+  // Each stripe comes in from the side, a little after the one above it, and stops when it
+  // covers its part of the stage. Once all of them do, the slides change places, and the
+  // stripes leave on the other side. Their colour and edges: slideshow.css.
+  const STRIPES = 7;
+  const COVERED = [0.46, 0.54];   // when nothing but stripes shows
+
+  function cleanWipe({ stage, from, to, forward, width, height }) {
+    const cover = document.createElement('div');
+    cover.className = 'slide-stripes';
+    const stripes = Array.from({ length: STRIPES }, (_, k) => {
+      const stripe = document.createElement('i');
+      const top = Math.round(height * k / STRIPES);
+      stripe.style.top = `${top}px`;
+      stripe.style.height = `${Math.round(height * (k + 1) / STRIPES) - top + 1}px`;   // no gap to the next
+      cover.append(stripe);
+      return stripe;
+    });
+    stage.append(cover);
+    const away = (forward ? 1 : -1) * (width + 40);   // 40: more than the shade at its ends
+    const each = COVERED[0] * 0.6;                     // how long one takes, in or out
+    const wait = (COVERED[0] - each) / (STRIPES - 1);
+
+    return {
+      frame(t) {
+        stripes.forEach((stripe, k) => {
+          const start = k * wait;
+          const come = smooth(during(t, start, start + each));
+          const go = smooth(during(t, COVERED[1] + start, COVERED[1] + start + each));
+          stripe.style.transform = `translateX(${(away * (1 - come - go)).toFixed(1)}px)`;
+        });
+        from.style.visibility = t < 0.5 ? '' : 'hidden';
+        to.style.visibility = t < 0.5 ? 'hidden' : '';
+      },
+      end() {
+        from.style.visibility = '';
+        to.style.visibility = '';
+        cover.remove();
+      },
+    };
+  }
+
+  // ------------------------------------------------------------------ unreveal
+
+  // The earlier slide shows in a circle that closes on the middle of the stage (going back,
+  // it opens), with a shadow round it on the later one. The masks add up to one, as wipe's.
+  function unreveal({ stage, early, late, forward, width, height }) {
+    const fold = document.createElement('div');
+    fold.className = 'slide-fold';
+    fold.innerHTML = '<i class="slide-fold-shade"></i>';
+    const shade = fold.firstChild;
+    stage.append(fold);
+    const whole = Math.hypot(width, height) / 2 + 2;
+
+    return {
+      frame(t) {
+        const r = mix(whole, -2, smooth(forward ? t : 1 - t));
+        const mask = (inside, outside) => `radial-gradient(circle at center, ${inside} ${(r - 1).toFixed(1)}px, ${outside} ${(r + 1).toFixed(1)}px)`;
+        early.style.webkitMaskImage = mask('#000', 'transparent');
+        late.style.webkitMaskImage = mask('transparent', '#000');
+        const dark = 0.36 * clamp(r / 90, 0, 1);
+        const edge = Math.max(0, r);
+        shade.style.backgroundImage = `radial-gradient(circle at center, transparent ${edge.toFixed(1)}px, rgb(0 0 0 / ${dark.toFixed(3)}) ${(edge + 1).toFixed(1)}px, ` +
+          `rgb(0 0 0 / ${(dark * 0.3).toFixed(3)}) ${(edge + 30).toFixed(1)}px, transparent ${(edge + 90).toFixed(1)}px)`;
+      },
+      end() {
+        early.style.webkitMaskImage = '';
+        late.style.webkitMaskImage = '';
+        fold.remove();
+      },
+    };
+  }
+
+  // ------------------------------------------------------------------ bounce
+
+  // The slide that comes in falls from above and lands on the stage's lower edge; the other
+  // one shows below it, also while it bounces. Going back, it comes up from below instead:
+  // a bounce played backwards would not look like one.
+  function bounced(t) {
+    const k = 7.5625;
+    if (t < 1 / 2.75) return k * t * t;
+    if (t < 2 / 2.75) return k * (t - 1.5 / 2.75) ** 2 + 0.75;
+    if (t < 2.5 / 2.75) return k * (t - 2.25 / 2.75) ** 2 + 0.9375;
+    return k * (t - 2.625 / 2.75) ** 2 + 0.984375;
+  }
+
+  function bounce({ stage, from, to, forward, height }) {
+    const fold = document.createElement('div');
+    fold.className = 'slide-fold';
+    fold.innerHTML = '<i class="slide-fold-shade"></i>';
+    const shade = fold.firstChild;
+    stage.append(fold);
+
+    return {
+      frame(t) {
+        const gap = height * (1 - bounced(t));   // from the slide's edge to where it lands
+        const covered = `${(height - gap).toFixed(1)}px`;
+        to.style.transform = `translateY(${(forward ? -gap : gap).toFixed(1)}px)`;
+        from.style.clipPath = forward ? `inset(${covered} 0 0 0)` : `inset(0 0 ${covered} 0)`;
+        shade.style.clipPath = from.style.clipPath;
+        shade.style.opacity = Math.min(1, gap / 40).toFixed(3);
+        shade.style.backgroundImage = `linear-gradient(${forward ? 180 : 0}deg, rgb(0 0 0 / .4) ${covered}, ` +
+          `rgb(0 0 0 / .12) ${(height - gap + 24).toFixed(1)}px, transparent ${(height - gap + 80).toFixed(1)}px)`;
+      },
+      end() {
+        to.style.transform = '';
+        from.style.clipPath = '';
+        fold.remove();
       },
     };
   }
@@ -193,7 +323,7 @@
   // ------------------------------------------------------------------ page turn
 
   // The page is folded along a straight line that moves from the lower right corner to the
-  // left edge, where the book is bound. n is the direction across the line; the points of
+  // left edge, where the book is bound, or (up) to the top edge, as in a notepad. n is the direction across the line; the points of
   // the page with n·p > c are the ones turned over. The later slide shows there, the
   // earlier one on the other side, and the turned part, mirrored in the line, lies on it.
   const TILT = 0.42;    // the fold's lean at the start, in radians
@@ -215,13 +345,15 @@
     ? `polygon(${points.map((p) => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(', ')})`
     : 'polygon(0 0, 0 0, 0 0)');
 
-  function pageTurn({ stage, early, late, forward, paper, width, height }) {
+  function pageTurn({ stage, early, late, forward, paperOf, width, height }, up = false) {
+    const paper = paperOf(early);
     const fold = document.createElement('div');
     fold.className = 'slide-fold';
     fold.innerHTML = '<i class="slide-fold-shade"></i><div class="slide-fold-lift"><i class="slide-fold-back"></i></div>';
     const shade = fold.firstChild;
     const backOfPage = fold.querySelector('.slide-fold-back');
     backOfPage.style.backgroundColor = paper;
+    if (up) fold.querySelector('.slide-fold-lift').style.filter = 'drop-shadow(2px -4px 14px rgb(0 0 0 / .32))';
     stage.append(fold);
     const [r, g, b] = (paper.match(/[\d.]+/g) || [255, 255, 255]).map(Number);
     const shine = r + g + b > 380 ? 0.34 : 0.13;   // dark paper gleams less
@@ -238,7 +370,7 @@
       frame(t) {
         const p = smooth(forward ? t : 1 - t);
         const tilt = TILT * (1 - p) ** 1.4;
-        const n = [Math.cos(tilt), Math.sin(tilt)];
+        const n = up ? [Math.sin(tilt), Math.cos(tilt)] : [Math.cos(tilt), Math.sin(tilt)];
         const c = (width * n[0] + height * n[1]) * (1 - p);
         const turned = cut(page, n, c, 1);
         const lifted = turned.map((q) => {
@@ -310,6 +442,99 @@
         late.style.clipPath = '';
         fold.remove();
       },
+    };
+  }
+
+  // ------------------------------------------------------------------ in space
+
+  // For slides that turn as solid things: the stage behind them darkens, and each gets a
+  // sheet of the page's colour, unless it has a background, and a shade over it.
+  function solid({ stage, early, late, paperOf }) {
+    const layer = (name) => {
+      const el = document.createElement('i');
+      el.className = name;
+      return el;
+    };
+    const room = layer('slide-room');
+    const parts = [early, late].map((slide) => {
+      const shade = layer('slide-shade');
+      const own = slide.dataset.color || slide.dataset.image || slide.classList.contains('slide-picture');
+      const sheet = own ? null : layer('slide-sheet');
+      if (sheet) sheet.style.backgroundColor = paperOf(slide);
+      return { slide, shade, sheet };
+    });
+    stage.prepend(room);
+    for (const { slide, shade, sheet } of parts) {
+      if (sheet) slide.prepend(sheet);
+      slide.append(shade);
+    }
+    return {
+      // p: how far along, 0 to 1. The sheets come and go softly: the theme's page can have
+      // a pattern, which they hide.
+      show(p) {
+        room.style.opacity = Math.sin(p * Math.PI).toFixed(3);
+        for (const { sheet } of parts) if (sheet) sheet.style.opacity = Math.min(1, during(p, 0, 0.1), during(1 - p, 0, 0.1)).toFixed(3);
+      },
+      // one slide: where it is, whether its front is to the reader, and how dark it is
+      place(slide, transform, front, dark) {
+        slide.style.transform = transform;
+        slide.style.visibility = front ? '' : 'hidden';
+        parts.find((part) => part.slide === slide).shade.style.opacity = dark.toFixed(3);
+      },
+      end() {
+        room.remove();
+        for (const { slide, shade, sheet } of parts) {
+          slide.style.transform = '';
+          slide.style.visibility = '';
+          shade.remove();
+          if (sheet) sheet.remove();
+        }
+      },
+    };
+  }
+
+  // The lower half comes towards the reader and goes up. The page moves back as it turns,
+  // so its near edge stays on the stage.
+  function middleFlip(scene) {
+    const { early, late, forward, height } = scene;
+    const things = solid(scene);
+    return {
+      frame(t) {
+        const p = smooth(forward ? t : 1 - t);
+        const angle = Math.PI * p;
+        const up = Math.sin(angle);
+        const at = (a) => `perspective(${EYE * height}px) translateZ(${(-0.6 * height * up).toFixed(1)}px) rotateX(${a.toFixed(4)}rad)`;
+        things.show(p);
+        things.place(early, at(angle), p < 0.5, 0.2 * up);
+        things.place(late, at(angle - Math.PI), p >= 0.5, 0.2 * up);
+      },
+      end: things.end,
+    };
+  }
+
+  // The cube turns to the left, round its own middle, half a width behind the stage. It
+  // moves back as its edge comes forward, a little more than that edge does.
+  function cubeTurn(scene) {
+    const { early, late, forward, width } = scene;
+    const things = solid(scene);
+    const eye = 2 * width;
+    const half = width / 2;
+    return {
+      frame(t) {
+        const p = smooth(forward ? t : 1 - t);
+        const angle = p * Math.PI / 2;
+        const back = half * (Math.cos(angle) + Math.sin(angle)) + 0.1 * width * Math.sin(2 * angle);
+        const side = (slide, a) => things.place(
+          slide,
+          `perspective(${eye}px) translateZ(${(-back).toFixed(1)}px) rotateY(${a.toFixed(4)}rad) translateZ(${half}px)`,
+          Math.cos(a) * (eye + back) > half,
+          0.5 * (1 - Math.cos(a)),
+        );
+        things.show(p);
+        side(early, -angle);
+        side(late, Math.PI / 2 - angle);
+      },
+      end: things.end,
     };
   }
 
