@@ -19,6 +19,10 @@ Then open <http://localhost:8000/>. On localhost the Markdown and `index.yaml` f
 never cached, so a refresh always shows your latest edits. Opened from disk, the page still works with
 **Open file** (which shows when no website is open).
 
+There are two sample websites: the guide, which opens by default, and a portfolio that
+scrolls sideways through a winter landscape,
+<http://localhost:8000/?site=sample-portfolio/index.yaml>. The portfolio's owner is made up.
+
 ## One-file build
 
 `build.py` packs the viewer into a single minified page, `dist/index.html`: every
@@ -101,6 +105,9 @@ too; `js/site.js` describes the format in full.
   the index.
 - A website shows only its own pages, so **Open file** is replaced by **Home**.
 - Below 1100px wide, the panel and the headings share the drawer behind the menu button.
+- `menu: top` puts the pages in the header instead: a row of links, with sections as small
+  menus. The panel, the Home button, the file's name and the version go. It suits a site of
+  a few pages.
 
 | URL                                          | Shows                                   |
 |----------------------------------------------|-----------------------------------------|
@@ -163,6 +170,7 @@ the URL has them, so a refresh keeps it.
 | `research` | `blue` (default), `crimson`, `green`, `purple`, `teal`, `black`. A typeset research paper, after LaTeX's article class: a white sheet on a PDF reader's grey, a Roman serif, justified text with indented paragraphs, a centred title and an abstract, sections numbered 1, 1.1, 1.1.1, numbered figure captions, booktabs tables, [1] labels in the reference list. Conventions at the top of `themes/research.css` |
 | `backline` | `sonic` (default), `surf`, `fiesta`, `butterscotch`, `shell`, `burgundy`. The front of a guitar amplifier: a brushed-aluminium page (a black panel in dark mode) under a black vinyl header with white piping, lettering in a narrow technical face, six strings under the title, a lit lamp beside the current page, code and tablature on a black panel, knobs for steps; the accents are guitar finishes |
 | `sundry` | `indigo` (default), `teal`, `tomato`, `marigold`, `plum`, `slate`. A tabbed notebook for a website about many things: each top-level entry of the index gets one of twelve colours, shown as an index tab in the page panel, and its pages take that colour (their ribbon, section flags, list marks, tables and quotations) while links and buttons keep the accent; white sheets, soft humanist headings; the accents are the notebook's cover |
+| `alpine` | `signal` (default), `glacier`, `lichen`, `larch`, `heather`. A mountain map on a winter morning: snow, navy ink and the red of a trail marker, large geometric headings, a ridge of peaks over the page; the same slope by moonlight in dark mode. Made to go with `scenery: snow` ([Scenery](#scenery)) |
 
 Links from one Markdown file to another open in the viewer, and relative images resolve
 against the Markdown file's folder.
@@ -198,6 +206,10 @@ the list and for how to add one.
 | `<search-box>` | `<search-box placeholder="Search the docs" />` | a large search field in the page (see `search` below) |
 | `<flowchart>` | `<flowchart><node-1 title="A">…</node-1><arrows>1 -> 2</arrows></flowchart>` | card-like nodes, laid out automatically and joined by arrows |
 | `<splash>` | `<splash full>` + title, tagline, buttons `</splash>` at the start of a page | a showcase opening across the whole window, above the page and its headings; 32 flavors, among them `glass` (the text on frosted glass), scenes (`circuitry`, `pipes`, `waves`, `contours`, `mosaic`), three for software documentation (`workbench`, `launchpad`, `blueprint`) and a few made for each theme: `fluted`, `prism`, `soft`, `controls`, `brutal`, `bento`, `vapor`, `window`, `arcade`, `magazine`, `swiss`, `broadsheet`, `backline`, `sundry` (they work in any theme) |
+| `<monument>` | `<monument text="John / Snow">…</monument>` | a few giant words, one below the other, to open a portfolio or a title slide; in a [landscape](#scenery) they stand in the snow |
+| `<waypoint>` | `<waypoint name="Cairn" role="Tech lead" from="2022" to="now" place="Edinburgh">…</waypoint>` | a job or project in a CV |
+| `<kit>` | `<kit>` + a list of `- Python: 14` `</kit>` | skills as running text: the longer somebody has used one, the heavier the word |
+| `<signpost>` | `<signpost><sign to="work.md" title="My work" time="2 min">…</sign></signpost>` | links as the yellow signs of a mountain path |
 | Mermaid | a code block marked ` ```mermaid ` | any [Mermaid](https://mermaid.js.org) diagram, in the theme's colours (front matter `beautiful-mermaid: true` gives them a polished, theme-made look); Mermaid loads from a CDN on pages that have one |
 
 Block tags hold any Markdown, other tags included, so they nest (a card can hold
@@ -225,6 +237,9 @@ icon: rocket
 | `search` | `true` adds a Search button to the header (and Ctrl K or `/`) that finds words across every page of the website and opens the page at that section; `page` searches only the page shown. Off by default. Pages are fetched only the first time a reader opens search, never when the site loads. Put it at the top of `index.yaml`. |
 | `beautiful-mermaid` | `true` draws the page's Mermaid diagrams in a polished style that fits the theme: tinted cards coloured by shape, curved arrows, labels in pills, donut pies. Default draws crisp cards on a dotted canvas, Material tonal pills, Glass frosted boxes, SuperGlass clear glass, Neumorphic soft raised shapes, Neobrutalist outlined palette blocks, Retro bevelled boxes with stepped arrows, Editorial thin ink rules, Research thin black outlines, Backline outlined panels wired with square turns, Sundry soft shapes in its topics' colours, and Paper sketches them by hand. See `tags/README.md`. |
 | `slideshow` | `true` shows the document one slide at a time, split at each `---`. `fit`, `align` and `transition` set the default for its slides. See [Slideshow](#slideshow). |
+| `scroll`, `trail`, `scenery`, `scenery-time` | in a slideshow: scroll sideways through it, show a map of the slides, put a landscape behind them. See [Slideshow](#slideshow). |
+| `menu` | `left` (default) or `top`: where a website's pages are listed. |
+| `heading-font`, `body-font` | a typeface for the headings or the text: a font file (`media/jost.woff2`, relative to the page, or to `index.yaml` when that names it) or a family the reader has installed. |
 
 On a website, keys at the top of `index.yaml` apply to every page; the page's own
 front matter wins over them (see [Websites](#websites)).
@@ -269,7 +284,10 @@ A `<slide ... />` tag on a slide's first line sets that slide:
 | `align` | `top` (default) or `center`: in the middle, with headings and text centred. `align:` in the front matter sets the default |
 | `background` | a colour (any CSS colour, or `accent`), a CSS gradient, or a picture's path, relative to the document. Under text, a picture gets a shade; on a slide with nothing else it shows as it is |
 | `text` | `light` or `dark`, for the text on that background. Without it, the background's brightness decides |
-| `transition` | how the slide comes in: `slide` (default, from the side), `fade`, `wipe`, `vertical-wipe`, `clean-wipe`, `page-turn`, `vertical-page-turn`, `flip`, `middle-flip`, `cube-turn`, `unreveal`, `bounce`, `dissolve`, `datamosh` or `none` ([what each does](AI-GUIDE.md#slideshow)). Going back plays it the other way round. `transition:` in the front matter sets the default. Readers who ask for reduced motion get none |
+| `transition` | how the slide comes in: `slide` (default, from the side), `fade`, `wipe`, `vertical-wipe`, `clean-wipe`, `page-turn`, `vertical-page-turn`, `flip`, `middle-flip`, `cube-turn`, `unreveal`, `bounce`, `parallax`, `whiteout`, `dissolve`, `datamosh` or `none` ([what each does](AI-GUIDE.md#slideshow)). Going back plays it the other way round. `transition:` in the front matter sets the default. Readers who ask for reduced motion get none |
+| `side` | `left` or `right`: the content keeps to that side of a wide screen |
+| `name` | what the trail calls the slide. Without it, its first heading |
+| `landmark` | what stands on it in the scenery (below) |
 
 - **Moving:** the arrow keys, Space, Page Up / Down, Home / End, a swipe, or the buttons at
   the bottom right. On a slide that scrolls, the keys that go down scroll it first.
@@ -279,6 +297,39 @@ A `<slide ... />` tag on a slide's first line sets that slide:
 - **URL:** it ends in the slide's number (`#slide-3`). Links to headings and search results
   open the slide they are on.
 - **Printing,** or saving as a PDF, puts one slide on each 16:9 page.
+- **Scrolling:** `scroll: true` in the front matter turns the deck into one long strip. The
+  wheel, a trackpad, a drag or a finger moves along it, every transition follows the hand
+  both ways, and the deck comes to rest on a slide.
+- **Trail:** `trail: true` shows a winding line along the bottom instead of "3 / 12", with a
+  stop for each slide to click.
+
+### Scenery
+
+`scenery: snow` draws a landscape behind all the slides, one long picture that the deck
+travels along: mountains, a snowfield, falling snow. Nothing is downloaded for it.
+
+```yaml
+slideshow: true
+scroll: true
+trail: true
+transition: parallax
+scenery: snow, python          # the python goes along with the reader
+scenery-time: dawn to night    # or one time for every slide, such as: morning
+```
+
+- **Time:** `scenery-time` takes one or two of `dawn`, `morning`, `noon`, `afternoon`,
+  `evening`, `dusk` and `night`. In dark mode the whole deck is in one night. The text turns
+  light or dark with the sky.
+- **Extras,** after the scene's name: `python` (it takes the theme's accent, threads through
+  the letters of a `<monument>` and coils into an @ on the last slide) and `heavy` (more snow).
+- **Landmarks:** `<slide landmark="lighthouse" side="left" />` puts something on the snow
+  beside the text: `cairn`, `containers`, `flags`, `lighthouse`, `pump`, `ropeteam`, `tent`
+  or `turbines`. A number after the name moves it: `lighthouse 60` is 60% across.
+- A slide with a `background` of its own covers the landscape. With reduced motion, nothing
+  moves by itself.
+
+`js/scenery.js` runs a scene and says at its top how to add one; `js/scenery-snow.js` is this
+one.
 
 `js/slideshow.js` does this and `js/slideshow.css` lays it out. The transitions are in
 `js/slide-transitions.js`, which says at its top how to add one. A theme can set
@@ -296,14 +347,18 @@ js/highlight.js   syntax highlighting for code blocks
 js/icons.js       loads Lucide icons, for the header and for flowchart nodes
 js/doc-icon.js    the front matter's `icon` key: the header icon
 js/site.js        websites: reads the index file, builds the page panel
-js/slideshow.js   slideshows: the slides, their sizes, keys and full screen (+ slideshow.css)
+js/menu.js        the page list in the header, for `menu: top` (+ menu.css)
+js/fonts.js       the document's own typefaces, `heading-font` and `body-font` (+ fonts.css)
+js/slideshow.js   slideshows: the slides, their sizes, keys, scrolling and full screen (+ slideshow.css)
 js/slide-transitions.js  how one slide gives way to the next: page turn, dissolve, datamosh …
+js/scenery.js     a landscape behind the slides (+ scenery.css); js/scenery-snow.js is the scene "snow"
 js/app.js         loads the page or website, renders it, builds the heading sidebar
 themes/           <name>.css (light) + <name>-dark.css (dark); default is the default;
                   themes.js lists the themes and their accents
 tags/             custom tags: one script (+ stylesheet) per tag, see tags/README.md
 samples/          a sample website: index.yaml, guide/, tags/ (a page per tag), splash/ (a gallery),
                   examples/ (whole documents) and media/
+sample-portfolio/ another one: the portfolio of a made-up tech lead, as a scrolling slideshow
 build.py          packs all of the above into one file, dist/index.html
 ```
 

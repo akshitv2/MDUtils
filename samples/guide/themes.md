@@ -13,7 +13,7 @@ site sets it once, at the top of its `index.yaml`. Without it, readers keep the 
 
 ## Themes
 
-Thirteen themes come with the viewer:
+Fourteen themes come with the viewer:
 
 - **Default**: clean and crisp.
 - **Material**: soft and rounded, after Material You.
@@ -28,6 +28,7 @@ Thirteen themes come with the viewer:
 - **Research**: a typeset research paper, after LaTeX, with an abstract and numbered sections.
 - **Backline**: a guitar amplifier, with a brushed panel, knobs, lamps and grille cloth.
 - **Sundry**: a tabbed notebook, with a colour for each topic of the site.
+- **Alpine**: a mountain map on a winter morning, and the same slope by moonlight.
 
 To see them at work:
 

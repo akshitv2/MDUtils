@@ -1,0 +1,72 @@
+/*
+ * Alpine theme, dark: the same slope by moonlight. Its light counterpart is alpine.css,
+ * which this builds on (imported below), changing the palette.
+ */
+
+@import url("alpine.css");
+
+:root {
+  color-scheme: dark;
+
+  --bg: #0c1636;
+  --surface: #13204a;
+  --hover: #1d2d5f;
+  --text: #d3def3;
+  --heading: #f5f8ff;
+  --lead: #b9c8e6;
+  --muted: #94a6cd;
+  --border: #2a3b70;
+  --code-bg: #1d2d5f;
+  --code-text: #dbe6fb;
+  --code-block-bg: #0a1330;
+  --code-block-text: #dbe6fb;
+  --code-header-bg: #101b41;
+  --success: #7bd88f;
+  --error: #ff9a8a;
+  --tok-comment: #8494bb;
+  --tok-keyword: #c9b0ff;
+  --tok-string: #93dda5;
+  --tok-number: #f8c07c;
+  --tok-function: #7fcbff;
+  --tok-type: #74e6d6;
+  --tok-meta: #aebcff;
+  --tok-property: #f7a5ca;
+  --tok-tag: #ff9bab;
+  --tok-operator: #b4c3e3;
+  --tok-punctuation: #94a6cd;
+  --tok-inserted: #93dda5;
+  --tok-inserted-bg: rgb(80 200 120 / .15);
+  --tok-deleted: #ffaba0;
+  --tok-deleted-bg: rgb(255 100 80 / .16);
+  --shadow: 0 1px 2px rgb(0 0 0 / .4);
+  --drawer-shadow: 0 14px 36px rgb(0 0 0 / .5);
+  --backdrop: rgb(4 8 26 / .6);
+  --monument-ink: #fff3de;
+  --ridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cpath d='M0 90V62l70-22 52 18 88-46 60 34 44-14 92 40 76-58 58 30 52-34 96 62 70-24 64 16 84-52 60 28 50-16 88 40 76-34 80 28v32z' fill='%231a2a5c'/%3E%3C/svg%3E");
+
+  --accent: #ff5a40;
+  --accent-hover: #ff7a63;
+  --accent-text: #ff9280;
+  --accent-strong: #ff7a63;
+  --accent-soft: rgb(255 90 64 / .18);
+  --on-accent: #2a0702;
+}
+
+[data-accent="signal"]  { --accent: #ff5a40; --accent-hover: #ff7a63; --accent-text: #ff9280; --accent-strong: #ff7a63; --accent-soft: rgb(255 90 64 / .18); --on-accent: #2a0702; }
+[data-accent="glacier"] { --accent: #4db2ff; --accent-hover: #7cc6ff; --accent-text: #83caff; --accent-strong: #6fc1ff; --accent-soft: rgb(77 178 255 / .18); --on-accent: #02203a; }
+[data-accent="lichen"]  { --accent: #7ccf6b; --accent-hover: #9bdc8d; --accent-text: #9bdc8d; --accent-strong: #8ed67f; --accent-soft: rgb(124 207 107 / .17); --on-accent: #0a2706; }
+[data-accent="larch"]   { --accent: #ffb02e; --accent-hover: #ffc566; --accent-text: #ffc566; --accent-strong: #ffbd4f; --accent-soft: rgb(255 176 46 / .17); --on-accent: #2b1900; }
+[data-accent="heather"] { --accent: #e07fd0; --accent-hover: #ea9fde; --accent-text: #eeacdf; --accent-strong: #ea9fde; --accent-soft: rgb(224 127 208 / .18); --on-accent: #32062a; }
+
+@media screen {
+  :root:not(.slideshow) body {
+    background:
+      var(--ridge) center 210px / max(100%, 1200px) 90px no-repeat,
+      linear-gradient(#0a1233, #2c4a80) top / 100% 300px no-repeat,
+      var(--bg);
+  }
+  :root:not(.slideshow) body::before { background: linear-gradient(#1a2a5c, var(--bg)); }
+}
+
+.icon-sun { display: block; }
+.icon-moon { display: none; }

@@ -59,7 +59,7 @@ Put a `<slide />` tag on the slide's first line.
 | `align` | `top` (default) or `center` |
 | `background` | a colour, a CSS gradient, `accent` or a picture |
 | `text` | `light` or `dark`; worked out from the background when left out |
-| `transition` | `slide` (default), `fade`, `wipe`, `vertical-wipe`, `clean-wipe`, `page-turn`, `vertical-page-turn`, `flip`, `middle-flip`, `cube-turn`, `unreveal`, `bounce`, `dissolve`, `datamosh` or `none`: [see them](slide-transitions.md) |
+| `transition` | `slide` (default), `fade`, `wipe`, `vertical-wipe`, `clean-wipe`, `page-turn`, `vertical-page-turn`, `flip`, `middle-flip`, `cube-turn`, `unreveal`, `bounce`, `parallax`, `whiteout`, `dissolve`, `datamosh` or `none`: [see them](slide-transitions.md) |
 
 `fit:`, `align:` and `transition:` at the top of the page set the default for every slide.
 
@@ -170,6 +170,22 @@ A slide for each `---`
 1 -> 2 -> 3
 </arrows>
 </flowchart>
+
+---
+
+## A deck that scrolls
+
+```yaml
+slideshow: true
+scroll: true                   # the wheel, a drag or a finger moves along the deck
+trail: true                    # a map of the slides along the bottom
+transition: parallax
+scenery: snow, python          # a landscape behind all the slides
+scenery-time: dawn to night
+```
+
+Each works without the others. The sample portfolio has them all: open the
+viewer with `?site=sample-portfolio/index.yaml`.
 
 ---
 

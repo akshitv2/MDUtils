@@ -1,0 +1,30 @@
+/* tags/kit.css: the <kit> tag (tags/kit.js) */
+
+.markdown-body ul.kit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .1em .62em;
+  max-width: none;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+  color: var(--heading);
+  font-family: var(--font-heading, var(--font-display, var(--font-body)));
+  font-size: 1.9em;
+  line-height: 1.16;
+}
+.markdown-body ul.kit > li { margin: 0; padding: 0; white-space: nowrap; }
+.markdown-body ul.kit > li::before { content: none; }
+.markdown-body ul.kit > li::marker { content: ""; }
+.kit-name { font-weight: calc(200 + 700 * var(--heavy, 0)); }
+.kit-years {
+  margin-left: .18em;
+  color: var(--accent-text);
+  font-family: var(--font-body);
+  font-size: .42em;
+  font-weight: 600;
+  vertical-align: .95em;
+}
+.kit-unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root.slideshow .slide-body > ul.kit { margin-inline: 0; }

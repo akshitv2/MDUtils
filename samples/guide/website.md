@@ -52,6 +52,8 @@ win over both. The keys can also be grouped under `defaults:`, indented.
 | `theme`, `accent` | the theme and accent colour |
 | `toc` | `right` (default) or `left`: the side of the page its headings are on |
 | `icon` | the header's icon, from [Lucide](https://lucide.dev/icons) |
+| `menu` | `left` (default), or `top`: the pages in the header, for a site of a few pages |
+| `heading-font`, `body-font` | a font file's path, or an installed family, for the headings or the text |
 | `beautiful-mermaid` | `true`: polished Mermaid diagrams on every page ([see them](../tags/mermaid-beautiful.md)) |
 
 The MkDocs style, with `- ` before each entry, works too:

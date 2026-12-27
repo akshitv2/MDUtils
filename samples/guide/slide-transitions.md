@@ -170,6 +170,33 @@ below.
 
 ---
 
+<slide transition="parallax" />
+
+## Parallax
+
+```markdown
+<slide transition="parallax" />
+```
+
+The slides pass sideways, and each thing on them has a speed of its own.
+
+- So they arrive one by one.
+- Made for slideshows that scroll.
+
+---
+
+<slide transition="whiteout" background="linear-gradient(120deg, #14213d, #2c5084)" />
+
+## Whiteout
+
+```markdown
+<slide transition="whiteout" />
+```
+
+A gust of snow blows across. When it clears, the next slide is there.
+
+---
+
 <slide transition="dissolve" background="../media/calm-dusk.svg" />
 
 ## Dissolve

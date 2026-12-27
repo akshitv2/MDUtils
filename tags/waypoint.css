@@ -1,0 +1,28 @@
+/* tags/waypoint.css: the <waypoint> tag (tags/waypoint.js) */
+
+.waypoint { margin: 2.25rem 0; }
+.markdown-body .waypoint .waypoint-name { margin: 0 0 .5rem; padding: 0; border: 0; }
+.markdown-body .waypoint .waypoint-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+  margin: 0 0 .9rem;
+}
+/* the mark painted on rocks and trees along a mountain path */
+.waypoint-blaze {
+  width: 2rem;
+  height: 1.2rem;
+  border-radius: 2px;
+  background: linear-gradient(#fff 33.4%, var(--accent) 33.4% 66.6%, #fff 66.6%);
+  box-shadow: 0 0 0 1px rgb(20 33 61 / .22);
+}
+.waypoint-dates { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.waypoint-dash { margin: 0 .15em; }
+.waypoint-body > :first-child { margin-top: 0; }
+.waypoint-body > :last-child { margin-bottom: 0; }
+
+:root.slideshow .slide-body > .waypoint { margin: 0; }
+.slide-body .waypoint .waypoint-name { font-size: 3.6em; font-weight: 700; line-height: .98; letter-spacing: -.015em; }
+.slide-body .waypoint .waypoint-line { margin-bottom: 1.1rem; font-size: 1.3em; }
+@media print { .waypoint { break-inside: avoid; } }

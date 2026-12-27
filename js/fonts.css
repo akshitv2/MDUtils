@@ -1,0 +1,4 @@
+/* js/fonts.css: headings in the document's own typeface (front matter `heading-font`; js/fonts.js) */
+
+:root.has-heading-font .markdown-body :is(h1, h2, h3, h4, h5, h6),
+:root.has-heading-font .topbar .doc-title { font-family: var(--font-heading); }

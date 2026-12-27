@@ -32,7 +32,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.8.0';
+  const VERSION = '1.9.0';
   const APP_NAME = 'Markdown Viewer';
 
   const MDView = window.MDView;
@@ -252,7 +252,7 @@
     els.doc.innerHTML = html;
     setLoading(false);
     enhanceCodeBlocks();
-    if (slideshow) state.deck = slideshow.start(els.doc, onSlide);
+    if (slideshow) state.deck = slideshow.start(els.doc, onSlide, meta);
     placeSplash();   // on a slide it stays there
     setSource(source.name);
 

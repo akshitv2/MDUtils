@@ -25,7 +25,7 @@ this guide is the reference.
     - other: embed (videos, maps, designs), search-box.
   - Search across the website (off until `search: true`, §4).
   - Slideshows: a page shown one slide at a time (`slideshow: true`, §4).
-  - Thirteen themes with accent colours, light/dark mode.
+  - Fourteen themes with accent colours, light/dark mode.
   - A headings column, the "scroll spy".
   - A reading-progress bar.
   - Section links that survive a refresh.
@@ -62,7 +62,7 @@ this guide is the reference.
 | `?file=docs/guide.md` | show one document (relative to `index.html`, or a full URL) |
 | `?site=docs/index.yaml` | show a website (relative, or a full URL; the server must allow CORS) |
 | `?page=guide/install.md` | which page of the website, relative to the index file |
-| `?theme=default` (or `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research`, `backline`, `sundry`) | theme; `<name>-dark`, e.g. `retro-dark`, opens it in dark mode |
+| `?theme=default` (or `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research`, `backline`, `sundry`, `alpine`) | theme; `<name>-dark`, e.g. `retro-dark`, opens it in dark mode |
 | `?accent=violet` | accent colour (one the theme has, see §3) |
 | `#section-id` | open scrolled to that heading (ids: §4) |
 | `#slide-3` | in a slideshow, open on the third slide |
@@ -225,6 +225,11 @@ this guide is the reference.
   - Dark mode: a charcoal sheet with lighter shades of the colours.
   - Accents (the cover): `indigo` (default), `teal`, `tomato`, `marigold`, `plum`, `slate`.
   - Its splash flavor: `sundry`.
+- **`alpine` theme.** A mountain map on a winter morning: snow, navy ink, one signal colour,
+  large geometric headings. An ordinary page opens under a ridge of peaks. Dark mode is the
+  same slope by moonlight. Made to go with `scenery: snow` (§4, Slideshow).
+  - Accents: `signal` (default, red), `glacier` (blue), `lichen` (green), `larch` (amber),
+    `heather` (purple).
 - **Remembered choices.** The reader's own theme, accent and dark-mode picks are
   remembered in their browser. A page never forces dark mode.
   - On a website with `change-theme: true`, a reader's pick replaces the `theme` and
@@ -275,13 +280,17 @@ toc: left
 | Key | Values | Effect |
 |---|---|---|
 | `icon` | a [Lucide](https://lucide.dev/icons) name: `book-open`, `rocket`, `chef-hat` (`Book Open`/`bookOpen` also work) | replaces the "M" in the header. An unknown name or no network keeps the "M". |
-| `theme` | `default`, `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research`, `backline`, `sundry` | the theme for this document |
+| `theme` | `default`, `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research`, `backline`, `sundry`, `alpine` | the theme for this document |
 | `accent` | an accent of that theme | the accent for this document |
 | `toc` | `right` (default), `left` | side of the "On this page" column |
 | `change-theme` | `true`, `false` (default) | shows the header's palette button so readers can change the theme and accent; set it once in `index.yaml` for a site |
 | `beautiful-mermaid` | `true`, `false` (default) | draws the page's Mermaid diagrams in the theme's polished style (§6, Mermaid) |
 | `search` | `true` (whole website), `page` (this page only), `false` (default) | a Search button in the header plus Ctrl K / `/`; results are sections, opened at the heading. Every word typed must match, from the start of a word. Pages are only fetched the first time a reader opens search, never on load. Set it once in `index.yaml` |
 | `slideshow` | `true`, `false` (default) | shows the page as slides, split at each `---` (below) |
+| `scroll`, `trail` | `true`, `false` (default) | in a slideshow: scroll sideways through it; a clickable map of the slides (below) |
+| `scenery`, `scenery-time` | `snow`, `snow, python`; `dawn to night` (default), `night` … | in a slideshow: a landscape behind the slides (below) |
+| `menu` | `left` (default), `top` | on a website: the pages in a panel, or in the header (for up to about 6 entries); set it in `index.yaml` |
+| `heading-font`, `body-font` | a font file's path (woff2, woff, ttf, otf), relative to the file that names it, or an installed family | a typeface for the headings, or for the text |
 | `fit`, `align`, `transition` | `true` (default) / `false`; `top` (default) / `center`; `slide` (default) and others, below | in a slideshow, the default for every slide |
 
 ### Slideshow
@@ -339,10 +348,33 @@ One line about it.
     - `unreveal`: the old slide closes to a circle that shrinks away, 0.75s.
     - `bounce`: the new slide drops in from above and bounces as it lands (going back, it
       comes up from below), 1s.
+    - `parallax`: the slides pass sideways and each block on them moves at its own speed, so
+      they arrive one by one, 0.8s. The one for `scroll: true` and `scenery`.
+    - `whiteout`: a gust of snow blows across and hides everything; when it clears, the new
+      slide is there, 1.3s.
     - `dissolve`: fine grains of the new slide come through at random, 0.7s.
     - `datamosh`: a glitch, like a video that lost its keyframe: blocks of the old slide are
       dragged and smeared, the new one breaks through, then it snaps clean, 1.15s.
     - `none`: at once. Readers who ask for reduced motion always get this.
+  - `side`: `left` or `right`: the content keeps to that side of a wide screen, about 60% of
+    it (a landmark or empty space takes the rest).
+  - `name`: what the trail calls the slide. Without it, its first heading.
+  - `landmark`: what stands on it in the scenery (next).
+- **A deck that scrolls:** `scroll: true` in the front matter. The wheel, a trackpad, a drag
+  or a finger moves along the deck, the transitions follow the hand, and it comes to rest on
+  a slide. `trail: true` puts a map of the slides along the bottom.
+- **Scenery:** `scenery: snow` draws a winter landscape behind every slide, one long picture
+  the deck travels along. Use it with `scroll: true`, `trail: true` and `transition: parallax`.
+  - `scenery: snow, python` adds a python in the accent's colour that travels with the reader:
+    it threads through the letters of a `<monument>` on the first slide and coils into an @ on
+    the last, which should therefore be the contact slide, with `side="left"`. `heavy` adds snow.
+  - `scenery-time`: one or two of `dawn`, `morning`, `noon`, `afternoon`, `evening`, `dusk`,
+    `night` (`dawn to night` is the default). Dark mode shows the whole deck in one night.
+  - `landmark` is one of `cairn`, `containers`, `flags`, `lighthouse`, `pump`, `ropeteam`,
+    `tent`, `turbines`. It stands opposite the content, so give the slide a `side`. A number
+    moves it: `landmark="tent 60"` is 60% across.
+  - Text lies straight on the sky and changes between light and dark with it. Leave
+    `background` off, and keep to a heading and two short paragraphs or four bullets.
 - **What it looks like:** each slide fills the window under the header. Content is laid out
   about 960px wide and grows with the window. No headings column. Bottom right: previous,
   "3 / 12", next, full screen. Only whole slides move; nothing on them appears in steps.
@@ -979,6 +1011,43 @@ A sentence or two of intro.
   - Bare words work for flavor, height and align: `<splash spotlight full>`. `side`
     and `text` need the name.
 
+### monument, waypoint, kit and signpost: portfolios and CVs
+
+```markdown
+<monument text="John / Snow" shift="0 / 0.35">
+Python tech lead. I find where it *starts*, and fix it there.
+</monument>
+
+<waypoint name="Halyard Freight" role="Backend developer" from="2012" to="2015" place="Rotterdam">
+Wrote the parser that reads 31 layouts of container lists.
+</waypoint>
+
+<kit>
+- Python: 14
+- PostgreSQL: 13
+- Rust, a little: 2
+</kit>
+
+<signpost>
+<sign to="work/find-the-pump.md" title="Find the pump" time="2 min">
+A 3 a.m. outage, drawn as a map
+</sign>
+<sign to="index.md" title="Back" side="left" />
+</signpost>
+```
+
+- **`<monument>`**: a few giant words; `/` begins a new line. They are the page's `#`
+  heading, so write no other. `shift` moves each line to the right, in letter heights;
+  `lower` keeps small letters. The body stands above the words. One per page, on a slide of
+  its own; 3–6 letters to a line look best.
+- **`<waypoint>`**: one job or project. `name` (a `##` heading; `level="3"` for `###`),
+  `role`, `from`, `to`, `place`; the body says what was done.
+- **`<kit>`**: a list of `- Skill: years`. The more years, the heavier the word; the years
+  show as a small figure. `unit="projects"` counts something else. Needs a typeface with many
+  weights to show at its best (`heading-font`).
+- **`<signpost>`** holds `<sign>`s: `to` (a page or URL), `title`, `time` (any text) and
+  `side` (`right`, the default, or `left`: where it points). The body is one line.
+
 ### Mermaid diagrams
 ````markdown
 ```mermaid
@@ -1046,6 +1115,10 @@ sequenceDiagram
 - **Landing pages:** `<splash>` or a first `<hero>`, then `<features>`, a `<stats>`
   row, more `<hero>` bands (one `tone="accent"` call to action near the end), and a `<faq>`.
 - **Talks and briefings:** `slideshow: true` on that page (§4).
+- **Portfolios:** the `alpine` theme with `menu: top` in `index.yaml`, and a first page with
+  `slideshow`, `scroll`, `trail`, `scenery: snow, python` and `transition: parallax`:
+  a `<monument>`, one `<waypoint>` a slide with a `landmark` that says something about it, a
+  `<kit>`, a `<signpost>` to the case studies, contact last. `sample-portfolio/` is one.
 - **Large sites:** `search: true` in `index.yaml`, and a `<search-box>` on the home page.
 - **Website:** put the landing page first in `nav`, group pages into sections of 3–8,
   set `icon`, `theme`, `accent` (and `change-theme: true` if readers may switch themes)

@@ -1,0 +1,27 @@
+# John Snow, Python tech lead: a portfolio that scrolls sideways through one winter's day.
+# Open it with index.html?site=sample-portfolio/index.yaml
+#
+# He is made up, and so are the companies, the colleagues and the figures (see colophon.md).
+#
+#   traverse.md   the portfolio: a slideshow that scrolls, with a landscape behind it
+#   work/         three case studies, each a short traverse of its own at one time of day
+#   cv.md         the same story on ordinary pages, for printing
+#   media/        the typeface (Jost, under the SIL Open Font License) and a map
+site_name: John Snow
+
+# front matter for every page (a page's own front matter wins)
+theme: alpine
+accent: signal
+icon: mountain-snow
+menu: top                         # the pages in the header instead of a panel
+heading-font: media/jost.woff2
+body-font: media/jost.woff2
+
+nav:
+  The traverse: traverse.md
+  Work:
+    Find the pump: work/find-the-pump.md
+    A forecast people trusted: work/forecast.md
+    The quiet release: work/quiet-release.md
+  CV: cv.md
+  Colophon: colophon.md

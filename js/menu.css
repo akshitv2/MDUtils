@@ -1,0 +1,46 @@
+/*
+ * js/menu.css: a website's pages in the header (html.menu-top; js/menu.js). Only wide
+ * screens: below 1100px the pages are in the drawer.
+ *
+ * .topbar .site-nav > .nav-list > .nav-item > .nav-link, or details.nav-section > summary +
+ * .nav-list (a menu below it). Classes are repeated to win over the theme's panel styles.
+ */
+
+@media screen and (min-width: 1100.02px) {
+  .has-site.menu-top.menu-top { --site-nav-width: 0px; }
+  .has-site.menu-top.menu-top :is(.nav-hide, .nav-show, .home-button, .doc-source, .app-version) { display: none; }
+
+  .has-site.menu-top.menu-top .topbar .site-nav {
+    position: static;
+    display: block;
+    align-self: center;
+    height: auto;
+    margin-left: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .has-site.menu-top .topbar .topbar-actions { margin-left: .25rem; }
+  .menu-top .topbar .site-nav > .nav-list { display: flex; align-items: center; gap: .15rem; font-size: .95rem; }
+  .menu-top .topbar .site-nav > .nav-list > .nav-item > .nav-link,
+  .menu-top .topbar .site-nav > .nav-list > .nav-item > .nav-section > .nav-section-title { padding: .4rem .7rem; font-weight: 500; }
+
+  .menu-top .topbar .nav-section { position: relative; }
+  .menu-top .topbar .nav-section > .nav-section-title::after { transform: translateY(-.1rem) rotate(45deg); }
+  .menu-top .topbar .nav-section[open] > .nav-section-title::after { transform: translateY(.1rem) rotate(225deg); }
+  .menu-top .topbar .nav-section[data-depth="0"] > .nav-list {
+    position: absolute;
+    top: calc(100% + .4rem);
+    right: 0;
+    z-index: 20;
+    min-width: 13rem;
+    margin: 0;
+    padding: .4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--drawer-shadow);
+  }
+}

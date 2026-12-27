@@ -26,6 +26,10 @@ tag is a script in this folder, usually with a stylesheet of the same name.
 | `<flowchart>`, `<node-n>`, `<arrows>` | `flowchart.js`, `flowchart.css` | card-like nodes joined by arrows, laid out automatically |
 | `<splash>` | `splash.js`, `splash.css` | a showcase opening for a page, across the whole window |
 | ` ```mermaid ` | `mermaid.js`, `mermaid.css` | Mermaid diagrams from code blocks |
+| `<monument>` | `monument.js`, `monument.css` | a few giant words, for the opening of a portfolio |
+| `<waypoint>` | `waypoint.js`, `waypoint.css` | a job or project: name, role, dates, place |
+| `<kit>` | `kit.js`, `kit.css` | skills whose weight says how long they have been used |
+| `<signpost>`, `<sign>` | `signpost.js`, `signpost.css` | links as signs along a mountain path |
 
 ## Writing block tags
 
@@ -467,6 +471,19 @@ markup:
 | faq | `.faq` > `.faq-intro`, `.faq-tools` (`.faq-filter input`, `.faq-toggle`), `.faq-list` > `details.faq-item#faq-<slug>` > `summary.faq-q` (`.faq-num`, `.faq-q-text`, `.faq-chevron`) + `.faq-a`; `.faq-empty` | `single` uses the `name` attribute of `<details>`; a `#faq-…` hash opens its question |
 | embed | `figure.embed.embed-<kind>` > `.embed-frame.embed-<ratio>` (`button.embed-load` until clicked, then `iframe.embed-media`) + `.embed-bar` + `figcaption` | `MDView.embed.identify(url, attrs)` returns the provider, embed address and link |
 | search | `button.search-button` (header), `.search-box-wrap > button.search-box[data-search-open]`, `dialog.search-dialog > .search-panel` (`.search-field`, `.search-status`, `ul.search-results > li.search-result[aria-selected] > a`, `.search-foot`) | `--search-bg`, `--search-blur`, `--search-radius`. Builds the index on first open: fetches every page in `index.yaml` (6 at a time), renders it, and splits it at headings. `MDView.search.open()` / `.close()` / `.find(index, query)` |
+
+## Tags for portfolios
+
+`monument`, `waypoint`, `kit` and `signpost` are written up for authors in `AI-GUIDE.md` §6.
+
+| Tag | Markup (main classes) | For themes |
+|---|---|---|
+| monument | `.monument` > `h1.monument-words` > `.monument-line` > `.monument-letter`, then `.monument-text` (shown above the words) | `--monument-ink`, `--monument-size`. `js/scenery-snow.js` measures the letters to lay snow on them |
+| waypoint | `article.waypoint` > `.waypoint-name`, `.waypoint-line` (`.waypoint-blaze`, `.waypoint-dates`), `.waypoint-body` | the blaze is white, `--accent`, white |
+| kit | `ul.kit` > `li` > `.kit-name`, `.kit-years` | `--heavy` (0 to 1) on each `li` sets the weight |
+| signpost | `nav.signpost` > `a.sign(.sign-left)` > `.sign-title`, `.sign-time`, `.sign-text` | its colours are its own, in dark mode too |
+
+Large type uses `var(--font-heading, ...)`, which the front matter's `heading-font` sets.
 
 ## Adding a tag
 

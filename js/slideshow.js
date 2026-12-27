@@ -6,6 +6,9 @@
  *   fit: true            (optional: the default for every slide)
  *   align: top           (optional: the default for every slide)
  *   transition: slide    (optional: the default for every slide)
+ *   scroll: true         (optional: the deck scrolls sideways; see Scrolling)
+ *   trail: true          (optional: a map of the slides instead of "3 / 12")
+ *   scenery: snow        (optional: a landscape behind all the slides; js/scenery.js)
  *   ---
  *
  *   # First slide
@@ -29,14 +32,25 @@
  *               background's own brightness decides
  *   transition  how the slide comes in, and leaves again on the way back: slide (default),
  *               fade, wipe, vertical-wipe, clean-wipe, page-turn, vertical-page-turn, flip,
- *               middle-flip, cube-turn, unreveal, bounce, dissolve, datamosh or none
- *               (js/slide-transitions.js).
+ *               middle-flip, cube-turn, unreveal, bounce, parallax, whiteout, dissolve,
+ *               datamosh or none (js/slide-transitions.js).
  *               Readers who ask for reduced motion get none
+ *   side        left or right: the content keeps to that side, on screens with the room
+ *   name        what the trail calls the slide (default: its first heading)
+ *   landmark    what stands on it in the scenery (js/scenery.js)
  *
  * Moving: the arrow keys, Space, Page Up / Down, Home / End, a swipe, or the bar's
  * buttons; F for full screen. On a slide that scrolls, the keys that go down scroll it
  * first. The keys are left alone while typing and while a tab, menu, dialog or full-screen
  * diagram has them.
+ *
+ * Scrolling (`scroll: true`): the wheel, a trackpad, a drag on an empty part of the slide or
+ * a finger moves along the deck, and every transition follows the hand, either way. Let go,
+ * and the deck comes to rest on a slide. The keys and buttons go one slide on, at the same
+ * easy pace. With reduced motion, each turn of the wheel shows the next slide.
+ *
+ * The trail (`trail: true`): a winding line along the bottom with a stop for each slide,
+ * named and clickable; the part already travelled is coloured.
  *
  * Sizes: the slide fills the window, and its content grows with it, so it reads the same on
  * a laptop and on a projector. Content is laid out at its normal size on a page of the
@@ -44,13 +58,14 @@
  * measure themselves as on any page. Slides not on show stay laid out, beside the stage.
  *
  * On the page: #doc > .slides > section.slide(.is-current | .is-past) > .slide-backdrop? +
- * .slide-view > .slide-frame > .slide-body.markdown-body, and nav.slide-bar after #doc.
+ * .slide-view > .slide-frame > .slide-body.markdown-body, and nav.slide-bar after #doc
+ * (.has-trail: with .slide-trail in it).
  * html has .slideshow, and .slides-full in full screen. Styled by js/slideshow.css.
  *
  * For js/app.js, which owns the URL and the headings:
  *   MDView.slideshow.isOn(meta)            does the front matter ask for slides?
  *   MDView.slideshow.renderer(meta)        the renderSlide option of js/markdown.js
- *   MDView.slideshow.start(doc, onChange)  shows the rendered slides in doc; returns
+ *   MDView.slideshow.start(doc, onChange, meta)  shows the rendered slides in doc; returns
  *       { length, show(i, { animate, target }), indexOf(element) }
  *   MDView.slideshow.stop()                back to an ordinary page
  */
@@ -73,7 +88,8 @@
   const MIN_SHRINK = 0.5;      // how far fit goes, of the size the content has on this screen
   const MIN_SCALE = 0.7;       // ... and of its normal size, so a phone's text stays readable
   // a printed slide: 16:9, as in slideshow.css (@page slide)
-  const PRINT = { width: 1280 - 2 * 64, height: 720 - 2 * 48, minShrink: 0.2 };
+  const PAPER = { width: 1280, height: 720 };
+  const PRINT = { width: PAPER.width - 2 * 64, height: PAPER.height - 2 * 48, minShrink: 0.2 };
 
   // ------------------------------------------------------------------ settings
 
@@ -95,6 +111,13 @@
     if (['center', 'centre', 'middle'].includes(v)) return 'center';
     warn(`align: "${value}" is not top or center; ignoring it.`);
     return undefined;
+  }
+
+  function sideOf(value) {
+    const v = value == null ? '' : String(value).trim().toLowerCase();
+    if (!v || v === 'left' || v === 'right') return v;
+    warn(`side: "${value}" is not left or right; ignoring it.`);
+    return '';
   }
 
   const isOn = (meta) => flag(meta.slideshow, 'slideshow') === true;
@@ -132,10 +155,15 @@
       const text = /^(light|dark)$/i.test(attrs.text || '') ? attrs.text.toLowerCase() : '';
       if (attrs.text && !text) warn(`text="${attrs.text}" is not light or dark; ignoring it.`);
 
+      const side = sideOf(attrs.side);
       const classes = ['slide', `slide-${align}`];
+      if (side) classes.push(`slide-side-${side}`);
       if (!html.trim()) classes.push('slide-bare');   // only a background
       let data = ` data-transition="${transitions.read(attrs.transition) || transitionAll}"`;
       if (!fit) data += ' data-fit="off"';
+      for (const key of ['name', 'landmark']) {
+        if (typeof attrs[key] === 'string' && attrs[key].trim()) data += ` data-${key}="${h.escapeHtml(attrs[key].trim())}"`;
+      }
       let backdrop = '';
       if (back) {
         if (text) data += ` data-text="${text}"`;
@@ -271,7 +299,11 @@
   function applyBackground(slide) {
     const { color, image, text } = slide.dataset;
     const picture = slide.querySelector(':scope > .slide-backdrop > img');
-    if (!color && !image && !picture) return;
+    if (!color && !image && !picture) {
+      // straight on the scenery: the text goes by how light the sky is there
+      if (deck && deck.scenery) setTone(slide, text ? text === 'dark' : deck.scenery.isLight(deck.slides.indexOf(slide)));
+      return;
+    }
     if (color) slide.style.backgroundColor = color;
     if (image) slide.style.backgroundImage = image;
     if (text) { setTone(slide, text === 'dark'); return; }
@@ -317,7 +349,7 @@
 
   // ------------------------------------------------------------------ sizes
 
-  let deck = null;   // { stage, slides, index, onChange, dirty: Set of slides to fit, printing }
+  let deck = null;   // { stage, slides, index, onChange, dirty: Set of slides to fit, printing, scrolls, scenery }
 
   const bodyOf = (slide) => slide.querySelector(':scope > .slide-view > .slide-frame > .slide-body');
   const viewOf = (slide) => slide.querySelector(':scope > .slide-view');
@@ -425,7 +457,7 @@
   function fitNeighbours() {
     clearTimeout(ahead);
     ahead = setTimeout(() => {
-      if (!deck || deck.printing || endMove) return;   // while slides move: settle asks again
+      if (!deck || deck.printing || endMove || travel.frame) return;   // while slides move: settle asks again
       for (const slide of [deck.slides[deck.index + 1], deck.slides[deck.index - 1]]) {
         if (slide && deck.dirty.has(slide)) fit(slide);
       }
@@ -438,6 +470,7 @@
     sizeStage();
     deck.dirty = new Set(deck.slides);
     schedule();
+    if (deck.scenery) deck.scenery.resize();
   }
 
   const resized = new ResizeObserver((entries) => {
@@ -472,10 +505,12 @@
     deck.printing = true;
     sizeStage();
     deck.slides.forEach(fit);
+    if (deck.scenery) deck.scenery.print(PAPER);
   });
   window.addEventListener('afterprint', () => {
     if (!deck) return;
     deck.printing = false;
+    if (deck.scenery) deck.scenery.print(null);
     fitAll();
   });
 
@@ -495,14 +530,69 @@
     '<button class="slide-button slide-full" type="button" aria-keyshortcuts="F"></button>';
   const [back, next, fullButton] = bar.querySelectorAll('button');
   const counter = bar.querySelector('.slide-count');
-  back.addEventListener('click', () => show(deck.index - 1));
-  next.addEventListener('click', () => show(deck.index + 1));
+  back.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
   fullButton.addEventListener('click', () => toggleFull());
 
   function updateBar() {
     counter.textContent = `${deck.index + 1} / ${deck.slides.length}`;
     back.disabled = deck.index === 0;
     next.disabled = deck.index === deck.slides.length - 1;
+    if (trail) trail.mark(deck.index);
+  }
+
+  // ------------------------------------------------------------------ the trail
+
+  let trail = null;   // { at(pos), mark(i), remove() }, with `trail: true`
+
+  const bend = (x) => 50 + 34 * Math.sin(x * 0.62 + 0.4) * Math.cos(x * 0.23);   // height at slide x, in %
+
+  function nameOf(slide, i) {
+    if (slide.dataset.name) return slide.dataset.name;
+    const heading = slide.querySelector('h1, h2, h3, h4, h5, h6');
+    return (heading && (heading.getAttribute('aria-label') || heading.textContent).trim()) || `Slide ${i + 1}`;
+  }
+
+  function buildTrail(slides) {
+    const last = Math.max(1, slides.length - 1);
+    let d = '';
+    for (let k = 0; k <= last * 12; k++) d += `${k ? 'L' : 'M'}${(k / last / 12 * 100).toFixed(2)} ${bend(k / 12).toFixed(2)}`;
+    const line = (name) => `<svg class="slide-trail-line ${name}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>`;
+    const el = document.createElement('div');
+    el.className = 'slide-trail';
+    el.innerHTML = `${line('is-ahead')}${line('is-behind')}<i class="slide-trail-head" aria-hidden="true"></i>`;
+    const [, behind, head] = el.children;
+    const stops = slides.map((slide, i) => {
+      const stop = document.createElement('button');
+      stop.type = 'button';
+      stop.className = 'slide-stop';
+      stop.style.left = `${i / last * 100}%`;
+      stop.style.top = `${bend(i)}%`;
+      const name = document.createElement('span');
+      name.className = 'slide-stop-name';
+      name.textContent = nameOf(slide, i);
+      stop.append(name);
+      stop.addEventListener('click', () => show(i));
+      el.append(stop);
+      return stop;
+    });
+    bar.classList.add('has-trail');
+    next.before(el);
+    return {
+      at(pos) {
+        const part = pos / last * 100;
+        behind.style.clipPath = `inset(-20% ${(100 - part).toFixed(2)}% -20% -1%)`;
+        head.style.left = `${part.toFixed(2)}%`;
+        head.style.top = `${bend(pos).toFixed(2)}%`;
+      },
+      mark(i) {
+        stops.forEach((stop, k) => {
+          stop.classList.toggle('is-past', k < i);
+          if (k === i) stop.setAttribute('aria-current', 'step'); else stop.removeAttribute('aria-current');
+        });
+      },
+      remove() { bar.classList.remove('has-trail'); el.remove(); },
+    };
   }
 
   // ------------------------------------------------------------------ moving
@@ -510,7 +600,16 @@
   let endMove = null;   // while one slide gives way to another: ends that at once
   function settle() {
     if (endMove) endMove();
+    if (deck && deck.scrolls) rest(Math.round(travel.goal));
   }
+
+  // what follows the deck's position between slides: 2.3 is on the way from the third to the fourth
+  function follow(pos) {
+    if (deck.scenery) deck.scenery.at(pos);
+    if (trail) trail.at(pos);
+  }
+
+  const step = (dir) => show((deck.scrolls ? Math.round(travel.goal) : deck.index) + dir);
 
   // Shows slide i (from 0). target: an element on it to scroll to, if the slide scrolls.
   function show(i, { animate = true, target = null } = {}) {
@@ -519,7 +618,11 @@
     const from = slides[deck.index];
     const to = slides[i];
 
-    if (to !== from) {
+    if (deck.scrolls) {
+      if (i !== deck.index) viewOf(to).scrollTop = 0;
+      if (animate && !reduced()) go(i);
+      else rest(i);
+    } else if (to !== from) {
       settle();
       if (deck.dirty.has(to)) fit(to);
       viewOf(to).scrollTop = 0;
@@ -528,11 +631,13 @@
       const late = forward ? to : from;
       const name = animate && !reduced() ? late.dataset.transition : 'none';
       if (name !== 'none') {
+        const start = deck.index;
         endMove = transitions.play(name, {
           stage: deck.stage, from, to, forward, paperOf,
-          done() { endMove = null; fitNeighbours(); },
+          onFrame: (t) => follow(start + (i - start) * (name === 'parallax' ? t : t * t * (3 - 2 * t))),
+          done() { endMove = null; follow(i); fitNeighbours(); },
         });
-      }
+      } else follow(i);
       deck.index = i;
       place();
       fitNeighbours();
@@ -541,6 +646,7 @@
       const view = viewOf(to);
       view.scrollTop += target.getBoundingClientRect().top - view.getBoundingClientRect().top - parseFloat(getComputedStyle(view).paddingTop);
     }
+    if (deck.scrolls && i !== deck.index) return;   // told when it gets there
     updateBar();
     deck.onChange(i);
   }
@@ -554,6 +660,182 @@
       s.inert = k !== deck.index;
     });
   }
+
+  // ------------------------------------------------------------------ scrolling
+
+  // With `scroll: true` the deck has a position, pos, that follows its goal like something
+  // with weight: the wheel and the keys move the goal, a finger holds pos itself. Between
+  // two slides the later one's transition is drawn at that point of its way.
+  const travel = { pos: 0, goal: 0, speed: 0, ease: 0.2, held: false, frame: 0, last: 0, pair: -1, act: null };
+  const WHEEL = 1.6;       // how far the deck goes for the wheel's own distance
+  const COMMIT = 0.06;     // this much of a slide is enough to go on to the next
+
+  function endPair() {
+    if (travel.act) travel.act.end();
+    travel.act = null;
+    travel.pair = -1;
+  }
+
+  // draws the deck at travel.pos
+  function drawTravel() {
+    const { slides } = deck;
+    const { pos } = travel;
+    const i = Math.min(Math.floor(pos), slides.length - 2);
+    if (Number.isInteger(pos)) endPair();
+    else {
+      if (travel.pair !== i) {
+        endPair();
+        const [early, late] = [slides[i], slides[i + 1]];
+        for (const s of [early, late]) if (deck.dirty.has(s)) fit(s);
+        travel.act = transitions.scrub(late.dataset.transition, { stage: deck.stage, early, late, paperOf });
+        travel.pair = i;
+      }
+      travel.act.frame(pos - i);
+    }
+    const index = Math.round(pos);
+    if (index !== deck.index) {
+      slides[deck.index].querySelectorAll('video, audio').forEach((m) => m.pause());
+      deck.index = index;
+      place();
+      updateBar();
+      deck.onChange(index);
+    }
+    root.style.setProperty('--scroll-progress', (slides.length > 1 ? pos / (slides.length - 1) : 1).toFixed(4));
+    follow(pos);
+  }
+
+  function runTravel(now) {
+    travel.frame = 0;
+    if (!deck || !deck.scrolls) return;
+    const dt = clamp((now - travel.last) / 1000, 0.001, 0.05);
+    travel.last = now;
+    if (travel.held) { travel.pos = travel.goal; travel.speed = 0; } else {
+      // a critically damped spring: it starts and ends softly and never overshoots
+      const k = 2 / travel.ease;
+      const x = k * dt;
+      const decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const gap = travel.pos - travel.goal;
+      const pull = (travel.speed + k * gap) * dt;
+      travel.speed = (travel.speed - k * pull) * decay;
+      travel.pos = clamp(travel.goal + (gap + pull) * decay, 0, deck.slides.length - 1);
+      if (Math.abs(travel.pos - travel.goal) < 0.0006 && Math.abs(travel.speed) < 0.01) { travel.pos = travel.goal; travel.speed = 0; }
+    }
+    drawTravel();
+    if (travel.pos !== travel.goal) wake();
+    else if (Number.isInteger(travel.pos)) fitNeighbours();
+  }
+  function wake() {
+    if (travel.frame) return;
+    if (!travel.speed) travel.last = performance.now();
+    travel.frame = requestAnimationFrame(runTravel);
+  }
+
+  // to slide i, on the way through those between
+  function go(i) {
+    clearTimeout(travel.wait);
+    travel.goal = i;
+    travel.ease = 0.24 + 0.045 * Math.min(8, Math.abs(i - travel.pos));
+    wake();
+  }
+  // at slide i, at once
+  function rest(i) {
+    clearTimeout(travel.wait);
+    cancelAnimationFrame(travel.frame);
+    travel.frame = 0;
+    travel.pos = travel.goal = clamp(i, 0, deck.slides.length - 1);
+    travel.speed = 0;
+    if (deck.dirty.has(deck.slides[travel.pos])) fit(deck.slides[travel.pos]);
+    drawTravel();
+    fitNeighbours();
+  }
+  // The hand is off: on to the next slide in the direction it was going, or back if it has
+  // hardly moved. After a long way, to the nearest one but for a small part.
+  function letGo(dir, far) {
+    const enough = far > 1 ? 0.3 : COMMIT;
+    const i = dir > 0 ? Math.ceil(travel.goal - enough) : Math.floor(travel.goal + enough);
+    go(clamp(i, 0, deck.slides.length - 1));
+  }
+
+  // can something under the pointer still scroll that way by itself?
+  function insideScrollerY(el, dir) {
+    for (; el && el !== deck.stage && el !== document.body; el = el.parentElement) {
+      if (el.scrollHeight <= el.clientHeight + 1 || !SCROLLS.test(getComputedStyle(el).overflowY)) continue;
+      if (dir < 0 ? el.scrollTop > 1 : el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
+    }
+    return false;
+  }
+
+  let wheelFrom = 0;    // where this turn of the wheel began
+  let wheelAt = 0;
+  document.addEventListener('wheel', (e) => {
+    if (!deck || !deck.scrolls || e.defaultPrevented || e.ctrlKey || covered()) return;
+    if (!(e.target instanceof Element) || !e.target.closest('#content')) return;
+    const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    const by = (sideways ? e.deltaX : e.deltaY) * [1, 18, window.innerHeight][e.deltaMode];
+    const dir = Math.sign(by);
+    if (!dir || (sideways ? insideScrollerX(e.target, dir) : insideScrollerY(e.target, dir))) return;
+    e.preventDefault();
+    const now = performance.now();
+    if (reduced()) {
+      if (now - wheelAt > 350) step(dir);
+      wheelAt = now;
+      return;
+    }
+    if (now - wheelAt > 250) wheelFrom = travel.goal;
+    wheelAt = now;
+    travel.goal = clamp(travel.goal + by * WHEEL / deck.stage.clientWidth, 0, deck.slides.length - 1);
+    travel.ease = 0.14;
+    wake();
+    clearTimeout(travel.wait);
+    travel.wait = setTimeout(() => { if (deck && deck.scrolls && !travel.held) letGo(dir, Math.abs(travel.goal - wheelFrom)); }, 130);
+  }, { passive: false });
+
+  // A drag holds the deck: { x, y, pos, on: moving it yet?, trace: the last few points }
+  let drag = null;
+  const GROUND = '.slides, .slide, .slide-view, .slide-frame, .slide-body';   // nothing on it to select or press
+
+  function dragStart(x, y, time) {
+    drag = { x, y, pos: travel.pos, on: false, trace: [[x, time]] };
+  }
+  function dragMove(x, y, time) {
+    const dx = x - drag.x;
+    if (!drag.on) {
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(y - drag.y) * 1.2) return;
+      drag.on = true;
+      travel.held = true;
+      clearTimeout(travel.wait);
+      root.classList.add('slides-held');
+    }
+    drag.trace.push([x, time]);
+    if (drag.trace.length > 6) drag.trace.shift();
+    travel.goal = clamp(drag.pos - dx * 1.15 / deck.stage.clientWidth, 0, deck.slides.length - 1);
+    wake();
+  }
+  function dragEnd(time) {
+    const was = drag;
+    drag = null;
+    travel.held = false;
+    root.classList.remove('slides-held');
+    if (!was || !was.on || !deck || !deck.scrolls) return;
+    const [x0, t0] = was.trace[0];
+    const [x1, t1] = was.trace[was.trace.length - 1];
+    const speed = time - t1 > 90 ? 0 : (x0 - x1) / Math.max(16, t1 - t0);   // px a ms
+    const moved = travel.goal - was.pos;
+    if (Math.abs(speed) > 0.25) letGo(Math.sign(speed), 0);
+    else go(Math.round(Math.abs(moved) > 0.18 ? travel.goal + Math.sign(moved) * 0.3 : was.pos));
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    if (!deck || !deck.scrolls || e.pointerType !== 'mouse' || e.button !== 0 || reduced() || covered()) return;
+    if (!(e.target instanceof Element) || !e.target.matches(GROUND)) return;
+    dragStart(e.clientX, e.clientY, e.timeStamp);
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerType !== 'mouse') return;
+    if (!(e.buttons & 1)) { dragEnd(e.timeStamp); return; }
+    dragMove(e.clientX, e.clientY, e.timeStamp);
+  });
+  document.addEventListener('pointerup', (e) => { if (drag && e.pointerType === 'mouse') dragEnd(e.timeStamp); });
 
   // ------------------------------------------------------------------ full screen
 
@@ -635,7 +917,7 @@
       const dir = e.key === 'ArrowLeft' ? -1 : 1;
       if (insideScrollerX(at, dir)) return;   // a wide table or code block with the focus
       e.preventDefault();
-      show(deck.index + dir);
+      step(dir);
       return;
     }
 
@@ -652,10 +934,10 @@
     const view = viewOf(deck.slides[deck.index]);
     const left = dir < 0 ? view.scrollTop : view.scrollHeight - view.clientHeight - view.scrollTop;
     if (deck.slides[deck.index].classList.contains('is-scrolling') && left > 2) {
-      const step = e.key.startsWith('Arrow') ? 80 : view.clientHeight * 0.85;
-      view.scrollBy({ top: dir * step, behavior: reduced() ? 'instant' : 'smooth' });
+      const far = e.key.startsWith('Arrow') ? 80 : view.clientHeight * 0.85;
+      view.scrollBy({ top: dir * far, behavior: reduced() ? 'instant' : 'smooth' });
     } else {
-      show(deck.index + dir);
+      step(dir);
     }
   });
 
@@ -668,29 +950,46 @@
     if (e.target.closest(OWN_KEYS) || (window.visualViewport && window.visualViewport.scale > 1.05)) return;
     const t = e.touches[0];
     touch = { x: t.clientX, y: t.clientY, time: e.timeStamp, back: insideScrollerX(e.target, -1), on: insideScrollerX(e.target, 1) };
+    if (deck.scrolls && !reduced() && !touch.back && !touch.on) dragStart(t.clientX, t.clientY, e.timeStamp);
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!drag || !touch) return;
+    if (e.touches.length !== 1) { touch = null; dragEnd(e.timeStamp); return; }
+    dragMove(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp);
   }, { passive: true });
   document.addEventListener('touchend', (e) => {
     const start = touch;
     touch = null;
+    if (drag) { dragEnd(e.timeStamp); return; }   // a scrolling deck: it came along already
     if (!deck || !start || e.touches.length || e.timeStamp - start.time > 800) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - start.x;
     if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(t.clientY - start.y) * 1.5) return;
     if (dx > 0 ? start.back : start.on) return;   // it scrolled a wide table or code block
-    show(deck.index + (dx > 0 ? -1 : 1));
+    step(dx > 0 ? -1 : 1);
   }, { passive: true });
-  document.addEventListener('touchcancel', () => { touch = null; }, { passive: true });
+  document.addEventListener('touchcancel', (e) => { touch = null; if (drag) dragEnd(e.timeStamp); }, { passive: true });
 
   // ------------------------------------------------------------------ start and stop
 
   function leave() {
     resized.disconnect();
     settle();
+    clearTimeout(travel.wait);
+    cancelAnimationFrame(travel.frame);
+    travel.frame = 0;
+    drag = null;
+    travel.held = false;
+    if (deck.scenery) deck.scenery.stop();
+    if (trail) trail.remove();
+    trail = null;
+    root.classList.remove('slides-scroll', 'slides-held');
     deck = null;
   }
 
-  // doc holds the slides rendered with renderer(); onChange(i) is called for each one shown
-  function start(doc, onChange) {
+  // doc holds the slides rendered with renderer(); onChange(i) is called for each one shown;
+  // meta: the front matter
+  function start(doc, onChange, meta = {}) {
     if (deck) leave();
     const stage = document.createElement('div');
     stage.className = 'slides';
@@ -700,11 +999,16 @@
     root.classList.add('slideshow');
 
     const slides = [...stage.querySelectorAll(':scope > .slide')];
-    deck = { stage, slides, index: 0, onChange, dirty: new Set(slides), printing: false };
+    deck = { stage, slides, index: 0, onChange, dirty: new Set(slides), printing: false, scrolls: flag(meta.scroll, 'scroll') === true, scenery: null };
+    Object.assign(travel, { pos: 0, goal: 0, speed: 0, held: false, pair: -1, act: null });
+    root.classList.toggle('slides-scroll', deck.scrolls);
     transitions.prepare(slides.map((s) => s.dataset.transition));
+    if (flag(meta.trail, 'trail') === true) trail = buildTrail(slides);
+    if (MDView.scenery) deck.scenery = MDView.scenery.start(doc, stage, slides, meta);   // null: none asked for
     sizeStage();
     place();
     updateBar();
+    follow(0);
     fit(slides[0]);
     resized.observe(stage);
     for (const slide of slides) resized.observe(bodyOf(slide));

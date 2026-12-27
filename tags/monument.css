@@ -1,0 +1,35 @@
+/* tags/monument.css: the <monument> tag (tags/monument.js) */
+
+.monument {
+  --monument-room: var(--slide-w, min(100vw - 4rem, 60rem));
+  /* as wide as three quarters of the room, but no taller than most of a slide */
+  --monument-size: min(calc(var(--monument-room) * .78 / (var(--letters) * .86)), calc(var(--slide-h, 40rem) * .9 / var(--lines)));
+  display: flex;
+  flex-direction: column-reverse;     /* the heading comes first for screen readers */
+  margin: 1rem 0 2rem;
+}
+.markdown-body .monument .monument-words {
+  margin: 0;
+  color: var(--monument-ink, var(--heading));
+  font-family: var(--font-heading, var(--font-display, var(--font-body)));
+  font-size: var(--monument-size);
+  font-weight: 800;
+  font-kerning: none;
+  letter-spacing: 0;
+  line-height: .8;
+  white-space: nowrap;
+}
+.monument:not(.monument-lower) .monument-words { text-transform: uppercase; }
+.monument-line { display: block; padding-left: calc(var(--shift, 0) * 1em); }
+.monument-letter { display: inline-block; }
+.monument-space { display: inline-block; width: .28em; }
+.monument-text { max-width: 25em; margin-bottom: 1.4rem; font-size: 1.5em; line-height: 1.4; text-wrap: balance; }
+.monument-text > :first-child { margin-top: 0; }
+.monument-text > :last-child { margin-bottom: 0; }
+
+/* on a slide it stands on the slide's foot, and the last line's own foot on the ground */
+@media screen {
+  @media (max-aspect-ratio: 4/5) { :root.slideshow .slide-body > .monument { --monument-size: calc(var(--monument-room) * .98 / (var(--letters) * .86)); } }
+  .slide:has(> .slide-view .slide-body > .monument:only-child) > .slide-view { align-content: end; }
+  :root.slideshow .slide-body > .monument:only-child { margin: 0 0 -.4rem; }
+}

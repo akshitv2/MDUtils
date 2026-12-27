@@ -50,6 +50,18 @@
         orange: 'Orange',
       },
     },
+    // a mountain map on a winter morning; goes with `scenery: snow` (themes/alpine.css)
+    alpine: {
+      label: 'Alpine',
+      accent: 'signal',
+      accents: {
+        signal: 'Signal red',
+        glacier: 'Glacier',
+        lichen: 'Lichen',
+        larch: 'Larch',
+        heather: 'Heather',
+      },
+    },
     // frosted glass panes over a mesh of colour (themes/glass.css)
     glass: {
       label: 'Glass',

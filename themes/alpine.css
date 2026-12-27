@@ -1,0 +1,123 @@
+/*
+ * Alpine theme, light: a printed mountain map on a clear winter morning. Its dark
+ * counterpart, the same slope at night, is alpine-dark.css.
+ *
+ * It builds on the default theme (imported below: the layout and every rule). Snow for the
+ * page, deep navy ink, and one signal colour, that of the paint on a trail marker. Large
+ * geometric headings; hairlines rather than boxes; a page that opens under a thin ridge.
+ * Made with the scenery of js/scenery.js in mind (front matter `scenery: snow`): the text on
+ * the slides then lies straight on the sky.
+ *
+ * Accents: signal (default), glacier, lichen, larch and heather.
+ * Fonts: a geometric sans (Futura, Avenir Next, Century Gothic) where there is one; name
+ * your own with `heading-font` and `body-font` (js/fonts.js). Nothing is downloaded.
+ *
+ * Variables (besides the default theme's): --font-display, --ridge (the line of peaks over
+ * the page), --monument-ink (tags/monument.css).
+ */
+
+@import url("default.css");
+
+:root {
+  --font-body: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: Futura, "Avenir Next", "Century Gothic", "URW Gothic", "Segoe UI", system-ui, sans-serif;
+
+  --header-height: 60px;
+  --content-width: 740px;
+  --radius: 4px;
+  --radius-lg: 6px;
+
+  --bg: #f3f7fc;
+  --surface: #ffffff;
+  --hover: #e6eef8;
+  --text: #27345a;
+  --heading: #14213d;
+  --lead: #3d4c75;
+  --muted: #586789;
+  --border: #ccd8e8;
+  --code-bg: #e4ecf6;
+  --code-text: #22305a;
+  --code-block-bg: #ffffff;
+  --code-header-bg: #f3f7fc;
+  --shadow: 0 1px 2px rgb(20 33 61 / .1);
+  --drawer-shadow: 0 14px 36px rgb(20 33 61 / .2);
+  --backdrop: rgb(20 33 61 / .36);
+  --box-shadow: none;
+  --monument-ink: #14213d;
+  --ridge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cpath d='M0 90V62l70-22 52 18 88-46 60 34 44-14 92 40 76-58 58 30 52-34 96 62 70-24 64 16 84-52 60 28 50-16 88 40 76-34 80 28v32z' fill='%23fff'/%3E%3C/svg%3E");
+
+  /* signal, the default: the red of a trail blaze */
+  --accent: #e23a22;
+  --accent-hover: #c42d18;
+  --accent-text: #bd2b16;
+  --accent-strong: #d3331c;
+  --accent-soft: #fde4de;
+  --on-accent: #ffffff;
+}
+
+[data-accent="signal"]  { --accent: #e23a22; --accent-hover: #c42d18; --accent-text: #bd2b16; --accent-strong: #d3331c; --accent-soft: #fde4de; --on-accent: #ffffff; }
+[data-accent="glacier"] { --accent: #1577c2; --accent-hover: #0f62a3; --accent-text: #0f62a3; --accent-strong: #0f62a3; --accent-soft: #d9ebfa; --on-accent: #ffffff; }
+[data-accent="lichen"]  { --accent: #3b7d3a; --accent-hover: #2e672d; --accent-text: #2e672d; --accent-strong: #2e672d; --accent-soft: #dff0da; --on-accent: #ffffff; }
+[data-accent="larch"]   { --accent: #d98200; --accent-hover: #b26a00; --accent-text: #8f5400; --accent-strong: #a86300; --accent-soft: #fdeccb; --on-accent: #2b1900; }
+[data-accent="heather"] { --accent: #a03a8e; --accent-hover: #852d76; --accent-text: #852d76; --accent-strong: #852d76; --accent-soft: #f6e0f1; --on-accent: #ffffff; }
+
+/* ------------------------------------------------------------------ type */
+
+.markdown-body :is(h1, h2, h3, h4, h5, h6),
+.doc-title { font-family: var(--font-heading, var(--font-display)); }
+.doc-title { font-size: 1.12rem; }
+.markdown-body h1 { font-size: clamp(2.6rem, 1.6rem + 3.4vw, 4.4rem); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+.markdown-body h2 { margin-top: 3.2rem; padding: 0; border: 0; font-size: 2rem; font-weight: 650; letter-spacing: -.01em; line-height: 1.1; }
+.markdown-body h3 { font-size: 1.35rem; font-weight: 600; }
+.brand-mark { border-radius: 50%; }
+
+.markdown-body blockquote {
+  padding: .1rem 0 .1rem 1.3rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
+  background: none;
+  color: var(--heading);
+}
+.markdown-body hr { height: 0; border: 0; border-top: 1px solid var(--border); background: none; }
+
+/* ------------------------------------------------------------------ an ordinary page */
+
+@media screen {
+  /* the sky over the page, behind the header, and a ridge of snow below it */
+  :root:not(.slideshow) body {
+    background:
+      var(--ridge) center 210px / max(100%, 1200px) 90px no-repeat,
+      linear-gradient(#a9d3ee, #e3f1fa) top / 100% 300px no-repeat,
+      var(--bg);
+  }
+  :root:not(.slideshow) body::before {      /* the snow under the ridge */
+    content: "";
+    position: absolute;
+    inset: 299px 0 auto;
+    z-index: -1;
+    height: 160px;
+    background: linear-gradient(#fff, var(--bg));
+  }
+  :root:not(.slideshow) .topbar { position: relative; border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root:not(.slideshow) .scroll-progress { position: fixed; inset: 0 0 auto; }
+  :root:not(.slideshow) .content > #doc { padding-top: 13.5rem; }
+}
+
+/* ------------------------------------------------------------------ slides */
+
+/* text on the sky keeps the trail marker's colour */
+.slide-on-light > .slide-view { --accent: var(--page-accent); --accent-text: color-mix(in srgb, var(--page-accent) 74%, #14213d); --accent-strong: color-mix(in srgb, var(--page-accent) 84%, #14213d); --heading: #14213d; --text: #1b2747; --lead: #1b2747; --muted: #2f3c62; }
+.slide-on-dark > .slide-view { --accent-text: color-mix(in srgb, var(--page-accent) 34%, #fff); --monument-ink: #fff3de; }
+.slide-on-light > .slide-view { --monument-ink: #14213d; }
+.slide-body > h1 { font-size: 4em; line-height: .96; }
+:root.slideshow .slide-body > h1:first-child + p { margin-bottom: 1.1rem; color: inherit; font-size: 1.32em; }
+.slide-body .code-block pre { font-size: 1em; }
+.slide-body .code-block pre code { font-size: 1em; }
+.slide-body h2 { font-size: 3em; font-weight: 700; line-height: 1; }
+.slide-body > :is(p, ul:not(.kit), ol),
+.slide-body .waypoint-body,
+.slide-body :is(.left, .right, .lr-left, .lr-right) > p { font-size: 1.32em; line-height: 1.5; }
+.slide-body > ul.kit { font-size: 2.35em; }
+.slide-body > blockquote { padding: 0; border: 0; font-size: 1.7em; line-height: 1.3; }
+.slide-body > blockquote p { margin: 0; }
+.slide-body > blockquote + p { margin-top: 1rem; }

@@ -1,0 +1,93 @@
+/*
+ * js/scenery.css: a landscape behind the slides (js/scenery.js; html.has-scenery).
+ *
+ * #doc > .scenery > canvas.scenery-sky, -land, -live   under the slides
+ * #doc > canvas.scenery-front                          over them; the pointer goes through
+ * .slide > canvas.scenery-paper                        a slide's own part, when printed
+ * html[data-sky="light"|"dark"]                        the sky at the slide shown, for what
+ *                                                      lies on it: the header, the slide bar
+ *
+ * The picture fills the window, the header lying on its sky. The slides keep off the ground:
+ * --slide-ground is its height (js/scenery-snow.js draws it at the same place).
+ */
+
+:root { --slide-ground: 23.5vh; }
+@media (max-aspect-ratio: 4/5) { :root { --slide-ground: 20vh; } }
+
+.scenery-paper { display: none; }
+
+@media screen {
+  .scenery,
+  .scenery > canvas,
+  .scenery-front { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scenery { overflow: hidden; border-radius: inherit; }
+  /* the tooth of printed paper, over everything drawn */
+  .scenery::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .5;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .3 0 0 0 -1.6 1.05'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
+  }
+  .scenery-front { z-index: 1; pointer-events: none; }
+
+  :root.has-scenery.slideshow { --slides-gap: 0px; --slides-inset: 0px; }
+  :root.has-scenery.slideshow.slideshow .layout { height: 100vh; height: 100dvh; }
+  :root.has-scenery.slideshow .content > #doc {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  :root.has-scenery.slideshow .content > #doc::before { display: none; }
+
+  /* the header lies on the sky */
+  :root.has-scenery.slideshow .topbar {
+    position: absolute;
+    inset: 0 0 auto;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root.has-scenery[data-sky="light"] { --sky-ink: #14213d; --sky-soft: rgb(20 33 61 / .72); --sky-line: rgb(20 33 61 / .28); --sky-wash: rgb(255 255 255 / .34); }
+  :root.has-scenery[data-sky="dark"] { --sky-ink: #ffffff; --sky-soft: rgb(255 255 255 / .8); --sky-line: rgb(255 255 255 / .34); --sky-wash: rgb(8 14 42 / .3); }
+  :root.has-scenery.slideshow .topbar :is(.brand, .icon-button) { color: var(--sky-ink); transition: color .4s; }
+  :root.has-scenery.slideshow .topbar .icon-button:hover { background: var(--sky-wash); }
+  :root.has-scenery.slideshow .topbar :is(.scroll-progress, .app-version, .doc-source) { display: none; }
+  /* the pages, when they are in the header (js/menu.js) */
+  :root.has-scenery.menu-top .topbar .site-nav > .nav-list > .nav-item > .nav-link,
+  :root.has-scenery.menu-top .topbar .nav-section[data-depth="0"] > .nav-section-title { color: var(--sky-ink); }
+  :root.has-scenery.menu-top .topbar .nav-section .nav-link { color: var(--text); }
+  :root.has-scenery.menu-top .topbar .nav-section .nav-link.active { color: var(--accent-text); }
+  :root.has-scenery.menu-top .topbar .site-nav > .nav-list > .nav-item > .nav-link.active { background: none; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: 7px; }
+  :root.has-scenery.menu-top .topbar .site-nav > .nav-list > .nav-item > .nav-link:hover,
+  :root.has-scenery.menu-top .topbar .nav-section[data-depth="0"] > .nav-section-title:hover { background: var(--sky-wash); }
+  :root.has-scenery.menu-top .topbar .nav-section-title::after { border-color: currentColor; }
+
+  :root.has-scenery .slide-view {
+    padding: calc(var(--header-height, 56px) + clamp(1rem, 4vh, 3rem)) clamp(1.25rem, 5%, 6rem) var(--slide-ground);
+  }
+
+  /* every slide begins at the same margin, whatever its size */
+  :root.has-scenery .slide:not(.slide-center, .slide-side-right) > .slide-view { justify-content: start; }
+
+  /* the bar lies on the snow */
+  :root.has-scenery.slideshow .slide-bar {
+    --trail-ink: #14213d;
+    --trail-ground: #fff;
+    --trail-name: #fff;
+    color: var(--trail-ink);
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media print {
+  .scenery, .scenery-front { display: none; }
+  .scenery-paper { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+}

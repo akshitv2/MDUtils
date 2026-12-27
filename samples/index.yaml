@@ -49,6 +49,7 @@ nav:
     Landing pages:
       Hero bands: tags/hero.md
       Splash pages: tags/splash.md
+      Portfolios: tags/portfolio.md
   Splash gallery:
     Any theme:
       Text and a picture: splash/side.md

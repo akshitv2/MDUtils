@@ -17,6 +17,10 @@
  *                             while they run (js/slide-transitions.js; .slides[data-moving] names it);
  *                             on a slide, .slide-sheet and .slide-shade
  * .slide-bar                  previous, "3 / 12", next, full screen
+ *   .has-trail > .slide-trail   a map of the slides instead of the number: two .slide-trail-line
+ *                             (.is-ahead, .is-behind), .slide-trail-head and a button.slide-stop
+ *                             (.is-past, [aria-current]) for each slide, with its .slide-stop-name
+ * html.slides-scroll          the deck scrolls sideways; .slides-held: a hand is on it
  *
  * A theme can set, on html:
  *   --slides-gap      room round the stage (themes whose page is a sheet or a card)
@@ -175,6 +179,12 @@
 
 .slide { box-sizing: border-box; background-position: center; background-size: cover; }
 .slide-center > .slide-view { align-content: safe center; }
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  :root.slideshow .slide-side-left .slide-body { padding-right: 40%; }
+  :root.slideshow .slide-side-right .slide-body { padding-left: 40%; }
+  .slide-side-left > .slide-view { justify-content: start; }
+  .slide-side-right > .slide-view { justify-content: end; }
+}
 
 .slide-frame {
   position: relative;
@@ -341,6 +351,91 @@
 .slide-button:focus-visible { outline: 2px solid var(--accent, #0ea5e9); outline-offset: -2px; }
 .slide-button .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .slide-count { min-width: 3.6em; text-align: center; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+
+/* the trail (`trail: true`): along the whole foot of the slides */
+@media screen {
+  .slide-trail { display: none; }
+  :root.slideshow .slide-bar.has-trail {
+    --trail: var(--trail-ink, var(--text));
+    left: calc(var(--slides-gap) + 1rem);
+    right: calc(var(--slides-gap) + 1rem);
+    gap: .5rem;
+    color: var(--trail);
+  }
+  .has-trail .slide-count { display: none; }
+  .has-trail .slide-trail { position: relative; display: block; flex: 1; height: 44px; margin: 0 1.6rem; }
+  .slide-trail-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; }
+  .slide-trail-line.is-ahead { stroke-dasharray: 2 6; stroke-linecap: round; opacity: .6; }
+  .slide-trail-line.is-behind { stroke: var(--accent); stroke-width: 3.5; stroke-linejoin: round; }
+  .slide-stop {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    margin: -14px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .slide-stop::before {
+    content: "";
+    position: absolute;
+    inset: 8.5px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    background: var(--trail-ground, var(--surface));
+    transition: transform .2s;
+  }
+  .slide-stop.is-past::before { border-color: var(--accent); background: var(--accent); }
+  .slide-stop:hover::before { transform: scale(1.35); }
+  .slide-stop:focus-visible { outline: 2px solid var(--accent); border-radius: 50%; }
+  .slide-stop-name {
+    position: absolute;
+    bottom: calc(100% + 1px);
+    left: 50%;
+    padding: .28rem .55rem;
+    border-radius: 4px;
+    background: var(--trail);
+    color: var(--trail-name, var(--surface));
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 3px);
+    transition: opacity .18s, transform .18s;
+  }
+  .slide-stop:is(:hover, :focus-visible) .slide-stop-name { opacity: 1; transform: translate(-50%, 0); }
+  .slide-stop:is(:nth-of-type(1)) .slide-stop-name { left: -4px; transform: none; }
+  .slide-stop:last-child .slide-stop-name { right: -4px; left: auto; transform: none; }
+  .slide-trail-head {
+    position: absolute;
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    margin: -9px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 1px 5px rgb(10 16 40 / .45);
+    pointer-events: none;
+  }
+
+  :root.slides-scroll .slides { cursor: grab; }
+  :root.slides-scroll .slide-body > * { cursor: auto; }
+  :root.slides-held, :root.slides-held * { cursor: grabbing !important; user-select: none; }
+}
+@media screen and (max-width: 700px) {
+  :root.slideshow .slide-bar.has-trail { left: .4rem; right: .4rem; bottom: .4rem; gap: 0; }
+  .has-trail .slide-trail { height: 34px; margin: 0 1rem; }
+  .slide-stop::before { inset: 10px; }
+}
+
+/* a gust of snow (whiteout): it takes the text's colour */
+.slide-gust { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; color: #fff; pointer-events: none; }
+:root[data-color-scheme="dark"] .slide-gust { color: #cfdcf4; }
 
 /* ------------------------------------------------------------------ on paper */
 

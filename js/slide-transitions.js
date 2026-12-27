@@ -14,6 +14,9 @@
  *   cube-turn   the two slides are sides of a cube, which makes a quarter turn
  *   unreveal    the page closes to a circle that shrinks away, the next slide round it
  *   bounce      the next slide drops in from above, and bounces as it lands
+ *   parallax    the slides pass sideways, and each thing on them at a speed of its own:
+ *               nearer things faster
+ *   whiteout    a gust of snow blows across; when it clears, the next slide is there
  *   dissolve    fine grains of the next slide come through, at random
  *   datamosh    a video that lost its keyframe: blocks of the old picture are dragged along
  *               and smeared, the new one breaks through, then it snaps clean
@@ -29,7 +32,11 @@
  *   MDView.slideTransitions.prepare(names)    loads what those need, ahead of time
  *   MDView.slideTransitions.play(name, { stage, from, to, forward, paperOf, done })
  *       starts it; paperOf(slide) is the colour of a slide's page. Returns a function that ends it
- *       at once. done() is called when it is over, either way.
+ *       at once. done() is called when it is over, either way. onFrame(t), if given, is
+ *       told how far along it is.
+ *   MDView.slideTransitions.scrub(name, { stage, early, late, paperOf })
+ *       the same transition without a clock, for a deck that scrolls (js/slideshow.js):
+ *       returns { frame(t), end() }, and t follows the reader's hand, either way.
  *
  * To add one: an entry in TYPES, whose make(scene) returns { frame(t), end() }. t goes from
  * 0 to 1; frame draws that moment, and end removes every style it has set. scene has stage,
@@ -42,7 +49,7 @@
   const MDView = window.MDView = window.MDView || {};
 
   const TYPES = {
-    slide: { ms: 350 },                                   // slideshow.css: .slide.is-moving
+    slide: { ms: 350, css: true, make: push },            // slideshow.css: .slide.is-moving
     fade: { ms: 450, make: fade },
     wipe: { ms: 600, make: wipe },
     'vertical-wipe': { ms: 600, make: (scene) => wipe(scene, true) },
@@ -54,9 +61,11 @@
     'cube-turn': { ms: 850, make: cubeTurn },
     unreveal: { ms: 750, make: unreveal },
     bounce: { ms: 1000, make: bounce },
+    parallax: { ms: 800, ease: (t) => smooth(t), make: parallax },
+    whiteout: { ms: 1300, make: whiteout },
     dissolve: { ms: 700, make: dissolve },
     datamosh: { ms: 1150, make: datamosh },
-    none: { ms: 0 },
+    none: { ms: 0, make: cut },
   };
 
   const SLOWEST = 50;   // ms: a frame that takes longer counts as this
@@ -76,9 +85,30 @@
     if (names.includes('dissolve')) grain();
   }
 
-  function play(name, { stage, from, to, forward, paperOf, done }) {
+  // Both slides in place and the transition ready to draw: { frame(t), end() }.
+  function set(name, { stage, from, to, forward, paperOf }) {
+    const [early, late] = forward ? [from, to] : [to, from];
+    stage.dataset.moving = name;
+    from.classList.add('is-changing');
+    to.classList.add('is-changing');
+    const act = TYPES[name].make({ stage, from, to, early, late, forward, paperOf, width: stage.clientWidth, height: stage.clientHeight });
+    act.frame(0);
+    return {
+      frame: act.frame,
+      end() {
+        act.end();
+        from.classList.remove('is-changing');
+        to.classList.remove('is-changing');
+        delete stage.dataset.moving;
+      },
+    };
+  }
+
+  const scrub = (name, { stage, early, late, paperOf }) => set(name, { stage, from: early, to: late, forward: true, paperOf });
+
+  function play(name, { stage, from, to, forward, paperOf, done, onFrame }) {
     const type = TYPES[name];
-    const css = type.make ? 'is-changing' : 'is-moving';
+    const ease = type.ease || ((t) => t);
     let request = 0;
     let first = 0;
     let last = 0;
@@ -87,22 +117,24 @@
 
     const end = () => {
       cancelAnimationFrame(request);
-      if (act) act.end();
-      from.classList.remove(css);
-      to.classList.remove(css);
-      delete stage.dataset.moving;
+      act.end();
       done();
     };
 
-    to.getBoundingClientRect();   // where it starts from, before a CSS transition is on
-    stage.dataset.moving = name;
-    from.classList.add(css);
-    to.classList.add(css);
-    if (type.make) {
-      const [early, late] = forward ? [from, to] : [to, from];
-      act = type.make({ stage, from, to, early, late, forward, paperOf, ms: type.ms, width: stage.clientWidth, height: stage.clientHeight });
-      act.frame(0);
-    }
+    if (type.css) {
+      to.getBoundingClientRect();   // where it starts from, before the CSS transition is on
+      stage.dataset.moving = name;
+      from.classList.add('is-moving');
+      to.classList.add('is-moving');
+      act = {
+        frame() {},
+        end() {
+          from.classList.remove('is-moving');
+          to.classList.remove('is-moving');
+          delete stage.dataset.moving;
+        },
+      };
+    } else act = set(name, { stage, from, to, forward, paperOf });
     // The clock starts with the first frame and waits for slow ones (the first time a slide
     // is drawn takes longer), so nothing is skipped. On a computer too slow for it, it is
     // over after twice its time all the same.
@@ -111,7 +143,9 @@
       else first = now;
       last = now;
       if (spent >= type.ms || now - first > 2 * type.ms) { end(); return; }
-      if (act) act.frame(spent / type.ms);
+      const t = ease(spent / type.ms);
+      act.frame(t);
+      if (onFrame) onFrame(t);
       request = requestAnimationFrame(tick);
     };
     request = requestAnimationFrame(tick);
@@ -126,10 +160,140 @@
 
   // ------------------------------------------------------------------ fade
 
-  function fade({ from, to, ms }) {
-    const run = (el, a, b) => el.animate([{ opacity: a }, { opacity: b }], { duration: ms, easing: 'ease-in-out', fill: 'both' });
-    const runs = [run(from, 1, 0), run(to, 0, 1)];
-    return { frame() {}, end() { runs.forEach((r) => r.cancel()); } };
+  function fade({ from, to }) {
+    return {
+      frame(t) {
+        const p = smooth(t);
+        from.style.opacity = (1 - p).toFixed(3);
+        to.style.opacity = p.toFixed(3);
+      },
+      end() { from.style.opacity = ''; to.style.opacity = ''; },
+    };
+  }
+
+  // ------------------------------------------------------------------ none, slide
+
+  function cut({ from, to }) {
+    return {
+      frame(t) {
+        from.style.visibility = t < 0.5 ? '' : 'hidden';
+        to.style.visibility = t < 0.5 ? 'hidden' : '';
+      },
+      end() { from.style.visibility = ''; to.style.visibility = ''; },
+    };
+  }
+
+  // slide, under the reader's hand (by the clock it is a CSS transition)
+  function push({ early, late, forward }) {
+    return {
+      frame(t) {
+        const p = forward ? t : 1 - t;
+        early.style.transform = `translateX(${(-100 * p).toFixed(3)}%)`;
+        late.style.transform = `translateX(${(100 - 100 * p).toFixed(3)}%)`;
+      },
+      end() { early.style.transform = ''; late.style.transform = ''; },
+    };
+  }
+
+  // ------------------------------------------------------------------ parallax
+
+  // The first thing on a slide goes at the speed of the ground (js/scenery.js), one stage
+  // to a slide, and each after it a little faster, so they arrive one by one. An element
+  // with data-depth="1.4" inside one of them moves at that speed instead.
+  const FASTER = 0.17;
+  const FASTEST = 5;     // the sixth and later ones move together
+
+  function parallax({ early, late, forward, width }) {
+    const parts = [early, late].map((slide) => {
+      const body = slide.querySelector('.slide-body');
+      const scale = parseFloat(getComputedStyle(slide).getPropertyValue('--slide-scale')) || 1;
+      const found = [...(body ? body.children : [])].map((el, k) => ({ el, speed: 1 + Math.min(k, FASTEST) * FASTER, scale }));
+      for (const part of [...found]) {
+        for (const el of part.el.querySelectorAll('[data-depth]')) found.push({ el, speed: (parseFloat(el.dataset.depth) || 1) - part.speed, scale });
+      }
+      return found;
+    });
+    const move = (list, by) => {
+      for (const { el, speed, scale } of list) el.style.translate = `${(by * width * speed / scale).toFixed(2)}px`;
+    };
+    return {
+      frame(t) {
+        const p = forward ? t : 1 - t;
+        move(parts[0], -p);
+        move(parts[1], 1 - p);
+      },
+      end() { for (const { el } of parts.flat()) el.style.translate = ''; },
+    };
+  }
+
+  // ------------------------------------------------------------------ whiteout
+
+  // Clouds of snow come in from the right, close, and go on to the left. The slides change
+  // places while nothing can be seen. All of it depends on t alone, so it also runs
+  // backwards. Its colour: slideshow.css (--gust).
+  const GUST = { clouds: 26, flakes: 260 };
+
+  function whiteout({ stage, early, late, forward, width, height }) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'slide-gust';
+    canvas.width = Math.round(width / 2);        // it is all blur: half the size is enough
+    canvas.height = Math.round(height / 2);
+    stage.append(canvas);
+    const [r, g, b] = (getComputedStyle(canvas).color.match(/[\d.]+/g) || [255, 255, 255]).map(Number);
+    const white = (a) => `rgb(${r} ${g} ${b} / ${a})`;
+    const c = canvas.getContext('2d');
+    const [w, h] = [canvas.width, canvas.height];
+    const some = (n, make) => Array.from({ length: n }, (_, i) => make(i));
+    const clouds = some(GUST.clouds, (i) => ({ x: Math.random(), y: (i % 7) / 6 + (Math.random() - 0.5) * 0.2, r: 0.3 + Math.random() * 0.35 }));
+    const flakes = some(GUST.flakes, () => ({ x: Math.random(), y: Math.random(), z: 0.4 + Math.random() * 1.1, sway: Math.random() * 6.3 }));
+
+    // one soft cloud, drawn once
+    const puff = document.createElement('canvas');
+    puff.width = puff.height = 128;
+    const pc = puff.getContext('2d');
+    const soft = pc.createRadialGradient(64, 64, 0, 64, 64, 64);
+    soft.addColorStop(0, white(0.95));
+    soft.addColorStop(0.45, white(0.6));
+    soft.addColorStop(1, white(0));
+    pc.fillStyle = soft;
+    pc.fillRect(0, 0, 128, 128);
+
+    return {
+      frame(t) {
+        const p = forward ? t : 1 - t;
+        const thick = Math.min(during(p, 0.06, 0.44), during(1 - p, 0.06, 0.44));   // 1 in the middle
+        c.clearRect(0, 0, w, h);
+        const far = w + h;
+        for (const cloud of clouds) {
+          const size = cloud.r * far * (0.55 + 0.6 * thick);
+          const x = mix(w + size, -size, clamp(p * 1.5 - cloud.x * 0.5, 0, 1));
+          c.drawImage(puff, x - size / 2, cloud.y * h - size / 2, size, size);
+        }
+        c.fillStyle = white(smooth(thick));
+        c.fillRect(0, 0, w, h);
+        c.strokeStyle = white(0.95);
+        c.lineCap = 'round';
+        const seen = Math.min(1, during(p, 0, 0.12), during(1 - p, 0, 0.12));
+        for (const f of flakes) {
+          const x = (((f.x - p * (1.6 + f.z * 1.6)) % 1.1) + 1.1) % 1.1 * w;
+          const y = (f.y + Math.sin(p * 9 + f.sway) * 0.03 + p * 0.12) % 1 * h;
+          c.globalAlpha = seen * Math.min(1, f.z);
+          c.lineWidth = f.z * 1.5;
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(x + 7 + f.z * 12, y - 2 - f.z * 2);
+          c.stroke();
+        }
+        c.globalAlpha = 1;
+        early.style.visibility = p < 0.5 ? '' : 'hidden';
+        late.style.visibility = p < 0.5 ? 'hidden' : '';
+      },
+      end() {
+        early.style.visibility = '';
+        late.style.visibility = '';
+        canvas.remove();
+      },
+    };
   }
 
   // ------------------------------------------------------------------ wipe
@@ -671,5 +835,5 @@
     };
   }
 
-  MDView.slideTransitions = { names: Object.keys(TYPES), read, prepare, play };
+  MDView.slideTransitions = { names: Object.keys(TYPES), read, prepare, play, scrub };
 })();
