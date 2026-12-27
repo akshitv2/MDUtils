@@ -16,6 +16,9 @@
  *                                            narrow screens to make the sidebar a drawer;
  *                                            JS sets html.toc-open while it is open; the
  *                                            .sidebar-backdrop behind it closes it on tap),
+ *                                            .nav-hide / .nav-show (a website's page panel:
+ *                                            hide it, show it again; html.nav-hidden while
+ *                                            it is hidden),
  *                                            .brand (.brand-mark, .doc-title; .brand-mark
  *                                            gets .has-icon and --brand-icon when the
  *                                            document's front matter names an icon),
@@ -464,6 +467,10 @@ body {
 .toc-open .icon-close { display: block; }
 .sidebar-backdrop { display: none; }
 
+/* hide / show a website's page panel: only shown beside the panel (see "website" below) */
+.nav-hide,
+.nav-show { display: none; flex: none; margin-left: -.4rem; }
+
 /* the "Open file" folder icon only shows on phones, where the label is dropped */
 .open-button { gap: .4rem; }
 .open-button .icon { display: none; width: 17px; height: 17px; }
@@ -614,6 +621,16 @@ body {
   font-weight: 600;
   letter-spacing: .07em;
   text-transform: uppercase;
+}
+
+/* where the panel is a column (below 1100px it is in the drawer), the header's button
+   hides it (html.nav-hidden) and the page takes its place */
+@media screen and (min-width: 1100.02px) {
+  .has-site .nav-hide,
+  .has-site.nav-hidden .nav-show { display: grid; }
+  .has-site.nav-hidden .nav-hide,
+  .has-site.nav-hidden .site-nav { display: none; }
+  .has-site.nav-hidden { --site-nav-width: 0px; }   /* the column's gap stays, as the page's margin */
 }
 
 /* the page tree: pages are links; sections fold open and shut */

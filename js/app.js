@@ -29,7 +29,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.3.0';
+  const VERSION = '1.4.0';
   const APP_NAME = 'Markdown Viewer';
 
   const MDView = window.MDView;
@@ -62,6 +62,8 @@
     schemeToggle: document.getElementById('scheme-toggle'),
     tocToggle: document.getElementById('toc-toggle'),
     backdrop: document.getElementById('sidebar-backdrop'),
+    navHide: document.getElementById('nav-hide'),
+    navShow: document.getElementById('nav-show'),
     fileInput: document.getElementById('file-input'),
   };
 
@@ -677,6 +679,30 @@
   });
   // widening the window past the breakpoint leaves no drawer to close
   window.addEventListener('resize', () => { if (drawerOpen() && !drawerMode()) setDrawer(false); });
+
+  // ------------------------------------------------------------------ hiding the page panel
+
+  // On a website, the header's two buttons hide the page panel (html.nav-hidden) and show
+  // it again; the theme shows the one that applies. The choice is remembered. On narrow
+  // screens the panel is in the drawer instead, and this has no effect.
+  const NAV_HIDDEN_KEY = 'mdview.navHidden';
+
+  function setNavHidden(hidden) {
+    root.classList.toggle('nav-hidden', hidden);
+    try {
+      if (hidden) localStorage.setItem(NAV_HIDDEN_KEY, '1');
+      else localStorage.removeItem(NAV_HIDDEN_KEY);
+    } catch { /* storage can be off (privacy settings) */ }
+    // the button just used is gone: keyboard focus goes to the one in its place
+    (hidden ? els.navShow : els.navHide).focus({ preventScroll: true });
+    // the page may have changed while the panel was hidden: scroll the panel to it
+    const active = !hidden && els.siteNav.querySelector('.nav-link.active');
+    if (active) MDView.site.setActive(els.siteNav, active.dataset.page);
+  }
+
+  try { root.classList.toggle('nav-hidden', localStorage.getItem(NAV_HIDDEN_KEY) === '1'); } catch { /* storage is off */ }
+  els.navHide.addEventListener('click', () => setNavHidden(true));
+  els.navShow.addEventListener('click', () => setNavHidden(false));
 
   // ------------------------------------------------------------------ opening local files
 

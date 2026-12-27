@@ -89,6 +89,8 @@ too; `js/site.js` describes the format in full.
   open and shut; the one holding the page you are reading opens by itself, and that page
   is highlighted. The page itself comes next, and its own headings are in a column on the
   right, under "On this page" (`toc: left` moves them between the panel and the page).
+- The button at the left of the header hides the panel, and the one that takes its place
+  shows it again. The choice is remembered.
 - Clicking a page, or a link to one in the text, loads it in place: the panel keeps its
   state, and Back and Forward work.
 - The home page (no `?page=`) is the first page listed (`Home: index.md` above). The

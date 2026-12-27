@@ -80,6 +80,8 @@ this guide is the reference.
 ## 3. What the page looks like
 
 - **Header (56px, sticky).** It holds, left to right:
+  - A button that hides the page panel, or shows it again (website mode, windows wider
+    than 1100px). The reader's choice is remembered.
   - An icon square (the letter "M", or the front matter's `icon`).
   - The title: the document's first `# heading`, or the website's `site_name`.
   - The file name, in a small code chip.
