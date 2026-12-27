@@ -6,7 +6,7 @@ this guide is the reference.
 
 ## 1. What it is
 
-- **One HTML file** (`dist/index.html`, ~685 KB, ~157 KB gzipped). It renders Markdown
+- **One HTML file** (`dist/index.html`, ~835 KB, ~193 KB gzipped). It renders Markdown
   files in the browser. There's no build step for content, no server code, no npm.
 - **Two modes:**
   - **Single document:** shows one `.md` file.
@@ -24,6 +24,7 @@ this guide is the reference.
     - landing pages: splash, hero, features;
     - other: embed (videos, maps, designs), search-box.
   - Search across the website (off until `search: true`, §4).
+  - Slideshows: a page shown one slide at a time (`slideshow: true`, §4).
   - Thirteen themes with accent colours, light/dark mode.
   - A headings column, the "scroll spy".
   - A reading-progress bar.
@@ -64,6 +65,7 @@ this guide is the reference.
 | `?theme=default` (or `material`, `glass`, `superglass`, `neumorphic`, `neobrutalist`, `retro`, `editorial`, `report`, `paper`, `research`, `backline`, `sundry`) | theme; `<name>-dark`, e.g. `retro-dark`, opens it in dark mode |
 | `?accent=violet` | accent colour (one the theme has, see §3) |
 | `#section-id` | open scrolled to that heading (ids: §4) |
+| `#slide-3` | in a slideshow, open on the third slide |
 
 `?file=` wins over `?site=`. The URL's theme and accent win over everything else.
 
@@ -279,6 +281,70 @@ toc: left
 | `change-theme` | `true`, `false` (default) | shows the header's palette button so readers can change the theme and accent; set it once in `index.yaml` for a site |
 | `beautiful-mermaid` | `true`, `false` (default) | draws the page's Mermaid diagrams in the theme's polished style (§6, Mermaid) |
 | `search` | `true` (whole website), `page` (this page only), `false` (default) | a Search button in the header plus Ctrl K / `/`; results are sections, opened at the heading. Every word typed must match, from the start of a word. Pages are only fetched the first time a reader opens search, never on load. Set it once in `index.yaml` |
+| `slideshow` | `true`, `false` (default) | shows the page as slides, split at each `---` (below) |
+| `fit`, `align`, `transition` | `true` (default) / `false`; `top` (default) / `center`; `slide` (default) and others, below | in a slideshow, the default for every slide |
+
+### Slideshow
+
+```markdown
+---
+slideshow: true
+---
+
+<slide align="center" />
+
+# Deck title
+
+One line about it.
+
+---
+
+## A slide
+
+- A point
+- Another point
+
+---
+
+<slide background="media/team.jpg" />
+
+## Text over a picture
+```
+
+- **Splitting:** `---` with a **blank line above it** starts the next slide (right under
+  text, it makes that text a heading). `***` draws a line. A `---` inside a code block, a
+  quote, a list or a tag doesn't split. Never put a block tag's opening line on one slide
+  and its closing line on another. Empty slides are dropped.
+- **`<slide ... />`** goes on the slide's first line, and shows nothing itself:
+  - `fit`: `true` (default) shrinks content too tall for the slide, down to half its size,
+    then the slide scrolls. `false` keeps the size and scrolls.
+  - `align`: `top` (default) or `center` (in the middle, headings and text centred).
+  - `background`: a CSS colour (`#0f172a`, `navy`), `accent`, a CSS gradient
+    (`linear-gradient(120deg, #312e81, #0e7490)`) or a picture's path. A picture gets a
+    shade under the text; on a slide with nothing else it shows as it is.
+  - `text`: `light` or `dark`. Leave it out: the background's brightness decides. Cards,
+    tables, code and other boxes keep the theme's colours on any background.
+  - `transition`: how the slide comes in (going back plays it in reverse):
+    - `slide` (default): pushes in from the side, 0.35s.
+    - `fade`: one fades into the other, 0.45s.
+    - `wipe`: a soft edge moves across from the right, the new slide behind it, 0.6s.
+    - `page-turn`: the old page folds over from its lower right corner, like a book's, 0.85s.
+    - `flip`: the old page swings up round its top edge, like a wall calendar's, 0.75s.
+    - `dissolve`: fine grains of the new slide come through at random, 0.7s.
+    - `datamosh`: a glitch, like a video that lost its keyframe: blocks of the old slide are
+      dragged and smeared, the new one breaks through, then it snaps clean, 1.15s.
+    - `none`: at once. Readers who ask for reduced motion always get this.
+- **What it looks like:** each slide fills the window under the header. Content is laid out
+  about 960px wide and grows with the window. No headings column. Bottom right: previous,
+  "3 / 12", next, full screen. Only whole slides move; nothing on them appears in steps.
+- **Keys:** arrows, Space, Page Up/Down, Home/End, `F` for full screen. Touch: swipe.
+- **Printing** or saving as a PDF puts one slide on each 16:9 page.
+- **Writing a deck:** one idea per slide, a `##` heading on each, 3–6 short bullets or one
+  chart, diagram or table. If a slide needs `fit` to shrink it, split it in two. Use
+  `align="center"` for the title, section and closing slides, and a `background` on those
+  only. Keep one transition for the deck, and at most one or two slides with a loud one
+  (`datamosh`, `page-turn`, `flip`). In `index.yaml`, `slideshow: true` would turn **every**
+  page into slides: set it on the page.
 
 ## 5. Websites (`index.yaml`)
 
@@ -970,6 +1036,7 @@ sequenceDiagram
   risks and decisions, and a table for details.
 - **Landing pages:** `<splash>` or a first `<hero>`, then `<features>`, a `<stats>`
   row, more `<hero>` bands (one `tone="accent"` call to action near the end), and a `<faq>`.
+- **Talks and briefings:** `slideshow: true` on that page (§4).
 - **Large sites:** `search: true` in `index.yaml`, and a `<search-box>` on the home page.
 - **Website:** put the landing page first in `nav`, group pages into sections of 3–8,
   set `icon`, `theme`, `accent` (and `change-theme: true` if readers may switch themes)
@@ -1121,6 +1188,8 @@ rebuild unless the content is embedded.
       names existing nodes.
 - [ ] Each page has one `#` title. Links between pages are relative `.md` paths that
       exist. `#anchors` match the heading-id rule (§4).
+- [ ] In a slideshow, every `---` between slides has a blank line above it, and `<slide />`
+      is the first line of its slide.
 - [ ] `index.yaml`: the home page is first, paths are relative to the index, and titles
       with special characters are quoted.
 - [ ] Served over HTTP, unless built with `--embed`. Offline deployments set

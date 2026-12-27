@@ -29,7 +29,7 @@
 }
 
 .splash-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
-@media print { .splash-art { display: none; } }
+@media print { :where(html:not(.slideshow)) .splash-art { display: none; } }
 
 /* ------------------------------------------------------------------ circuitry */
 

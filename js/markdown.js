@@ -17,6 +17,7 @@
  *   const html = MDView.markdown.render(source, {
  *     resolveUrl(url, kind) { return url; },        // optional
  *     highlight(code, lang) { return null; },       // optional: HTML for code blocks
+ *     renderSlide(slide, helpers) { return ''; },   // optional: split at "---" (see render)
  *   });
  *   const { html, meta } = MDView.markdown.renderDocument(source, options);
  *   // meta: the front matter, e.g. { title: 'Notes', icon: 'rocket' }
@@ -328,6 +329,10 @@
      * options.resolveUrl(url, kind): optional, rewrites link ('link') / image ('image') URLs.
      * options.highlight(code, lang):  optional, returns the HTML for a fenced code block's
      *                                 content, or null to show it as plain (escaped) text.
+     * options.renderSlide(slide, helpers): optional, splits the document into slides at each
+     *                                 "---" (see _slides) and returns the HTML of one:
+     *                                 slide is { attrs, html, index, count }, attrs being
+     *                                 those of its <slide ... /> tag (js/slideshow.js).
      */
     render(src, options = {}) {
       const ctx = {
@@ -354,7 +359,35 @@
       const lines = body.split('\n').map(expandTabs);
 
       const tokens = this._parseBlocks(lines, ctx);
-      return this._renderBlocks(tokens, ctx, false);
+      if (!options.renderSlide) return this._renderBlocks(tokens, ctx, false);
+      return this._slides(tokens)
+        .map((s, index, all) => options.renderSlide(
+          { attrs: s.attrs, html: this._renderBlocks(s.tokens, ctx, false), index, count: all.length }, ctx.helpers))
+        .join('\n');
+    }
+
+    /**
+     * The document's blocks as slides: [{ attrs, tokens }]. A rule of dashes starts the next
+     * one; a rule of * or _ stays a rule, and so does one inside a quote, a list or a tag. A
+     * <slide ... /> tag sets the slide's attributes and shows nothing itself (what is written
+     * inside it, if anything, is shown as usual). Slides with nothing in them are dropped.
+     */
+    _slides(tokens) {
+      const slides = [{ attrs: Object.create(null), tokens: [], marked: false }];
+      for (const t of tokens) {
+        const slide = slides[slides.length - 1];
+        if (t.type === 'hr' && t.marker === '-') {
+          slides.push({ attrs: Object.create(null), tokens: [], marked: false });
+        } else if (t.type === 'slide') {
+          Object.assign(slide.attrs, t.attrs);
+          slide.tokens.push(...t.children);
+          slide.marked = true;
+        } else {
+          slide.tokens.push(t);
+        }
+      }
+      const kept = slides.filter((s) => s.marked || s.tokens.length);
+      return kept.length ? kept : slides.slice(0, 1);
     }
 
     /**
@@ -424,7 +457,7 @@
         }
 
         // horizontal rule (before lists: "* * *" is a rule, not a list)
-        if (RE.hr.test(line)) { push({ type: 'hr' }, i + 1); continue; }
+        if ((m = RE.hr.exec(line))) { push({ type: 'hr', marker: m[1] }, i + 1); continue; }
 
         // blockquote
         if (RE.quote.test(line)) {

@@ -724,11 +724,12 @@ html[data-color-scheme="dark"] .markdown-body .splash-visual .splash-media img {
   .splash-scroll { animation: none !important; }
 }
 
+/* plain black text on paper; on a slide it prints as it shows (js/slideshow.css) */
 @media print {
-  .splash { min-height: 0 !important; padding: 1.5rem 0; background: none !important; color: #000; }
-  .splash-backdrop,
-  .splash-decor,
-  .splash-scroll,
-  .splash-actions { display: none; }
-  .splash-title { background: none !important; color: #000 !important; mix-blend-mode: normal !important; }
+  :where(html:not(.slideshow)) .splash { min-height: 0 !important; padding: 1.5rem 0; background: none !important; color: #000; }
+  :where(html:not(.slideshow)) .splash-backdrop,
+  :where(html:not(.slideshow)) .splash-decor,
+  :where(html:not(.slideshow)) .splash-scroll,
+  :where(html:not(.slideshow)) .splash-actions { display: none; }
+  :where(html:not(.slideshow)) .splash-title { background: none !important; color: #000 !important; mix-blend-mode: normal !important; }
 }

@@ -48,7 +48,7 @@ python build.py --demo                   # the viewer with its sample website in
 | `--no-minify` | keep the code readable, to debug the build |
 | `--no-check` | skip the checks below |
 
-It prints what went in and how big the page is (about 190 KB, 56 KB gzipped, for the
+It prints what went in and how big the page is (about 835 KB, 193 KB gzipped, for the
 viewer alone). Minifying removes comments and needless whitespace, and leaves strings,
 template literals and regular expressions as written. Every script is checked before
 anything is written: its tokens must match the original's, and `node --check` must
@@ -224,6 +224,7 @@ icon: rocket
 | `change-theme` | `true` shows the header's palette button, so readers can pick another theme and accent. Off by default: the page keeps its theme (`?theme=` and `?accent=` still work). Put it at the top of `index.yaml` for a whole website. |
 | `search` | `true` adds a Search button to the header (and Ctrl K or `/`) that finds words across every page of the website and opens the page at that section; `page` searches only the page shown. Off by default. Pages are fetched only the first time a reader opens search, never when the site loads. Put it at the top of `index.yaml`. |
 | `beautiful-mermaid` | `true` draws the page's Mermaid diagrams in a polished style that fits the theme: tinted cards coloured by shape, curved arrows, labels in pills, donut pies. Default draws crisp cards on a dotted canvas, Material tonal pills, Glass frosted boxes, SuperGlass clear glass, Neumorphic soft raised shapes, Neobrutalist outlined palette blocks, Retro bevelled boxes with stepped arrows, Editorial thin ink rules, Research thin black outlines, Backline outlined panels wired with square turns, Sundry soft shapes in its topics' colours, and Paper sketches them by hand. See `tags/README.md`. |
+| `slideshow` | `true` shows the document one slide at a time, split at each `---`. `fit`, `align` and `transition` set the default for its slides. See [Slideshow](#slideshow). |
 
 On a website, keys at the top of `index.yaml` apply to every page; the page's own
 front matter wins over them (see [Websites](#websites)).
@@ -240,6 +241,49 @@ After a document is shown, the page fires `mdview:documentchange` on `document`.
 event and reads its key from `meta`. `js/doc-icon.js` does this for `icon` and is the
 example to copy; add the script to `index.html` before `js/app.js`.
 
+## Slideshow
+
+`slideshow: true` in the front matter shows a document one slide at a time. `---`, with a
+blank line above it, starts the next slide; `***` still draws a line. A `---` inside a code
+block, a quote, a list or a tag does not split.
+
+```markdown
+---
+slideshow: true
+---
+
+# First slide
+
+---
+
+<slide align="center" background="#0f172a" />
+
+## Second slide
+```
+
+A `<slide ... />` tag on a slide's first line sets that slide:
+
+| Attribute | Values |
+|-----------|--------|
+| `fit` | `true` (default): content too tall for the slide is made smaller until it fits, never below half its size; past that the slide scrolls. `false`: it keeps its size and the slide scrolls. `fit:` in the front matter sets the default |
+| `align` | `top` (default) or `center`: in the middle, with headings and text centred. `align:` in the front matter sets the default |
+| `background` | a colour (any CSS colour, or `accent`), a CSS gradient, or a picture's path, relative to the document. Under text, a picture gets a shade; on a slide with nothing else it shows as it is |
+| `text` | `light` or `dark`, for the text on that background. Without it, the background's brightness decides |
+| `transition` | how the slide comes in: `slide` (default, from the side), `fade`, `wipe`, `page-turn`, `flip`, `dissolve`, `datamosh` or `none`. Going back plays it the other way round. `transition:` in the front matter sets the default. Readers who ask for reduced motion get none |
+
+- **Moving:** the arrow keys, Space, Page Up / Down, Home / End, a swipe, or the buttons at
+  the bottom right. On a slide that scrolls, the keys that go down scroll it first.
+- **Full screen:** `F` or the last button. The header and the page panel hide.
+- **Size:** a slide fills the window, and its content grows with it, so it reads the same on
+  a laptop and on a projector.
+- **URL:** it ends in the slide's number (`#slide-3`). Links to headings and search results
+  open the slide they are on.
+- **Printing,** or saving as a PDF, puts one slide on each 16:9 page.
+
+`js/slideshow.js` does this and `js/slideshow.css` lays it out. The transitions are in
+`js/slide-transitions.js`, which says at its top how to add one. A theme can set
+`--slides-gap` (room round the slides) and `--slides-inset` (room for a frame).
+
 ## Layout
 
 ```
@@ -251,6 +295,8 @@ js/highlight.js   syntax highlighting for code blocks
 js/icons.js       loads Lucide icons, for the header and for flowchart nodes
 js/doc-icon.js    the front matter's `icon` key: the header icon
 js/site.js        websites: reads the index file, builds the page panel
+js/slideshow.js   slideshows: the slides, their sizes, keys and full screen (+ slideshow.css)
+js/slide-transitions.js  how one slide gives way to the next: page turn, dissolve, datamosh …
 js/app.js         loads the page or website, renders it, builds the heading sidebar
 themes/           <name>.css (light) + <name>-dark.css (dark); default is the default;
                   themes.js lists the themes and their accents

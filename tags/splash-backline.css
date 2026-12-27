@@ -346,8 +346,8 @@ html[data-color-scheme="dark"] .splash-backline {
 }
 
 @media print {
-  .splash-backline .splash-inner { border: 0; background: none; box-shadow: none; }
-  .splash-backline .splash-main { display: block; }
-  .splash-backline .splash-main::before,
-  .splash-backline .splash-main::after { display: none; }
+  :where(html:not(.slideshow)) .splash-backline .splash-inner { border: 0; background: none; box-shadow: none; }
+  :where(html:not(.slideshow)) .splash-backline .splash-main { display: block; }
+  :where(html:not(.slideshow)) .splash-backline .splash-main::before,
+  :where(html:not(.slideshow)) .splash-backline .splash-main::after { display: none; }
 }

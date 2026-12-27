@@ -280,6 +280,6 @@ html[data-color-scheme="dark"] .splash-sundry {
 }
 
 @media print {
-  .splash-sundry .splash-main { display: block; }
-  .splash-sundry .splash-main::before { display: none; }
+  :where(html:not(.slideshow)) .splash-sundry .splash-main { display: block; }
+  :where(html:not(.slideshow)) .splash-sundry .splash-main::before { display: none; }
 }

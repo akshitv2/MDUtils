@@ -21,6 +21,8 @@ nav:
     Making a website: guide/website.md
     Themes and accents: guide/themes.md
     Search: guide/search.md
+    Slideshow: guide/slideshow.md
+    Slide transitions: guide/slide-transitions.md
   Tags:
     Text:
       Status pills: tags/pills.md

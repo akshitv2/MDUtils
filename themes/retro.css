@@ -590,7 +590,7 @@ body::after {                      /* the grid floor, in perspective */
   body::after,
   .layout::before { display: none; }
   .content > .markdown-body { padding: 0; border: 0; background: none; box-shadow: none; }
-  .markdown-body h1 { color: #000; background: none; filter: none; }
+  :where(html:not(.slideshow)) .markdown-body h1 { color: #000; background: none; filter: none; }
 }
 
 /* ------------------------------------------------------------------ beautiful Mermaid */

@@ -513,6 +513,8 @@
   // text's colour. A light picture gets dark text (on a pale shade), a dark one light
   // text. A picture from another site that does not allow it cannot be measured: it
   // keeps light text on a dark shade, which reads on most pictures.
+  // MDView.pictureBrightness: also for a slide's background (js/slideshow.js).
+  MDView.pictureBrightness = brightness;
   function brightness(img, left) {
     const size = 32;
     const canvas = document.createElement('canvas');

@@ -547,10 +547,10 @@ def main():
         checks.append((src, text, small))
         code[src] = safe_inline_js(small)
 
-    # ---- stylesheets: every theme and tag stylesheet, loaded on demand from the table
+    # ---- stylesheets: the themes', the tags' and the slideshow's, loaded on demand from the table
     files = {}
     css_in = css_out = 0
-    for folder in ('themes', 'tags'):
+    for folder in ('themes', 'tags', 'js'):
         for name in sorted(os.listdir(os.path.join(ROOT, folder))):
             if name.endswith('.css'):
                 text = read(os.path.join(ROOT, folder, name))

@@ -19,6 +19,9 @@
  * Front matter `toc: left | right` puts the headings column on that side (default: right,
  * set by data-toc in index.html).
  *
+ * Front matter `slideshow: true` shows the document one slide at a time (js/slideshow.js).
+ * The URL then ends in the slide's number, #slide-3; links to headings still work.
+ *
  * Links between Markdown files (e.g. [next](other.md)) open in this viewer (as pages of
  * the website, when it has them), and relative image paths are resolved against the
  * Markdown file's own folder.
@@ -29,7 +32,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.4.0';
+  const VERSION = '1.7.0';
   const APP_NAME = 'Markdown Viewer';
 
   const MDView = window.MDView;
@@ -75,6 +78,7 @@
     syncHash: false,  // keep the URL #hash on the current section (on once a document is shown)
     site: null,       // the website (js/site.js), when one is shown
     siteParam: null,  // its ?site= value as given (null when it comes from data-site)
+    deck: null,       // the slides (js/slideshow.js), when the document is a slideshow
   };
 
   // ------------------------------------------------------------------ URL handling
@@ -217,11 +221,17 @@
 
   async function show(text, source) {
     const seq = ++showSeq;
-    const { html, meta: own } = markdown.renderDocument(text, { resolveUrl: (url, kind) => resolveUrl(url, kind, source.baseUrl), highlight });
-
     // On a website, the index's front matter applies to every page; the page's own wins.
+    const { meta: own } = MDView.splitFrontMatter(text);
     const defaults = siteDefaults();
     const meta = Object.assign(Object.create(null), defaults, own);
+
+    const slideshow = MDView.slideshow && MDView.slideshow.isOn(meta) ? MDView.slideshow : null;
+    const html = markdown.render(text, {
+      resolveUrl: (url, kind) => resolveUrl(url, kind, source.baseUrl),
+      highlight,
+      renderSlide: slideshow && slideshow.renderer(meta),
+    });
 
     // The front matter's theme and accent (?theme= and ?accent= win; see js/theme.js).
     // The document waits for its theme's stylesheet, briefly, so it never shows in the
@@ -238,15 +248,18 @@
     state.baseUrl = source.baseUrl;
     setTocSide(meta);
     setThemeButton(meta);
+    if (!slideshow) stopSlides();   // the next slideshow takes over by itself, still in full screen
     els.doc.innerHTML = html;
     setLoading(false);
     enhanceCodeBlocks();
-    placeSplash();
+    if (slideshow) state.deck = slideshow.start(els.doc, onSlide);
+    placeSplash();   // on a slide it stays there
     setSource(source.name);
 
     // the title: the first top-level heading (the splash's comes first), else the
     // splash's title, else the file's name
-    const h1 = els.splash.querySelector('h1') || els.doc.querySelector('h1') || els.splash.querySelector('.splash-title');
+    const h1 = els.splash.querySelector('h1') || els.doc.querySelector('h1') || els.splash.querySelector('.splash-title') ||
+      (state.deck && els.doc.querySelector('.splash-title'));
     setTitle(h1 ? plainText(h1) : source.name);
 
     buildToc();
@@ -254,6 +267,13 @@
     announceDocument(meta, source);
     window.scrollTo({ top: 0, behavior: 'instant' });
     els.doc.scrollTop = 0;
+
+    if (state.deck) {   // the slide the URL names, else the first
+      state.syncHash = true;
+      const { index, target } = slideFromHash() || { index: 0 };
+      state.deck.show(index, { target, animate: false });
+      return;
+    }
 
     // Return to the section named in the URL (kept up to date while scrolling, so a
     // refresh comes back to where the reader was): a brief scroll down from the top.
@@ -267,6 +287,44 @@
       resumeSync();
     }
   }
+
+  // ------------------------------------------------------------------ slides
+
+  // leaves the slideshow, if one is on
+  function stopSlides() {
+    if (state.deck) MDView.slideshow.stop();
+    state.deck = null;
+  }
+
+  // The slide the URL's #hash asks for: { index, target }. #slide-3 is the third one; any
+  // other is a heading (or such), on whichever slide has it. null: not on any slide.
+  function slideFromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return { index: 0 };
+    const number = /^slide-(\d+)$/.exec(id);
+    if (number) return { index: Number(number[1]) - 1 };
+    const target = document.getElementById(id);
+    const index = target ? state.deck.indexOf(target) : -1;
+    return index < 0 ? null : { index, target };
+  }
+
+  // A slide is shown: the header's progress bar, the URL and the headings (in the drawer
+  // of narrow screens) follow it, as they follow scrolling on other pages.
+  function onSlide(index) {
+    const last = state.deck.length - 1;
+    root.style.setProperty('--scroll-progress', (last ? index / last : 1).toFixed(4));
+    if (!root.classList.contains('is-loading')) syncHash(index ? `slide-${index + 1}` : null);
+    const slideOf = state.headings.map((h) => state.deck.indexOf(h));
+    const here = slideOf.indexOf(index);
+    markHeading(state.headings[here >= 0 ? here : slideOf.filter((s) => s < index).length - 1] || null);
+  }
+
+  // a link to a heading or a slide, an edited URL, or Back and Forward
+  window.addEventListener('hashchange', () => {
+    if (!state.deck || root.classList.contains('is-loading')) return;
+    const to = slideFromHash();
+    if (to) state.deck.show(to.index, { target: to.target });
+  });
 
   // ------------------------------------------------------------------ scroll animation
 
@@ -337,6 +395,7 @@
     if (MDView.setDocumentTheme) MDView.setDocumentTheme(null, null, siteTheme(defaults));
     setTocSide(defaults);
     cancelScrollAnimation();
+    stopSlides();
     setLoading(false);
     const fromDisk = location.protocol === 'file:';
     const reason = fromDisk
@@ -552,14 +611,20 @@
     }
     if (el.scrollTop < 1) reached = false; // at the very top the URL needs no #hash
     syncHash(reached ? current.id : null);
+    markHeading(current);
+  }
+
+  // Marks a heading's sidebar entry as the one being read (null: none of them).
+  function markHeading(current) {
     if (current === state.active) return;
 
     if (state.active) state.links.get(state.active.id)?.classList.remove('active');
     state.active = current;
-    const link = state.links.get(current.id);
+    const link = current && state.links.get(current.id);
+    for (const other of state.links.values()) if (other !== link) other.removeAttribute('aria-current');
+    if (!link) return;
     link.classList.add('active');
     link.setAttribute('aria-current', 'location');
-    for (const other of state.links.values()) if (other !== link) other.removeAttribute('aria-current');
 
     // Keep the active entry visible in a scrollable sidebar, without moving the page.
     const box = els.sidebar;
@@ -573,10 +638,11 @@
 
   let ticking = false;
   const onScroll = () => {
-    if (ticking) return;
+    if (ticking || state.deck) return;   // slides: see onSlide
     ticking = true;
     requestAnimationFrame(() => {
       ticking = false;
+      if (state.deck) return;
       const el = scrollContainer();
       updateProgress(el);
       updateActive(el);
@@ -815,7 +881,8 @@
       if (url.hash) return;            // a section of this page: the browser scrolls to it
       e.preventDefault();              // this page itself (the header's name on the home page): to the top
       history.replaceState(history.state, '', location.pathname + location.search);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (state.deck) state.deck.show(0);
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     e.preventDefault();
