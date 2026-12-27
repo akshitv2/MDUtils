@@ -1,0 +1,377 @@
+/*
+ * js/slideshow.css: a document shown as slides (front matter `slideshow: true`; see
+ * js/slideshow.js for what is on the page).
+ *
+ * html.slideshow              a slideshow is on; .slides-full: in full screen
+ * #doc > .slides              the stage: the theme's page, filling the window
+ *   > .slide                  one slide (.is-current; .is-past: before it)
+ *       .is-moving            one of two that slide past; .is-changing: that change in place
+ *       .slide-top|-center    its align; .is-scrolling: too tall for the stage
+ *       .slide-on-dark|-light it has a background: a dark | light one
+ *     > .slide-backdrop > img a picture for its background
+ *     > .slide-view           the padding, and what scrolls
+ *       > .slide-frame        the content's size on screen
+ *         > .slide-body       the content, laid out at --slide-w and scaled by --slide-scale
+ *           .slide-box        on such a slide: what has a background of its own
+ *   > .slide-fold, .slide-mosh  what a page turn, a flip and a datamosh add
+ *                             while they run (js/slide-transitions.js; .slides[data-moving] names it)
+ * .slide-bar                  previous, "3 / 12", next, full screen
+ *
+ * A theme can set, on html:
+ *   --slides-gap      room round the stage (themes whose page is a sheet or a card)
+ *   --slides-inset    room inside the theme's page, round the slides (a window's frame)
+ *
+ * This stylesheet comes before the theme's, so rules that must win over it repeat a class.
+ */
+
+:root {
+  --slides-gap: 0px;
+  --slides-inset: 0px;
+}
+
+.slide-bar { display: none; }
+
+/* numbered headings count on from slide to slide */
+:root.slideshow .slide-body { counter-reset: none; }
+
+/* ------------------------------------------------------------------ the stage */
+
+@media screen {
+  /* The page itself never scrolls. What scripts add at the end of body (Mermaid leaves a
+     box there) must not make it taller. */
+  :root.slideshow { overflow: hidden; }
+  :root.slideshow body {
+    position: relative;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  :root.slideshow.slideshow .layout {
+    display: block;
+    max-width: none;
+    height: calc(100vh - var(--header-height, 56px));
+    height: calc(100dvh - var(--header-height, 56px));
+    margin: 0;
+    padding: 0;
+  }
+  :root.slideshow.slideshow .content {
+    position: relative;
+    box-sizing: border-box;
+    height: 100%;
+    padding: var(--slides-gap);
+  }
+  :root.slideshow.slideshow .content > #doc {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* full screen: the slide only */
+  :root.slideshow.slides-full.slides-full .topbar,
+  :root.slideshow.slides-full.slides-full .sidebar,
+  :root.slideshow.slides-full.slides-full .site-nav { display: none; }
+  :root.slideshow.slides-full.slides-full .layout { height: 100vh; height: 100dvh; }
+
+  .slides {
+    position: absolute;
+    inset: var(--slides-inset);
+    overflow: hidden;
+    overflow: clip;              /* a link to a heading must not scroll the stage sideways */
+    border-radius: inherit;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    transform: translateX(100%);
+    visibility: hidden;
+  }
+  .slide.is-past { transform: translateX(-100%); }
+  .slide.is-current { transform: none; visibility: visible; }
+  .slide.is-moving { visibility: visible; transition: transform .35s cubic-bezier(.25, .75, .3, 1); }
+
+  /* the other transitions: both slides in place, each showing in its own part of the stage */
+  .slide.is-changing { transform: none; visibility: visible; }
+  /* ... or adding up to one picture, with no dip in the middle of a fade */
+  .slides:is([data-moving="fade"], [data-moving="wipe"], [data-moving="dissolve"], [data-moving="datamosh"]) { isolation: isolate; }
+  .slides:is([data-moving="fade"], [data-moving="wipe"], [data-moving="dissolve"], [data-moving="datamosh"]) > .is-changing { mix-blend-mode: plus-lighter; }
+
+  .slide-fold,
+  .slide-fold :is(.slide-fold-shade, .slide-fold-lift, .slide-fold-back) { position: absolute; inset: 0; pointer-events: none; }
+  .slide-fold-lift { filter: drop-shadow(-4px 2px 14px rgb(0 0 0 / .32)); }
+  .slide-mosh { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  .slide-view {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: start;
+    justify-content: center;
+    padding: clamp(1.5rem, 4%, 4rem) clamp(1.25rem, 5%, 6rem) 4.25rem;   /* below: the bar */
+    overflow: hidden;
+  }
+  .is-scrolling > .slide-view {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .slide-frame { height: var(--slide-shown, auto); }
+
+  /* a diagram covering the window, where the browser cannot make it full screen */
+  :root.fc-covered .slide-body { transform: none; }
+}
+
+/* the headings column goes, so the slide has its room; in the drawer of narrow screens the
+   headings stay, as a list of what is on the slides */
+@media screen and (min-width: 900.02px) {
+  :root.slideshow:not(.has-site) .sidebar { display: none; }
+}
+@media screen and (min-width: 1100.02px) {
+  :root.slideshow.has-site .toc-panel.toc-panel { display: none; }
+  :root.slideshow.has-site:not(.slides-full, .nav-hidden) .layout {
+    display: grid;
+    grid-template: 100% / var(--site-nav-width) minmax(0, 1fr);
+    gap: 0;
+  }
+  :root.slideshow.slideshow.has-site .content { grid-column: 2; }
+}
+
+/* ------------------------------------------------------------------ the content */
+
+.slide { box-sizing: border-box; background-position: center; background-size: cover; }
+.slide-center > .slide-view { align-content: safe center; }
+
+.slide-frame {
+  position: relative;
+  width: calc(var(--slide-w, 100%) * var(--slide-scale, 1));
+}
+:root.slideshow .slide-body {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flow-root;
+  box-sizing: border-box;
+  width: var(--slide-w, 100%);
+  max-width: none;
+  margin: 0;
+  transform: scale(var(--slide-scale, 1));
+  transform-origin: 0 0;
+}
+:root.slideshow .slide-body > :first-child { margin-top: 0; }
+:root.slideshow .slide-body > :last-child { margin-bottom: 0; }
+
+/* a picture leaves room for the heading above it */
+.slide-body p > img,
+.slide-body p > a > img { max-height: calc(var(--slide-h, 540px) * .75); }
+
+:root.slideshow .slide-center .slide-body > :is(h1, h2, h3, h4, h5, h6, p) { text-align: center; }
+:root.slideshow .slide-center .slide-body > :is(ul, ol) { width: fit-content; margin-inline: auto; }
+
+/* ------------------------------------------------------------------ backgrounds */
+
+.slide-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b1020;           /* until the picture is in */
+}
+:root.slideshow .slide-backdrop > img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: cover;
+}
+/* a shade over the picture, under the text */
+.slide-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(var(--slide-shade, 11 16 32) / .74), rgb(var(--slide-shade, 11 16 32) / .4));
+}
+.slide-center > .slide-backdrop::after { background: rgb(var(--slide-shade, 11 16 32) / .58); }
+.slide-on-light > .slide-backdrop { --slide-shade: 248 250 252; }
+.slide-bare > .slide-backdrop::after { display: none; }
+
+/* Text that lies on the background itself takes colours that read well on it ... */
+.slide-on-dark > .slide-view {
+  --heading: #ffffff;
+  --text: rgb(255 255 255 / .92);
+  --lead: rgb(255 255 255 / .84);
+  --muted: rgb(255 255 255 / .74);
+  --ink: #ffffff;
+  --rule: rgb(255 255 255 / .6);
+  --topic-ink: color-mix(in srgb, var(--topic, #fff) 40%, #fff);
+  --border: rgb(255 255 255 / .28);
+  --code-text: #ffffff;
+  --accent: color-mix(in srgb, var(--page-accent) 45%, #fff);
+  --accent-text: color-mix(in srgb, var(--page-accent) 35%, #fff);
+  --accent-strong: color-mix(in srgb, var(--page-accent) 35%, #fff);
+  color: var(--text);
+}
+.slide-on-light > .slide-view {
+  --heading: #0b1020;
+  --text: rgb(11 16 32 / .92);
+  --lead: rgb(11 16 32 / .86);
+  --muted: rgb(11 16 32 / .78);
+  --ink: #0b1020;
+  --rule: rgb(11 16 32 / .7);
+  --topic-ink: color-mix(in srgb, var(--topic, #000) 45%, #000);
+  --border: rgb(11 16 32 / .28);
+  --code-text: #0b1020;
+  --accent: color-mix(in srgb, var(--page-accent) 55%, #000);
+  --accent-text: color-mix(in srgb, var(--page-accent) 45%, #000);
+  --accent-strong: color-mix(in srgb, var(--page-accent) 45%, #000);
+  color: var(--text);
+}
+:root.slideshow :is(.slide-on-dark, .slide-on-light) .slide-body > :is(h1, h2, h3, h4, h5, h6) { text-shadow: none; }
+
+/* ... and what has a background of its own (js/slideshow.js marks it) keeps the theme's */
+.slide {
+  --page-heading: var(--heading);
+  --page-text: var(--text);
+  --page-lead: var(--lead);
+  --page-muted: var(--muted);
+  --page-ink: var(--ink);
+  --page-rule: var(--rule);
+  --page-topic-ink: var(--topic-ink);
+  --page-border: var(--border);
+  --page-code-text: var(--code-text);
+  --page-accent: var(--accent);
+  --page-accent-text: var(--accent-text);
+  --page-accent-strong: var(--accent-strong);
+}
+:where(.slide-box),
+:where(.slide-box-before)::before,
+:where(.slide-box-after)::after {
+  --heading: var(--page-heading);
+  --text: var(--page-text);
+  --lead: var(--page-lead);
+  --muted: var(--page-muted);
+  --ink: var(--page-ink);
+  --rule: var(--page-rule);
+  --topic-ink: var(--page-topic-ink);
+  --border: var(--page-border);
+  --code-text: var(--page-code-text);
+  --accent: var(--page-accent);
+  --accent-text: var(--page-accent-text);
+  --accent-strong: var(--page-accent-strong);
+  color: var(--text);
+}
+.is-measured * { transition: none !important; }
+
+/* ------------------------------------------------------------------ the bar */
+
+@media screen {
+  :root.slideshow .slide-bar {
+    position: absolute;
+    right: calc(var(--slides-gap) + .9rem);
+    bottom: calc(var(--slides-gap) + .8rem);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: .1rem;
+    padding: .2rem;
+    border: 1px solid var(--border, #e1e6ec);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
+    box-shadow: 0 1px 3px rgb(15 23 42 / .12);
+    color: var(--text, #1f2937);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+.slide-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.slide-button:hover:not(:disabled) { background: var(--hover, #eceff3); }
+.slide-button:disabled { opacity: .35; cursor: default; }
+.slide-button:focus-visible { outline: 2px solid var(--accent, #0ea5e9); outline-offset: -2px; }
+.slide-button .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.slide-count { min-width: 3.6em; text-align: center; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+
+/* ------------------------------------------------------------------ on paper */
+
+/* one slide to a page of 16:9 (js/slideshow.js fits each to it) */
+@page slide { size: 1280px 720px; margin: 0; }
+
+@media print {
+  :root.slideshow body > :not(.layout) { display: none; }   /* no page after the last slide */
+  :root.slideshow.slideshow :is(.layout, .content, #doc) {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  :root.slideshow.slideshow .content > #doc::before { display: none; }
+  .slide {
+    page: slide;
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    break-after: page;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .slide:last-child { break-after: auto; }
+  :root[data-color-scheme="dark"] .slide:not([data-color], [data-image]) { background-color: var(--surface); }
+  .slide-view {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: start;
+    justify-content: center;
+    padding: 48px 64px;
+    overflow: hidden;
+  }
+  .slide-frame { height: var(--slide-shown, auto); }
+}
+
+/* ------------------------------------------------------------------ themes */
+
+/* themes whose page is a sheet, a card or a window keep it, with the slides inside */
+:root:is([data-theme="glass"], [data-theme="superglass"], [data-theme="neumorphic"]) { --slides-gap: var(--float-gap); }
+:root[data-theme="neobrutalist"] { --slides-gap: var(--gap); }
+:root[data-theme="retro"] { --slides-gap: var(--gap); --slides-inset: 32px 6px 6px; }
+:root:is([data-theme="paper"], [data-theme="research"], [data-theme="sundry"]) { --slides-gap: clamp(.6rem, 1.5vw, 1.25rem); }
+/* the ribbon hangs over the slides */
+:root.slideshow[data-theme="sundry"] #doc::before { z-index: 1; }
+/* soft shapes stand out by a light and a dark edge, on their own grey only: on a slide with
+   a background they get a plain shadow */
+:root[data-theme="neumorphic"] :is(.slide-on-dark, .slide-on-light) > .slide-view {
+  --neu-out-lg: 0 10px 28px rgb(0 0 0 / .26);
+  --neu-out: 0 6px 18px rgb(0 0 0 / .24);
+  --neu-out-sm: 0 3px 10px rgb(0 0 0 / .22);
+  --neu-out-xs: 0 2px 5px rgb(0 0 0 / .2);
+  --box-shadow: 0 6px 18px rgb(0 0 0 / .24);
+}
